@@ -1,4 +1,5 @@
 using MerlinOps.Api;
+using Microsoft.Data.Sqlite;
 using Xunit;
 
 namespace MerlinOps.Tests;
@@ -64,7 +65,12 @@ public sealed class SimulationTests
             Assert.Equal(run.Events.Count, restored.Events.Count);
             Assert.Equal(run.Status, restored.Status);
         }
-        finally { if (File.Exists(path)) File.Delete(path); }
+        finally
+        {
+            // Microsoft.Data.Sqlite pools connections and keeps the file open; Windows cannot delete an open file.
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(path)) File.Delete(path);
+        }
     }
 }
 
