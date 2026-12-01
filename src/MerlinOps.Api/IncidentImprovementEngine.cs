@@ -80,7 +80,7 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
         }
         else
             Emit("approval.required",
-                "Technical PASS only: Érika must review evidence. Human approval is NOT_REQUESTED; nothing is deployed.", "PENDING");
+                "Technical PASS only: David (Merlín) must review the evidence. Human approval is NOT_REQUESTED; nothing is deployed.", "PENDING");
 
         return new IncidentImprovementReport(
             traceId, caseId, "SIMULATED", "SYNTHETIC_FIXTURE",

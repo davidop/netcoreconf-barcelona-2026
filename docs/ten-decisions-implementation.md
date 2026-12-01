@@ -14,7 +14,7 @@
 | 6 | **C** | A2A preferred; protected REST fallback if supported/verified. | A2A compatibility and OAuth2 requirements documented. Neither is exposed or connected by the repository yet. |
 | 7 | **A** | Full Copilot Studio → MAF → Foundry → evaluations → Slidev should run live at the talk. | **Target, not current implementation.** Stage LIVE is prohibited until fully tested with authenticated sessions, real streaming, correlation, and no unauthorized cloud writes. |
 | 8 | **C** | Combined efficiency, quality, security, audit and cost when measurable. | New report counts local tools, measures local duration, records quality/policy gates, source SHA-256, sequence audit and null cost/token fields. |
-| 9 | **C** | Érika challenges agent, evaluates evidence and approves/rejects improvement; backend has final policy authority. | Policy DENY is enforced independently; technical PASS is only `AWAITING_HUMAN_REVIEW` and not a real human approval. Presenter role and authenticated approval are later slices. |
+| 9 | **C** | Érika challenges agent, evaluates evidence and approves/rejects improvement; backend has final policy authority. **Superseded 2026-12-01 by the owner:** Érika is always the apprentice who proposes and runs the improvement and cannot approve it herself; David (Merlín) reviews the evidence and governance. | Policy DENY is enforced independently; technical PASS is only `AWAITING_HUMAN_REVIEW` and not a real human approval. Presenter role and authenticated approval are later slices. |
 | 10 | **C** | Code in GitHub now; **review before any Copilot Studio or Foundry configuration**. | Changes staged as draft PR. No Azure/cloud resources or agent configuration modified. |
 
 ## Infrastructure decision clarified (2026-11-24)
@@ -30,7 +30,7 @@ Copilot Studio is a separate Power Platform ALM control plane. Keep its agent sp
 1. **El aprendiz**: Copilot Studio receives an incident and delegates an authenticated task to MerlinOps; MAF runs a four-Guardian incident workflow. Today this is a **planned cloud integration** and the local MAF engine is real.
 2. **Magia**: MerlinOps discovers v1 performs redundant diagnostic tool calls and proposes a versioned v2. Show the observable improvement, no misleading model intelligence claims.
 3. **Telemetría**: identical fixture and rubric for both versions, local counted tool calls (9 vs 4 in the deterministic example), actual local elapsed time, correlation/evidence hash, quality, and Foundry usage only **if really obtained**.
-4. **Gobernanza**: Érika challenges an unsafe retry budget; backend Policy-as-Code returns DENY before requesting review. For a late regression, show an actual **local** workflow manifest restored from v2 to v1, SHA-256 validated.
+4. **Gobernanza**: Érika, the apprentice, proposes an unsafe retry budget and Merlín (David) challenges it; backend Policy-as-Code returns DENY before requesting review. For a late regression, show an actual **local** workflow manifest restored from v2 to v1, SHA-256 validated.
 5. **Control**: Slidev Mission Control makes these state changes clear; projected controls cannot approve or modify infrastructure. The public site remains Replay.
 
 ## Implementation gates — define DONE without pretending
