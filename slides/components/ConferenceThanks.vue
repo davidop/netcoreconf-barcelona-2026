@@ -16,5 +16,6 @@ onMounted(() => { const probe = new Image(); probe.onerror = () => { missing.val
       <span class="nc-thanks__speaker"><SpeakerAvatar who="david" :size="40" />David Oliva</span>
       <a :href="repo" target="_blank" rel="noopener noreferrer">github.com/davidop/netcoreconf-barcelona-2026</a>
     </div>
+    <p class="nc-thanks__legal">Microsoft is a registered trademark of Microsoft Corporation in the United States and/or other countries.</p>
   </section>
 </template>

@@ -28,7 +28,7 @@ onMounted(async () => {
           <div v-else class="nc-speaker__portrait nc-speaker__placeholder">ÉC</div>
           <strong>Érika Cepeda</strong>
           <span class="nc-speaker__title">M365 Copilot Specialist</span>
-          <img v-if="!missing.mvp" class="nc-speaker__badge" :src="asset('mvp.webp')" alt="Microsoft MVP" @error="missing.mvp = true" />
+          <img v-if="!missing.mvp" class="nc-speaker__badge" :src="asset('mvp-badge.png')" alt="Microsoft MVP" @error="missing.mvp = true" />
           <span v-else class="nc-speaker__badge-fallback">◇ MICROSOFT MVP</span>
         </a>
         <a class="nc-speaker" href="https://www.linkedin.com/in/davidolivaparedes/" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn de David Oliva">
@@ -36,7 +36,7 @@ onMounted(async () => {
           <div v-else class="nc-speaker__portrait nc-speaker__placeholder">DO</div>
           <strong>David Oliva</strong>
           <span class="nc-speaker__title">Microsoft Specialist</span>
-          <img v-if="!missing.mvp" class="nc-speaker__badge" :src="asset('mvp.webp')" alt="Microsoft MVP" @error="missing.mvp = true" />
+          <img v-if="!missing.mvp" class="nc-speaker__badge" :src="asset('mvp-badge.png')" alt="Microsoft MVP" @error="missing.mvp = true" />
           <span v-else class="nc-speaker__badge-fallback">◇ MICROSOFT MVP</span>
         </a>
       </div>

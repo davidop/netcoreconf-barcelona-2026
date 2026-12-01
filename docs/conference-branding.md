@@ -22,7 +22,7 @@ Install the prepared asset bundle into `slides/public/conference/`:
 | `official-thanks.webp` | Official organiser closing slide |
 | `official-content.webp` | Background for every content slide — exported from **PPTX slide 3** (header/footer rules and event logo) |
 | `erika.webp` / `david.webp` | Editable separate speaker portrait sources |
-| `mvp.webp` | Microsoft MVP mark shown under **both** speakers |
+| `mvp-badge.png` | Official Microsoft MVP badge (`MVP_Digital_RGB_31_badge_full_color_blue.png` from the MVP Program Brand Kit, June 2026), **unaltered**, shown under both speakers. Local only: the kit and its logo guide are licensed to MVP awardees and marked confidential. The closing slide carries the trademark attribution the guide asks for. |
 
 Slidev will show a branded text fallback when an expected asset is absent. This is intentional; **do not claim that official artwork is published until these files have been committed and the browser E2E check has confirmed their availability**.
 
