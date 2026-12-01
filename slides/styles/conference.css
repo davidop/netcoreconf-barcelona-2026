@@ -11,6 +11,8 @@
 .nc-cover__eyebrow {color:#e4c9ff!important;font-size:11px!important;letter-spacing:1.5px;font-weight:800;margin:0 0 10px!important;}
 .nc-cover h1 {font-family:var(--nc-font-title);font-weight:600!important;color:#fff!important;font-size:31px!important;line-height:1.12!important;letter-spacing:-.5px!important;margin:0!important;max-width:none!important;text-shadow:0 2px 6px #35105278;}
 .nc-cover__strap{font-size:10px!important;font-weight:600;margin:8px 0 0!important;color:#f1e4ff!important}
+.nc-cover__strap{display:flex;align-items:center;flex-wrap:wrap;column-gap:5px}
+.nc-cover__strap span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .nc-cover__speakers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
 .nc-speaker{display:flex;align-items:center;flex-direction:column;text-align:center;color:#fff!important;text-decoration:none!important;min-width:0}
 .nc-speaker__portrait{width:113px;height:113px;object-fit:cover;border:3px solid #d5bcf999;border-radius:50%;box-shadow:0 5px 16px #0f073280}

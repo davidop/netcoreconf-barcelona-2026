@@ -53,6 +53,8 @@
 }
 .slidev-layout h2 { font-family: var(--nc-font-title); color: var(--nc-text); font-weight: 600; }
 .slidev-layout p { color: var(--nc-text-2); }
+/* seriph fades the paragraph after an h1 to 50%; too low contrast on the template background. */
+.slidev-layout h1 + p { opacity: 1; }
 .slidev-layout a { color: var(--nc-pink); }
 .slidev-layout strong { color: var(--nc-text); }
 .slidev-layout .eyebrow { font-size: .72rem; color: var(--nc-warm); letter-spacing: .22em; font-weight: 700; margin-bottom: 1.3rem; }
@@ -89,6 +91,8 @@
 
 .architecture{display:flex;flex-direction:column;align-items:center;gap:.42rem;margin-top:.4rem}
 .arch-node{width:74%;text-align:center;padding:.4rem;border-radius:10px;font-weight:700}
+.arch-title{display:inline-flex;align-items:center;gap:8px}
+.nc-product-icon{flex:none;display:inline-block;vertical-align:middle}
 .arch-node small{color:var(--nc-muted);font-size:.66rem;font-weight:400}
 .arch-node.high{border-color:var(--nc-pink)}
 .arch-node.accent{border-color:var(--nc-warm)}

@@ -69,13 +69,13 @@ layout: default
 # La arquitectura detrás del hechizo
 
 <div class="architecture">
-  <div class="arch-node high">Copilot Studio · Entrada<br><small>A2A preferido / REST protegido (PENDIENTE)</small></div>
+  <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>A2A preferido / REST protegido (PENDIENTE)</small></div>
   <div class="arch-arrow">↓ misión de incidencias</div>
   <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Orquestación real local, workflows v1/v2</small></div>
   <div class="arch-grid">
     <div>📈 Telemetry</div><div>💶 FinOps</div><div>🧪 Quality</div><div>🛡️ Governance</div>
   </div>
-  <div class="arch-node">Microsoft Foundry · Modelos principal + respaldo<br><small>Inferencia real PENDIENTE DE VALIDAR</small></div>
+  <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry · Modelos principal + respaldo</span><br><small>Inferencia real PENDIENTE DE VALIDAR</small></div>
   <div class="arch-arrow">↓ Policy-as-Code y Quality Gates en .NET</div>
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>

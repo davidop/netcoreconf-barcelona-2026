@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
+import ProductIcon from './ProductIcon.vue'
 
 const repo = 'https://github.com/davidop/netcoreconf-barcelona-2026'
 const asset = (filename) => import.meta.env.BASE_URL + 'conference/' + filename
@@ -19,7 +20,7 @@ onMounted(async () => {
     <div class="nc-cover__content">
       <p class="nc-cover__eyebrow">BARCELONA · 12 DICIEMBRE 2026</p>
       <h1>El aprendiz de agente:<br>magia, telemetría y<br>gobernanza bajo control <span aria-hidden="true">🪄</span></h1>
-      <p class="nc-cover__strap">Copilot Studio · Microsoft Agent Framework · Foundry</p>
+      <p class="nc-cover__strap"><span><ProductIcon name="microsoft-copilot-studio" :size="13" />Microsoft Copilot Studio</span> · <span>Microsoft Agent Framework</span> · <span><ProductIcon name="microsoft-foundry" :size="13" />Microsoft Foundry</span></p>
 
       <div class="nc-cover__speakers" aria-label="Ponentes">
         <a class="nc-speaker" href="https://www.linkedin.com/in/erikacepeda/" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn de Érika Cepeda">
