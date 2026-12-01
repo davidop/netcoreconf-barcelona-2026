@@ -19,10 +19,14 @@ const visible = computed(() => currentEvents.value.slice(0,position.value))
 const last = computed(() => visible.value.at(-1))
 const gate = computed(() => [...visible.value].reverse().find(x => x.gate !== 'NONE'))
 const percent = computed(() => currentEvents.value.length ? Math.round(position.value/currentEvents.value.length*100) : 0)
-const visualState = computed(() => last.value?.kind.includes('rollback') ? 'rollback'
-  : last.value?.gate === 'DENY' ? 'blocked'
-  : last.value?.kind.includes('approval') ? 'approval'
-  : last.value?.kind.includes('completed') ? 'success' : 'planning')
+const visualState = computed(() => {
+  const event = last.value
+  if (event?.kind === 'mission.recovered' || event?.kind.includes('rollback')) return 'rollback'
+  if (event?.kind === 'mission.blocked' || event?.gate === 'DENY') return 'blocked'
+  if (event?.kind === 'mission.completed') return 'success'
+  if (event?.kind.startsWith('approval')) return 'approval'
+  return 'planning'
+})
 const localApiEnabled = computed(() => typeof location !== 'undefined' && ['localhost','127.0.0.1'].includes(location.hostname))
 
 function stop() {
@@ -140,20 +144,22 @@ onBeforeUnmount(stop)
 </template>
 
 <style scoped>
-.mission{height:465px;background:linear-gradient(135deg,#09192f,#102644);border:1px solid #416b91;border-radius:18px;overflow:hidden;box-shadow:0 25px 50px #020b16ab;color:#e6f3ff;font-size:13px}
-.mission-header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#16345a;border-bottom:1px solid #42628a}
+.mission{height:424px;background:linear-gradient(135deg,#170c4f,#22186e);border:1px solid #7a62d6;border-radius:18px;overflow:hidden;box-shadow:0 25px 50px #0b04288f;color:#e6f3ff;font-size:13px}
+.mission-header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#2a1d78;border-bottom:1px solid #5a46b0}
 .mission-title{display:flex;gap:12px;align-items:center;letter-spacing:.07em}.mission-title>strong{color:#78e7f7;letter-spacing:.14em}.mission-title>span:last-child{font-size:10px;color:#a6beda}
 .signal{width:8px;height:8px;border-radius:50%;background:#6fe6cd;box-shadow:0 0 10px #50ddb8}
 .mode{font-size:10px;color:#ffe0ab;font-weight:700;border:1px solid #b48354;padding:5px 9px;border-radius:18px}
 .mission-commands{display:flex;gap:7px;align-items:center;padding:8px 15px;flex-wrap:wrap}
 .mission-commands label{color:#a0b7d3;font-size:10px}
-.mission-commands select,.mission-commands button{font:inherit;color:#e7f4ff;border:1px solid #4c709a;background:#15395f;border-radius:7px;padding:5px 9px;cursor:pointer}
+.mission-commands select,.mission-commands button{font:inherit;color:#e7f4ff;border:1px solid #6a58c0;background:#2c2080;border-radius:7px;padding:5px 9px;cursor:pointer}
 .mission-commands select{max-width:172px}.mission-commands button:disabled{opacity:.43;cursor:not-allowed}.mission-commands .simulate{border-color:#698de4;color:#cbd4ff}
 .mission-commands button:focus-visible,.mission-commands select:focus-visible{outline:2px solid #9bf6ff;outline-offset:2px}
-.mission-body{display:grid;grid-template-columns:36% 64%;height:332px}
-.agent-focus{border-right:1px solid #32567a;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px}.agent-label{text-align:center}.agent-label strong{display:block;font-size:18px}.agent-label small{color:#a3bfd9}.guardian-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:8px}.guardian-chips span{font-size:9px;border:1px solid #2f7390;border-radius:12px;padding:3px 5px;color:#a8dbe9}
-.telemetry{padding:10px 15px;min-height:0;display:flex;flex-direction:column}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric-row>div{background:#173858;border:1px solid #2c5a7b;padding:6px 8px;border-radius:8px}.metric-row small{display:block;color:#92b4c9;font-size:9px}.metric-row strong{font-size:15px;color:#b0f3ed}.metric-row strong.denied{color:#ff8e98}.track{height:5px;margin:8px 0;border-radius:10px;background:#284563;overflow:hidden}.track span{display:block;background:#71decf;height:100%;transition:width .2s}
-.timeline{flex:1;overflow:auto;min-height:0;scrollbar-color:#497fa4 transparent}.event-row{display:flex;gap:9px;align-items:start;border-bottom:1px solid #294462;padding:5px 0;font-size:11px}.sequence{color:#68bce7;font-weight:700;font-family:monospace}.event-row>div{flex:1}.event-row b{color:#e2f2ff}.event-row p{margin:1px 0;color:#b7cce1;font-size:10px}.gate{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;color:#d6dce5;background:#304a6c}.gate.pass{background:#13493f;color:#7cebcf}.gate.deny{background:#5e2534;color:#ffb1bb}.gate.pending{background:#675424;color:#ffe4a8}.empty{color:#8fa8c9;margin:35px 0;text-align:center}
-.mission-footer{display:flex;justify-content:space-between;background:#102846;border-top:1px solid #365478;padding:9px 14px;font-size:9px;letter-spacing:.04em;color:#afcce1}.mission-error{color:#ffb4c1;margin:0;padding:3px 14px;font-size:11px}
+.mission-body{display:grid;grid-template-columns:36% 64%;height:291px}
+.agent-focus{border-right:1px solid #4a3a9e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px}.agent-label{text-align:center}.agent-label strong{display:block;font-size:18px}.agent-label small{color:#a3bfd9}.guardian-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:8px}.guardian-chips span{font-size:9px;border:1px solid #2f7390;border-radius:12px;padding:3px 5px;color:#a8dbe9}
+.telemetry{padding:10px 15px;min-height:0;display:flex;flex-direction:column}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric-row>div{background:#2a1e74;border:1px solid #5a4ab0;padding:6px 8px;border-radius:8px}.metric-row small{display:block;color:#92b4c9;font-size:9px}.metric-row strong{font-size:15px;color:#b0f3ed}.metric-row strong.denied{color:#ff8e98}.track{height:5px;margin:8px 0;border-radius:10px;background:#3a2c88;overflow:hidden}.track span{display:block;background:#71decf;height:100%;transition:width .2s}
+.timeline{flex:1;overflow:auto;min-height:0;scrollbar-color:#497fa4 transparent}.event-row{display:flex;gap:9px;align-items:start;border-bottom:1px solid #3b2f80;padding:5px 0;font-size:11px}.sequence{color:#68bce7;font-weight:700;font-family:monospace}.event-row>div{flex:1}.event-row b{color:#e2f2ff}.event-row p{margin:1px 0;color:#b7cce1;font-size:10px}.gate{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;color:#d6dce5;background:#304a6c}.gate.pass{background:#13493f;color:#7cebcf}.gate.deny{background:#5e2534;color:#ffb1bb}.gate.pending{background:#675424;color:#ffe4a8}.empty{color:#8fa8c9;margin:35px 0;text-align:center}
+.mission-footer{display:flex;justify-content:space-between;background:#1e1460;border-top:1px solid #5a46b0;padding:9px 14px;font-size:9px;letter-spacing:.04em;color:#afcce1}.mission-error{color:#ffb4c1;margin:0;padding:3px 14px;font-size:11px}
+/* Fit the 3D mascot, label and Guardian chips inside the shorter template body. */
+.agent-focus :deep(.merlin){height:192px}
 @media (prefers-reduced-motion:reduce){.track span{transition:none}}
 </style>

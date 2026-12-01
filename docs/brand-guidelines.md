@@ -28,7 +28,7 @@
 
 ## Logos and legal
 
-The Microsoft ecosystem mark is used only to identify the context. The logos sourced from [Devicon](../assets/brand/README.md) are subject to the owners' trademarks. Avoid implying that the repository is Microsoft-certified, officially supported, or co-branded with the event organizer. Do not invent a Copilot Studio or Foundry product logo; use product names until verified owner-provided assets are available.
+The Microsoft ecosystem mark is used only to identify the context. The logos sourced from [Devicon](../assets/brand/README.md) are subject to the owners' trademarks. Avoid implying that the repository is Microsoft-certified, officially supported, or co-branded with the event organizer. Do not invent a Copilot Studio or Foundry product logo. The deck uses Microsoft's **official** Copilot Studio and Foundry icons, unmodified and always labelled with the full product name, under Microsoft's icon terms (diagrams, training and documentation only) — provenance in [the brand folder](../assets/brand/README.md). Microsoft Agent Framework has no official icon and is shown by name.
 
 ## Accessibility
 
