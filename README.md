@@ -20,7 +20,7 @@
 ---
 
 ## 🎨 Editable Slidev conference cover
-The first slide uses the official 16:9 brand artwork with **editable text, speaker portraits, two Microsoft MVP badges and an offline-capable GitHub QR**. The second is the **unmodified original sponsor slide**; the closing slide reuses the official thank-you artwork. Roles: **Érika = the apprentice**; **David = Merlin**. The conference assets are **not the original organiser PowerPoint**; see [asset packaging and provenance](docs/conference-branding.md). Until the local binary asset pack is committed, Slidev deliberately shows a text fallback instead of claiming official artwork has been deployed.
+The first slide uses the official 16:9 brand artwork with **editable text, speaker portraits, two Microsoft MVP badges and an offline-capable GitHub QR**. The second is the **unmodified original sponsor slide**; the closing slide reuses the official thank-you artwork. Roles: **Érika = the apprentice**; **David = Merlin**. The conference assets are **not the original organiser PowerPoint**; see [asset packaging and provenance](docs/conference-branding.md). The exported conference artwork, speaker portraits and MVP badge are committed for GitHub Pages and are [not covered by the MIT licence](assets/brand/README.md#conference-artwork-speaker-portraits-and-mvp-badge).
 
 ## 🎤 NetCoreConf Barcelona 2026 — speaker requirements (28 Nov)
 

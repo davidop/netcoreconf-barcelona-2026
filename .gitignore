@@ -20,3 +20,6 @@ replay-review/
 
 # Private read-only Azure evidence exports must never be committed.
 artifacts/private/
+
+# Organiser PowerPoint templates are never redistributed (exported artwork lives in slides/public/conference/)
+*.pptx
