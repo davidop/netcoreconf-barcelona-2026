@@ -16,7 +16,8 @@ During rehearsal: with the official binary artwork installed, run the exact bran
 Prerequisites: .NET 10 SDK, Node 22+, npm. No Azure subscription, Container App, Foundry credentials, Copilot Studio environment or Docker required to rehearse this first stage.
 
 ```bash
-# Terminal A (repo root)
+# Terminal A (repo root) — starts in Development via Properties/launchSettings.json,
+# which enables CORS for http://localhost:3030 only (slide #8 needs it)
 dotnet run --project src/MerlinOps.Api
 
 # Terminal B (repo root)
