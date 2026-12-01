@@ -31,6 +31,10 @@ def make_template(path: Path, *, valid: bool = True) -> None:
         if i == 0:
             box.text = "<NetCoreConf/> Barcelona '26"
         elif i == 1:
+            # Earlier sponsor revision: still present in the organiser file but not used.
+            box.text = "Sponsors Platinum sponsors Gold sponsors Colabora"
+            slide.shapes.add_picture(BytesIO(PIXEL), Inches(2), Inches(3), width=Inches(1))
+        elif i == 4:
             box.text = "Sponsors Platinum sponsors Gold sponsors Colabora" if valid else "Generic title"
             slide.shapes.add_picture(BytesIO(PIXEL), Inches(2), Inches(3), width=Inches(1))
         elif i == 5:
@@ -70,16 +74,19 @@ class SpeakerDeckTests(unittest.TestCase):
         cover = " ".join(x.text for x in result.slides[0].shapes if x.has_text_frame)
         self.assertIn(DEFAULT_TITLE, cover)
         self.assertIn("Érika", cover)
-        self.assertEqual(len(result.slides[1].shapes), len(original.slides[1].shapes))
+        self.assertEqual(len(result.slides[4].shapes), len(original.slides[4].shapes))
 
     def test_pdf_packaging_preserves_original_front_and_sponsor(self):
         official, slidev, final = (self.root / p for p in ("official.pdf", "slidev.pdf", "result.pdf"))
-        make_pdf(official, [(1440, 810)] * 6)
+        # Distinct heights identify which organiser page was picked (810 = slide 1 … 815 = slide 6).
+        make_pdf(official, [(1440, 810 + i) for i in range(6)])
         make_pdf(slidev, [(960, 540)] * 3)
         count = compose_pdf(official, slidev, final)
         self.assertEqual(count, 5)
         pages = PdfReader(str(final)).pages
         self.assertEqual([int(x.mediabox.width) for x in pages], [1440, 1440, 960, 960, 1440])
+        # Cover = slide 1, sponsors = slide 5 (current revision), thanks = slide 6.
+        self.assertEqual([int(x.mediabox.height) for x in pages], [810, 814, 540, 540, 815])
 
     def test_optional_slidev_cover_keeps_both_covers(self):
         official, slidev, final = (self.root / p for p in ("official.pdf", "slidev.pdf", "result.pdf"))

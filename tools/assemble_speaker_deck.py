@@ -22,6 +22,11 @@ from pypdf import PdfReader, PdfWriter
 
 DEFAULT_TITLE = "El aprendiz de agente: magia, telemetría y gobernanza bajo control"
 DEFAULT_SPEAKERS = "Érika Cepeda  ·  David Oliva Paredes"
+# Zero-based slide indexes in the organiser PPTX. Slide 2 is an earlier sponsor
+# revision; slide 5 is the one the speakers chose to present.
+COVER_SLIDE = 0
+SPONSORS_SLIDE = 4
+THANKS_SLIDE = 5
 
 
 def verify_official_template(template_path: Path) -> int:
@@ -37,14 +42,14 @@ def verify_official_template(template_path: Path) -> int:
             if shape.has_text_frame and shape.text.strip()
         ).casefold()
 
-    cover = visible_text(deck.slides[0])
-    sponsors = visible_text(deck.slides[1])
+    cover = visible_text(deck.slides[COVER_SLIDE])
+    sponsors = visible_text(deck.slides[SPONSORS_SLIDE])
     if "netcoreconf" not in cover or "barcelona" not in cover:
         raise ValueError("Diapositiva 1 no corresponde a la portada oficial Barcelona 2026.")
     if not all(word in sponsors for word in ("sponsors", "platinum", "gold", "colabora")):
-        raise ValueError("Diapositiva 2 no es la lámina oficial de patrocinadores.")
-    if not any(shape.shape_type == 13 for shape in deck.slides[1].shapes):
-        raise ValueError("Faltan elementos gráficos/logotipos oficiales en la lámina 2.")
+        raise ValueError("Diapositiva 5 no es la lámina oficial de patrocinadores.")
+    if not any(shape.shape_type == 13 for shape in deck.slides[SPONSORS_SLIDE].shapes):
+        raise ValueError("Faltan elementos gráficos/logotipos oficiales en la lámina 5.")
     return len(deck.slides)
 
 
@@ -95,13 +100,13 @@ def compose_pdf(organiser_pdf: Path, slidev_pdf: Path, output_pdf: Path,
     if len(content.pages) < 2:
         raise ValueError("El PDF de Slidev debe tener al menos dos diapositivas.")
     writer = PdfWriter()
-    writer.add_page(official.pages[0])  # actual organiser cover with session title
-    writer.add_page(official.pages[1])  # exact original sponsors page
+    writer.add_page(official.pages[COVER_SLIDE])  # actual organiser cover with session title
+    writer.add_page(official.pages[SPONSORS_SLIDE])  # exact original sponsors page (slide 5)
     start = 0 if keep_slidev_cover else 1
     for page in content.pages[start:]:
         writer.add_page(page)
     if include_thanks:
-        writer.add_page(official.pages[5])  # organiser's official "GRACIAS"
+        writer.add_page(official.pages[THANKS_SLIDE])  # organiser's official "GRACIAS"
     writer.add_metadata({
         "/Title": DEFAULT_TITLE,
         "/Subject": "NetCoreConf Barcelona 2026 — speaker-compliant deck",

@@ -54,7 +54,7 @@ python tools/assemble_speaker_deck.py \
 ```
 
 Requires local **LibreOffice** (`soffice`). The script:
-1. Validates that slide 1 is the official Barcelona '26 cover and slide 2 is the real Sponsors/Platinum/Gold/Colabora artwork.
+1. Validates that slide 1 is the official Barcelona '26 cover and slide 5 is the real Sponsors/Platinum/Gold/Colabora artwork. The organiser file also has an earlier sponsor revision at slide 2; the speakers chose slide 5, and both the PDF and Slidev use it.
 2. Populates the cover's intentionally empty right-hand title and presenters area in a temporary **copy** of the PowerPoint, without changing the source.
 3. Generates the final PDF **official cover → exact official sponsors → technical Slidev pages (omitting the duplicated Slidev title page) → official GRACIAS**. It preserves logos as original PPTX-rendered content and never modifies them.
 4. Writes the result only under the private ignored artefact directory. No Google account, Entra credential or cloud provisioning is required to package it.
