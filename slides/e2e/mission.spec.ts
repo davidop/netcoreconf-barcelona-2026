@@ -51,5 +51,8 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
     await expect(page.getByRole('img', { name: 'Érika Cepeda' }).first()).toBeVisible()
     await expect(page.getByRole('img', { name: 'David Oliva' }).first()).toBeVisible()
   }
-  await expect(page.getByRole('region', { name: 'Diapositiva de agradecimiento de NetCoreConf Barcelona 2026' })).toBeVisible()
+  const thanks = page.getByRole('region', { name: 'Diapositiva de agradecimiento de NetCoreConf Barcelona 2026' })
+  await expect(thanks).toBeVisible()
+  await expect(thanks.getByAltText('Código QR al repositorio de MerlinOps')).toBeVisible()
+  await expect(thanks.getByRole('link', { name: 'Abrir repositorio público MerlinOps en GitHub' })).toHaveAttribute('href', 'https://github.com/davidop/netcoreconf-barcelona-2026')
 })
