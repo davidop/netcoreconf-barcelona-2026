@@ -1,0 +1,55 @@
+name: netcoreconf-merlinops
+version: 1.0.0
+description: 'MerlinOps NetCoreConf Barcelona 2026 talk: shared agent context and MCP servers'
+author: David Oliva Paredes
+# Which agent platforms to deploy to.
+# Resolution order: --target flag > this field > 'apm config set target'
+# > auto-detect from filesystem.
+# Accepted values: agent-skills, antigravity, claude, codex, copilot, cursor, gemini, grok-bot, grok-build, hermes, kiro, opencode, windsurf
+targets:
+  - claude
+  - codex
+  - copilot
+dependencies:
+  apm: []
+  mcp:
+    - name: azure
+      registry: false
+      transport: stdio
+      command: npx
+      args:
+        - -y
+        - '@azure/mcp@3.0.0'
+        - server
+        - start
+        - --namespace
+        - foundryextensions
+        - --namespace
+        - containerapps
+        - --namespace
+        - group
+        - --namespace
+        - subscription
+        - --namespace
+        - role
+        - --namespace
+        - monitor
+        - --namespace
+        - applicationinsights
+        - --namespace
+        - keyvault
+        - --namespace
+        - pricing
+    - name: microsoft-learn
+      registry: false
+      transport: http
+      url: https://learn.microsoft.com/api/mcp
+    - name: copilot-studio
+      registry: false
+      transport: stdio
+      command: npx
+      args:
+        - -y
+        - '@microsoft/copilot-studio-mcp@1.0.4'
+includes: auto
+scripts: {}

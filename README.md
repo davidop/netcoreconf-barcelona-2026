@@ -157,6 +157,7 @@ dotnet test tests/MerlinOps.Tests/MerlinOps.Tests.csproj
 | [Security](docs/security.md) | Threat boundaries, known gaps and governance |
 | [Implementation status](docs/status.md) | Verified, simulated, scaffold and unverified features |
 | [Design decision register](docs/decisions.md) | All **78 approved decisions** |
+| [Coding assistants (APM)](docs/agent-tooling.md) | Shared instructions, skills and MCP servers for Copilot, Claude Code and Codex |
 | [Presenter runbook](docs/demo-runbook.md) | Érika and David's 45-minute script |
 | [Roadmap](docs/roadmap.md) | Backlog and graduation gates |
 | [Media kit](docs/media-kit.md) and [brand guide](docs/brand-guidelines.md) | Original reusable visual assets and trademark conditions |
@@ -176,7 +177,7 @@ tests/                  xUnit behavior and guardrail tests
 policies/               Versioned fail-closed YAML rules
 tools/                  Replay candidate sanitization with manual review
 infra/                  Opt-in Terraform template, never automatically applied
-skills/                 Engineering, governance and presenter UX agent skills
+.apm/                   Agent instructions and skills (APM source for Copilot, Claude Code, Codex)
 .github/workflows/      CI, E2E screenshot evidence, manual Pages publication
 ~~~
 

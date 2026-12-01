@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "azure": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@azure/mcp@3.0.0",
+        "server",
+        "start",
+        "--namespace",
+        "foundryextensions",
+        "--namespace",
+        "containerapps",
+        "--namespace",
+        "group",
+        "--namespace",
+        "subscription",
+        "--namespace",
+        "role",
+        "--namespace",
+        "monitor",
+        "--namespace",
+        "applicationinsights",
+        "--namespace",
+        "keyvault",
+        "--namespace",
+        "pricing"
+      ]
+    },
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "copilot-studio": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@microsoft/copilot-studio-mcp@1.0.4"
+      ]
+    }
+  }
+}

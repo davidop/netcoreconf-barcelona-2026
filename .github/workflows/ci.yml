@@ -24,6 +24,25 @@ jobs:
         shell: pwsh
         run: ./tools/azure-containerapps-readonly.ps1 -ResourceId '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/demo/providers/Microsoft.App/containerApps/example' -ValidateOnly
 
+  agent-config:
+    name: Agent config (APM) in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned APM CLI
+        run: python -m pip install apm-cli==0.39.2
+      - name: Deployed agent files match apm.lock.yaml
+        run: apm install --frozen
+      - name: AGENTS.md, CLAUDE.md and Copilot instructions match .apm/ sources
+        run: |
+          apm compile
+          git diff --exit-code -- AGENTS.md CLAUDE.md .github/instructions
+      - name: Scan agent context for hidden Unicode and drift
+        run: apm audit
+
   dotnet:
     runs-on: ubuntu-latest
     steps:

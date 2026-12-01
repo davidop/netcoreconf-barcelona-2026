@@ -1,0 +1,11 @@
+# APM-managed agent context: keep LF everywhere so apm.lock.yaml hashes match on Windows too
+apm.yml text eol=lf
+apm.lock.yaml text eol=lf
+AGENTS.md text eol=lf
+CLAUDE.md text eol=lf
+.mcp.json text eol=lf
+.apm/** text eol=lf
+.agents/** text eol=lf
+.claude/skills/** text eol=lf
+.codex/** text eol=lf
+.github/instructions/** text eol=lf

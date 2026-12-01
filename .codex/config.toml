@@ -1,0 +1,15 @@
+
+[mcp_servers.azure]
+command = "npx"
+args = ["-y", "@azure/mcp@3.0.0", "server", "start", "--namespace", "foundryextensions", "--namespace", "containerapps", "--namespace", "group", "--namespace", "subscription", "--namespace", "role", "--namespace", "monitor", "--namespace", "applicationinsights", "--namespace", "keyvault", "--namespace", "pricing"]
+
+[mcp_servers.azure.env]
+
+[mcp_servers.microsoft-learn]
+url = "https://learn.microsoft.com/api/mcp"
+
+[mcp_servers.copilot-studio]
+command = "npx"
+args = ["-y", "@microsoft/copilot-studio-mcp@1.0.4"]
+
+[mcp_servers.copilot-studio.env]
