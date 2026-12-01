@@ -60,6 +60,8 @@ layout: default
   </div>
 </div>
 
+<SpeakerCue erika="lanza la misión" david="presenta a los Guardianes" />
+
 ---
 layout: default
 ---
@@ -78,6 +80,8 @@ layout: default
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>
 
+<SpeakerCue erika="la misión desde Copilot Studio" david="MAF, Foundry y políticas" />
+
 <!-- Las rutas LIVE no se han comprobado. La demo local utiliza adaptadores deterministas. -->
 
 ---
@@ -94,6 +98,8 @@ layout: default
 
 <div class="slide-caption">No confundiremos las métricas sintéticas con facturación o telemetría real.</div>
 
+<SpeakerCue erika="propone cada mejora" david="exige pruebas comparables" />
+
 ---
 layout: default
 ---
@@ -103,6 +109,8 @@ layout: default
 <div class="demo-context">Seleccionad un escenario y recorred la secuencia. El modo inicial es REPLAY de un dataset sintético versionado.</div>
 
 <MissionControl />
+
+<SpeakerCue erika="resume lo aprendido" david="demuestra el Replay" />
 
 <!-- Escena principal. Alternar la explicación de eventos y Quality Gates. En dev se puede ejecutar SIMULATED vía SSE. -->
 
@@ -115,6 +123,8 @@ layout: default
 <div class="demo-context">MerlinOps mejora su PROPIO workflow de resolución de incidencias. Cuatro Guardianes en MAF, evidencias iguales para v1/v2, telemetría de la ejecución local y políticas fuera del LLM.</div>
 
 <IncidentImprovement />
+
+<SpeakerCue erika="propone v2 y ejecuta la comparación" david="contrasta calidad, trazas y 9 → 4" />
 
 <!-- ÉRIKA (aprendiz): propone y ejecuta la mejora v1/v2. DAVID (Merlín): presenta 9 vs 4 llamadas medidas sobre fixtures sintéticos, valida Guardianes, gobernanza y rollback local. MAF real; Foundry y Copilot Studio NO CONECTADOS. -->
 
@@ -133,6 +143,8 @@ layout: default
   </div>
 </div>
 
+<SpeakerCue erika="plantea la mejora insegura y la reformula" david="explica el DENY independiente del LLM" />
+
 <!-- David, en el rol de Merlín, explica el DENY de backend. Érika, la aprendiz, reformula la mejora. -->
 
 ---
@@ -150,6 +162,8 @@ layout: default
   </div>
 </div>
 
+<SpeakerCue erika="activa la regresión" david="demuestra la restauración y el SHA-256" />
+
 ---
 layout: default
 ---
@@ -164,6 +178,8 @@ layout: default
 
 <p><b>Tiempo de proceso</b>: medido localmente en cada ejecución; no representa latencia cloud.</p>
 <p><b>Foundry</b>: tokens, coste y latencia solo cuando la inferencia real esté conectada y verificada. Presupuesto objetivo: 115 €/mes.</p>
+
+<SpeakerCue erika="pregunta qué ha mejorado" david="presenta las medidas locales" />
 
 ---
 layout: default
@@ -181,6 +197,8 @@ layout: default
 </div>
 
 <p class="footnote">Las capacidades marcadas como LIVE solo se considerarán verificadas tras un ensayo real autorizado.</p>
+
+<SpeakerCue erika="pide la decisión humana" david="PASS técnico no es aprobación" />
 
 ---
 layout: default

@@ -118,4 +118,11 @@
 .nc-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(10,4,40,.5)}
 .nc-avatar--fallback{background:#6343ac;color:#fff;font-family:var(--nc-font-title);font-weight:700}
 
+/* Speaker cue (SpeakerCue.vue): sits in the band below the template's footer rule. */
+.nc-cue{position:absolute;left:42px;bottom:7px;display:flex;align-items:center;gap:10px;font-size:10px;line-height:1;color:var(--nc-text-2);white-space:nowrap}
+.nc-cue__who{display:inline-flex;align-items:center;gap:6px}
+.nc-cue__who b{font-family:var(--nc-font-title);font-weight:600;color:var(--nc-warm)}
+.nc-cue__sep{color:var(--nc-warm);font-size:8px}
+.nc-cue .nc-avatar{border-width:1px;box-shadow:none}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
