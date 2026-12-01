@@ -76,7 +76,7 @@ async function execute() {
       <label for="incident-scenario">MISIÓN</label>
       <select id="incident-scenario" v-model="scenario" @change="clear">
         <option value="incident-improvement">01 · Optimización supervisada</option>
-        <option value="incident-policy-block">02 · Érika bloquea riesgo</option>
+        <option value="incident-policy-block">02 · Merlín bloquea un riesgo</option>
         <option value="incident-regression">03 · Regresión y rollback local</option>
         <option value="incident-missing-evidence">04 · Evidencia ausente</option>
       </select>
@@ -113,12 +113,12 @@ async function execute() {
 
     <div v-else class="intro">
       <strong>¿Puede MerlinOps mejorar su propia forma de resolver incidencias?</strong>
-      <p>v1 repite diagnósticos. v2 reutiliza evidencias y ejecuta un workflow explícito. Érika comprueba calidad, políticas y trazabilidad antes de permitir siquiera una revisión humana.</p>
+      <p>v1 repite diagnósticos. v2 reutiliza evidencias y ejecuta un workflow explícito. Merlín comprueba calidad, políticas y trazabilidad antes de permitir siquiera una revisión humana.</p>
       <div class="baseline">v1 · 9 herramientas <span>→</span> v2 · 4 herramientas</div>
       <p class="hint">{{localhost ? 'Ejecuta el workflow local .NET + MAF para obtener evidencias.' : 'Vista pública de respaldo: la ejecución requiere Slidev y API locales.'}}</p>
     </div>
     <p v-if="error" role="alert" class="error">{{error}}. Disponible el Replay sintético de Mission Control.</p>
-    <footer>La IA propone · .NET evalúa · Érika supervisa · Slidev muestra evidencias</footer>
+    <footer>La IA propone · .NET evalúa · Merlín supervisa · Slidev muestra evidencias</footer>
   </section>
 </template>
 

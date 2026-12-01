@@ -67,7 +67,7 @@ The primary incident workflow now runs **real local MAF orchestration** with fou
 | MerlinOps | Mission Control |
 |---|---|
 | <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/6) |
-| Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 6](https://davidop.github.io/netcoreconf-barcelona-2026/6). |
+| Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 4](https://davidop.github.io/netcoreconf-barcelona-2026/4). |
 
 ![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
 
@@ -124,7 +124,7 @@ npm install
 npm run dev
 ~~~
 
-Open **Mission Control (slide 6)** for synthetic Replay. Open **Érika's incident self-improvement scene (slide 7)** for the real local MAF v1/v2 comparison. The local API is required for executable tests; public Pages is read-only Replay.
+Open **Mission Control (slide 7)** for synthetic Replay. Open **the incident self-improvement scene (slide 8)**, where Érika runs the improvement and Merlín (David) checks it, for the real local MAF v1/v2 comparison. The local API is required for executable tests; public Pages is read-only Replay.
 
 ~~~bash
 curl -X POST http://localhost:5080/api/incident/compare \

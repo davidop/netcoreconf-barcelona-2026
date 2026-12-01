@@ -34,7 +34,7 @@ This first slice executes **actual local C# tool-call sequences** against **fict
 
 1. `dotnet run --project src/MerlinOps.Api` (API at `http://localhost:5080`)
 2. `cd slides && npm install && npm run dev` (Slidev at `http://localhost:3030`)
-3. Open slide **7**, "Érika: ¿ha mejorado realmente el agente?", select the case and click **Ejecutar comparación local**.
+3. Open slide **8**, "Merlín: ¿de verdad ha aprendido MerlinOps?", select the case and click **Ejecutar v1 vs v2**.
 4. Or call the API directly:
 
 ```bash

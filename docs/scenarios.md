@@ -8,7 +8,7 @@
 
 **MerlinOps**: supervisor, embodied by the animated wizard. **TelemetryGuardian**: latency and reliability observations. **FinOpsGuardian**: cost estimates. **QualityGuardian**: synthetic quality score. **GovernanceGuardian**: policy analysis; final authorization remains backend-enforced, not entrusted to a generative model.
 
-**Érika** is the governance-and-quality mentor; **David** prioritizes optimization and automation. Keep a theatrical constructive disagreement, never let audience members trigger the demo.
+**Érika** is always the apprentice (la aprendiz): she proposes and runs the optimization and automation. **David** is always Merlín: he demands evidence and enforces quality and governance. Keep a theatrical constructive disagreement, never let audience members trigger the demo.
 
 ## 01 — El ahorro
 
