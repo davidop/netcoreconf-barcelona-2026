@@ -69,7 +69,7 @@ jobs:
           echo "OIDC identity authenticated to the selected subscription and tenant."
           echo "No Azure infrastructure modifications were performed."
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.10.5"
 
