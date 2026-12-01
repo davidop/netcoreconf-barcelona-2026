@@ -1,0 +1,205 @@
+lockfile_version: '4'
+apm_version: 0.39.2
+manifest_targets:
+- claude
+- codex
+- copilot
+dependencies: []
+deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/skills/agent-engineering
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/agent-engineering/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/governance-review
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/governance-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/presenter-ux
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/presenter-ux/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+- kind: project-relative
+  target: codex
+  value: .agents/skills/agent-engineering
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/agent-engineering/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/governance-review
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/governance-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/presenter-ux
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/presenter-ux/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/accessibility.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:952d58223ccc3e42e5c24a889ed36a14c3003928686b517b1577341a7048d7b8
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/project.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:7ef5ca14d20874fe86acfbba83a0b405bb8b98df8363a71582b0ac923c0b89a2
+mcp_servers:
+- azure
+- copilot-studio
+- microsoft-learn
+mcp_configs:
+  azure:
+    name: azure
+    transport: stdio
+    args:
+    - -y
+    - '@azure/mcp@3.0.0'
+    - server
+    - start
+    - --namespace
+    - foundryextensions
+    - --namespace
+    - containerapps
+    - --namespace
+    - group
+    - --namespace
+    - subscription
+    - --namespace
+    - role
+    - --namespace
+    - monitor
+    - --namespace
+    - applicationinsights
+    - --namespace
+    - keyvault
+    - --namespace
+    - pricing
+    registry: false
+    command: npx
+  copilot-studio:
+    name: copilot-studio
+    transport: stdio
+    args:
+    - -y
+    - '@microsoft/copilot-studio-mcp@1.0.4'
+    registry: false
+    command: npx
+  microsoft-learn:
+    name: microsoft-learn
+    transport: http
+    registry: false
+    url: https://learn.microsoft.com/api/mcp
+mcp_target_servers: {}
+local_deployed_files:
+- .agents/skills/agent-engineering
+- .agents/skills/agent-engineering/SKILL.md
+- .agents/skills/governance-review
+- .agents/skills/governance-review/SKILL.md
+- .agents/skills/presenter-ux
+- .agents/skills/presenter-ux/SKILL.md
+- .claude/skills/agent-engineering
+- .claude/skills/agent-engineering/SKILL.md
+- .claude/skills/governance-review
+- .claude/skills/governance-review/SKILL.md
+- .claude/skills/presenter-ux
+- .claude/skills/presenter-ux/SKILL.md
+- .github/instructions/accessibility.instructions.md
+- .github/instructions/project.instructions.md
+local_deployed_file_hashes:
+  .agents/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+  .agents/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
+  .agents/skills/presenter-ux/SKILL.md: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+  .claude/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+  .claude/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
+  .claude/skills/presenter-ux/SKILL.md: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+  .github/instructions/accessibility.instructions.md: sha256:952d58223ccc3e42e5c24a889ed36a14c3003928686b517b1577341a7048d7b8
+  .github/instructions/project.instructions.md: sha256:7ef5ca14d20874fe86acfbba83a0b405bb8b98df8363a71582b0ac923c0b89a2

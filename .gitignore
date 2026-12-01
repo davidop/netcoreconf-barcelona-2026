@@ -23,3 +23,7 @@ artifacts/private/
 
 # Organiser PowerPoint templates are never redistributed (exported artwork lives in slides/public/conference/)
 *.pptx
+
+
+# APM dependencies
+apm_modules/
