@@ -3,11 +3,13 @@
 .nc-cover,.nc-sponsors,.nc-thanks { position:absolute; inset:0; isolation:isolate; color:#fff; font-family:'Segoe UI',Inter,Arial,sans-serif; }
 .nc-cover__art,.nc-thanks__art { position:absolute; inset:0; z-index:-1; background-image:linear-gradient(135deg,#9e2f80,#2a195d 60%,#39238d); background-position:center; background-repeat:no-repeat; background-size:cover; }
 .nc-cover__brand-fallback {display:none;position:absolute;top:6%;right:4%;font-size:13px;font-weight:800;opacity:.7;pointer-events:none}
-.nc-cover__content { position:absolute; left:49.4%;right:3.2%;top:16%;bottom:6%;display:flex;flex-direction:column; }
+.nc-cover__content { position:absolute; left:49.4%;right:3.2%;top:16%;bottom:7.4%;display:flex;flex-direction:column; }
+/* Theme links get a dashed border-bottom; keep it off the official artwork. */
+.nc-cover a,.nc-thanks a{border-bottom:none!important}
 .nc-cover__eyebrow {color:#e4c9ff!important;font-size:11px!important;letter-spacing:1.5px;font-weight:800;margin:0 0 10px!important;}
 .nc-cover h1 {font-family:Georgia,Cambria,serif;font-weight:750!important;color:#fff!important;font-size:31px!important;line-height:1.12!important;letter-spacing:-.5px!important;margin:0!important;max-width:none!important;text-shadow:0 2px 6px #35105278;}
 .nc-cover__strap{font-size:10px!important;font-weight:600;margin:8px 0 0!important;color:#f1e4ff!important}
-.nc-cover__speakers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:21px;align-items:start}
+.nc-cover__speakers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
 .nc-speaker{display:flex;align-items:center;flex-direction:column;text-align:center;color:#fff!important;text-decoration:none!important;min-width:0}
 .nc-speaker__portrait{width:113px;height:113px;object-fit:cover;border:3px solid #d5bcf999;border-radius:50%;box-shadow:0 5px 16px #0f073280}
 .nc-speaker__placeholder{display:flex;align-items:center;justify-content:center;background:#6343ac;font-size:28px;font-weight:800}
