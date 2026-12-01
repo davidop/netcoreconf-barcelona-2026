@@ -14,7 +14,7 @@ onMounted(async () => {
 
 <template>
   <section class="nc-cover" aria-label="Portada oficial de NetCoreConf Barcelona 2026">
-    <div class="nc-cover__art" :style="{ backgroundImage: 'url(' + asset('official-cover.webp') + ')' }" aria-hidden="true" />
+    <div class="nc-cover__art" :style="{ backgroundImage: 'url(' + asset('official-cover.webp') + '), var(--nc-fallback-art)' }" aria-hidden="true" />
     <div class="nc-cover__brand-fallback" aria-hidden="true">&lt;NetCoreConf/&gt; · Barcelona ’26</div>
     <div class="nc-cover__content">
       <p class="nc-cover__eyebrow">BARCELONA · 12 DICIEMBRE 2026</p>

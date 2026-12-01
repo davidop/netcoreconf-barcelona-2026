@@ -44,3 +44,12 @@ test('Editable conference cover shows both MVPs, titles, GitHub link and sponsor
   await page.goto('/2')
   await expect(page.getByRole('region', { name: 'Patrocinadores oficiales de NetCoreConf Barcelona 2026' })).toBeVisible()
 })
+
+test('Dialogue and closing slides identify both speakers with portraits or initials', async ({ page }) => {
+  for (const slide of ['/3', '/13']) {
+    await page.goto(slide)
+    await expect(page.getByRole('img', { name: 'Érika Cepeda' }).first()).toBeVisible()
+    await expect(page.getByRole('img', { name: 'David Oliva' }).first()).toBeVisible()
+  }
+  await expect(page.getByRole('region', { name: 'Diapositiva de agradecimiento de NetCoreConf Barcelona 2026' })).toBeVisible()
+})

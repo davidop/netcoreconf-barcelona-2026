@@ -20,6 +20,7 @@ Install the prepared asset bundle into `slides/public/conference/`:
 | `official-cover.webp` | Official blank cover background, 16:9 |
 | `official-sponsors.webp` | Unmodified original sponsor slide, 16:9 — exported from **PPTX slide 5** (slide 2 is an earlier revision) |
 | `official-thanks.webp` | Official organiser closing slide |
+| `official-content.webp` | Background for every content slide — exported from **PPTX slide 3** (header/footer rules and event logo) |
 | `erika.webp` / `david.webp` | Editable separate speaker portrait sources |
 | `mvp.webp` | Microsoft MVP mark shown under **both** speakers |
 

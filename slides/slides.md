@@ -29,12 +29,12 @@ layout: default
 
 <div class="duel">
   <div class="duel-pane">
-    <div class="role">ÉRIKA · LA APRENDIZ</div>
+    <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
     <h2>¿Y si mejoramos el workflow del agente?</h2>
     <p>Experimentación guiada en Copilot Studio: hipótesis, mejora v2 y demostración.</p>
   </div>
   <div class="duel-pane">
-    <div class="role">DAVID · MERLÍN</div>
+    <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
     <h2>¿Qué dicen los Guardianes?</h2>
     <p>Arquitectura MAF + Foundry, evidencias, Policy-as-Code y revisión humana.</p>
   </div>

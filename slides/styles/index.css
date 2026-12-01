@@ -1,29 +1,121 @@
+/* Self-hosted so the deck renders offline at the venue. */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/open-sans/400.css';
+@import '@fontsource/open-sans/600.css';
+@import '@fontsource/open-sans/700.css';
 @import './conference.css';
+
+/* NetCoreConf Barcelona '26 template: violet/indigo field with magenta glows,
+   Poppins headings, Open Sans body, thin white header and footer rules. */
 :root {
-  --nc-navy: #09162d; --nc-navy-2: #152746; --nc-cyan: #5edcef;
-  --nc-violet: #8b76ef; --nc-muted: #a9bad4;
+  --nc-font-title: 'Poppins', 'Segoe UI', Arial, sans-serif;
+  --nc-font-body: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+  --nc-text: #ffffff;
+  --nc-text-2: #ece6fb;
+  --nc-muted: #d3c8f0;
+  --nc-warm: #ffc78f;      /* sunset orange from the official cover art */
+  --nc-pink: #ffa6e4;      /* magenta glow, lightened for projector contrast */
+  --nc-card: rgba(20, 11, 72, .58);
+  --nc-card-strong: rgba(16, 8, 58, .74);
+  --nc-card-border: rgba(255, 255, 255, .22);
+  --nc-rule: rgba(255, 255, 255, .6);
+  /* Status colours keep their meaning across the deck. */
+  --nc-pass: #7ff0d2;
+  --nc-deny: #ff9aa6;
 }
-.slidev-layout { background: radial-gradient(ellipse at 80% 12%,#1c3158 0%,#0b1731 48%,#071027 100%); color:#f1f7ff; font-family:Segoe UI,Inter,Arial,sans-serif; padding:2.4rem 3.2rem; }
-.slidev-layout h1 { color: #fff; font-size: 2.25rem; font-weight: 760; letter-spacing: -.035em; line-height:1.1; }
-.slidev-layout h2 { color: #fff; font-weight: 700; }
-.slidev-layout p { color: #bed0e9; }
-.slidev-layout a { color: #71e9f5; }
-.slidev-layout .eyebrow { font-size: .72rem; color:#6fe4f0; letter-spacing:.22em; font-weight:800; margin-bottom:1.3rem; }
+
+/* Content slides. Slidev canvas is 980×551.25; rule positions match PPTX slide 3. */
+.slidev-layout {
+  position: relative;
+  color: var(--nc-text);
+  font-family: var(--nc-font-body);
+  padding: 66px 42px 38px;
+  background:
+    url('/conference/official-content.webp') center / cover no-repeat,
+    /* Fallback when the local-only artwork is absent (public build): rules + glows. */
+    linear-gradient(var(--nc-rule), var(--nc-rule)) 42px 55px / 744px 1px no-repeat,
+    linear-gradient(var(--nc-rule), var(--nc-rule)) 42px 520px / 897px 1px no-repeat,
+    radial-gradient(circle at 30% 30%, rgba(160, 58, 190, .75) 0, transparent 27%),
+    radial-gradient(circle at 7% 84%, rgba(196, 26, 122, .8) 0, transparent 24%),
+    radial-gradient(circle at 96% 80%, rgba(150, 70, 215, .7) 0, transparent 26%),
+    radial-gradient(circle at 78% 6%, rgba(170, 40, 160, .75) 0, transparent 22%),
+    linear-gradient(90deg, #170b40 0%, #24187c 36%, #2c2db2 64%, #6230c0 100%);
+}
+/* Title sits in the header band above the rule, left of the event logo (as on the sponsor slide). */
+.slidev-layout > h1 {
+  position: absolute; top: 13px; left: 42px; right: 200px; margin: 0;
+  font-family: var(--nc-font-title); font-weight: 600; font-size: 1.55rem;
+  line-height: 1.2; letter-spacing: -.01em; color: var(--nc-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.slidev-layout h2 { font-family: var(--nc-font-title); color: var(--nc-text); font-weight: 600; }
+.slidev-layout p { color: var(--nc-text-2); }
+.slidev-layout a { color: var(--nc-pink); }
+.slidev-layout strong { color: var(--nc-text); }
+.slidev-layout .eyebrow { font-size: .72rem; color: var(--nc-warm); letter-spacing: .22em; font-weight: 700; margin-bottom: 1.3rem; }
+
 .title-screen h1 { font-size:4.4rem; max-width:850px; margin-top:1rem; }
-.title-screen h3 { font-size:1.65rem; color:#b8cafa; font-weight:500; }
+.title-screen h3 { font-size:1.65rem; color:var(--nc-muted); font-weight:500; }
 .title-screen .lead {margin-top:2.5rem; font-size:.84rem;}
 .speakers { font-weight:700; margin-top:3.5rem; font-size:1.35rem; }
-.speakers span {color:#70dbe7;padding:0 .5rem;}
-.wand {text-shadow:0 0 16px #9a83ff;}
-.duel,.triple,.check-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-top:2.6rem;}
-.duel-pane,.scenario-card,.check-grid>div {background:#122849bf;border:1px solid #365a83;border-radius:16px;padding:1.5rem;}
-.duel-pane h2 {font-size:1.45rem;line-height:1.25}
-.duel-pane .role,.tag-line {font-size:.8rem;color:#69e7f5;letter-spacing:.05em;font-weight:700;}
-.slide-caption {color:#9db4d3;margin-top:1.8rem;font-size:.9rem}
-.triple {grid-template-columns:repeat(3,1fr);}.scenario-card{min-height:235px}.scenario-card span{color:#60d9eb;font-size:2.4rem;font-weight:800}.scenario-card h2{font-size:1.3rem;margin:.4rem 0}.scenario-card p{font-size:.85rem}.scenario-card strong{color:#ac9aff;font-size:.8rem}
-.mascot-layout{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:2rem;margin-top:2rem;}.mascot-layout>div:last-child h2{font-size:1.6rem}
-.architecture{display:flex;flex-direction:column;align-items:center;gap:.42rem;margin-top:.8rem}.arch-node{width:74%;background:#173051;border:1px solid #4b6d9b;text-align:center;padding:.4rem;border-radius:10px;font-weight:700}.arch-node small{color:#abc6df;font-size:.66rem;font-weight:400}.arch-node.high{border-color:#6addff}.arch-node.accent{border-color:#c6a1ff}.arch-arrow{color:#83d8ee;font-size:.68rem}.arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:77%;}.arch-grid div{border-radius:8px;background:#223f61;padding:.5rem;text-align:center;font-size:.76rem}
-.demo-context{font-size:.74rem;color:#bdd4ea;margin:.45rem 0}
-.split-flow{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:2rem;margin-top:3rem}.big-word{font-size:5.5rem;font-weight:900;text-align:center}.big-word.denied{color:#fb828f}.big-word.rollback{color:#62e7d7}
-.metrics-line{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:3rem 0 2rem}.metrics-line div{padding:1.3rem;border:1px solid #38779b;background:#142e50;border-radius:14px;display:flex;flex-direction:column}.metrics-line strong{font-size:2rem;color:#86e5f5}.metrics-line small{color:#b5cae2;margin-top:.5rem}.check-grid>div{font-size:.9rem;color:#d1edfa}.footnote{font-size:.8rem}.final-screen{text-align:center}.final-screen h1{font-size:3rem}.final-screen h2{font-size:1.5rem;color:#83eaf4;margin:1rem 0 3rem}.repo-link{margin-top:2.5rem;color:#9bcefc;font-size:.9rem}
+.speakers span {color:var(--nc-warm);padding:0 .5rem;}
+.wand {text-shadow:0 0 16px #c58bff;}
+
+/* Shared card surface */
+.duel-pane,.scenario-card,.check-grid>div,.metrics-line>div,.arch-node,.arch-grid>div {
+  background: var(--nc-card); border: 1px solid var(--nc-card-border);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
+.duel,.triple,.check-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-top:1.6rem;}
+.duel-pane,.scenario-card,.check-grid>div {border-radius:16px;padding:1.4rem;}
+.duel-pane__who {display:flex;align-items:center;gap:.85rem;margin-bottom:.6rem}
+.duel-pane h2 {font-size:1.4rem;line-height:1.25;margin:.2rem 0 .5rem}
+.duel-pane .role,.tag-line {font-family:var(--nc-font-title);font-size:.78rem;color:var(--nc-warm);letter-spacing:.06em;font-weight:600;}
+.slide-caption {color:var(--nc-muted);margin-top:1.4rem;font-size:.9rem}
+
+.triple {grid-template-columns:repeat(3,1fr);margin-top:2rem}
+.scenario-card{min-height:235px}
+.scenario-card span{font-family:var(--nc-font-title);color:var(--nc-warm);font-size:2.4rem;font-weight:700}
+.scenario-card h2{font-size:1.25rem;margin:.4rem 0}
+.scenario-card p{font-size:.85rem}
+.scenario-card strong{color:var(--nc-pink);font-size:.8rem;letter-spacing:.04em}
+
+.mascot-layout{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:2rem;margin-top:1.4rem;}
+.mascot-layout>div:last-child h2{font-size:1.6rem}
+
+.architecture{display:flex;flex-direction:column;align-items:center;gap:.42rem;margin-top:.4rem}
+.arch-node{width:74%;text-align:center;padding:.4rem;border-radius:10px;font-weight:700}
+.arch-node small{color:var(--nc-muted);font-size:.66rem;font-weight:400}
+.arch-node.high{border-color:var(--nc-pink)}
+.arch-node.accent{border-color:var(--nc-warm)}
+.arch-arrow{color:var(--nc-warm);font-size:.68rem}
+.arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:77%;}
+.arch-grid div{border-radius:8px;padding:.5rem;text-align:center;font-size:.76rem}
+
+/* Kept left of the event logo, which reaches below the header rule. */
+.demo-context{font-size:.7rem;line-height:1.35;color:var(--nc-text-2);max-width:740px;margin:0 0 .4rem}
+
+.split-flow{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:2rem;margin-top:2.4rem}
+.big-word{font-family:var(--nc-font-title);font-size:5.5rem;font-weight:700;text-align:center}
+.big-word.denied{color:var(--nc-deny)}
+.big-word.rollback{color:var(--nc-pass)}
+
+.metrics-line{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2.2rem 0 1.6rem}
+.metrics-line div{padding:1.3rem;border-radius:14px;display:flex;flex-direction:column}
+.metrics-line strong{font-family:var(--nc-font-title);font-size:2rem;color:var(--nc-warm)}
+.metrics-line small{color:var(--nc-muted);margin-top:.5rem}
+.check-grid>div{font-size:.9rem;color:var(--nc-text-2)}
+.footnote{font-size:.8rem}
+.final-screen{text-align:center}.final-screen h1{font-size:3rem}
+.final-screen h2{font-size:1.5rem;color:var(--nc-warm);margin:1rem 0 3rem}
+.repo-link{margin-top:2.5rem;color:var(--nc-pink);font-size:.9rem}
+
+/* Speaker portraits (SpeakerAvatar.vue) */
+.nc-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(10,4,40,.5)}
+.nc-avatar--fallback{background:#6343ac;color:#fff;font-family:var(--nc-font-title);font-weight:700}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
