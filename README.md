@@ -24,11 +24,21 @@ The first slide uses the official 16:9 brand artwork with **editable text, speak
 
 ## 🎤 NetCoreConf Barcelona 2026 — speaker requirements (28 Nov)
 
-The organiser requires the **original conference cover AND sponsor slide** in the talk. They are wired into the Slidev deck as its first two slides on the speaker feature branch; the original visual assets must be installed locally (see [conference branding](docs/conference-branding.md)) before they can be published. A local, privacy-safe PDF packager now combines the actual official PowerPoint slides with MerlinOps Slidev content, retaining the original brand artwork. No private speaker registration links or original PPTX are committed to this repository.
+The organiser requires the **original conference cover AND sponsor slide** in the talk. They are wired into Slidev and the conference image assets have been committed under `slides/public/conference/` on `main`; the original organiser PPTX remains outside Git. Verify artwork, projector readability and any organiser permission for redistribution before public promotion (see [conference branding](docs/conference-branding.md)). A local, privacy-safe PDF packager now combines the actual official PowerPoint slides with MerlinOps Slidev content, retaining the original brand artwork. No private speaker registration links or original PPTX are committed to this repository.
 
 **Speaker deadlines: 6 December 2026** (exclusive Eventbrite registration and speaker-dinner RSVP). Dinner is **Friday 11 December**; conference is **Saturday 12 December** in Centre Urquinaona, Barcelona. Individual slot is still to be confirmed in the agenda.
 
 [Speaker briefing, deadlines and private/public boundaries](docs/speaker-briefing-barcelona-2026.md) · [Exact-template PDF assembler](tools/assemble_speaker_deck.py) · [Official deck packaging checks](tests/test_speaker_deck.py)
+
+## 🎭 Conference Mode: Érika lidera Copilot, David opera MerlinOps
+
+**Diez decisiones escénicas confirmadas (7 de diciembre de 2026).** Érika es Microsoft MVP especialista en M365 Copilot y Copilot Studio: describe el problema de negocio, delegación, experiencia de agente, criterios de calidad, privacidad y adopción. Su papel de **aprendiz** se refiere a descubrir la ingeniería de MerlinOps, **no** a desconocer Copilot Studio. David es **Merlín**: operador de Slidev/.NET/MAF, cuatro Guardianes, Policy-as-Code, pruebas de seguridad y reversión.
+
+La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 llamadas **locales**, **DENY** y rollback **local** verificado. El objetivo elegido de autogeneración del workflow y FULL LIVE Copilot Studio→MAF→Foundry permanece **pendiente de implementación y verificación**. Nada de ello autoriza inferencia de pago ni cambios cloud.
+
+- [**Conference Mode**: perfil, las diez decisiones, reparto, 45 min y criterios GO/NO-GO](docs/conference-mode.md)
+- [**Runbook**: frases de Érika, clics de David, 3 actos y fallbacks A/B/C/D](docs/demo-runbook.md)
+- [**Preflight PowerShell** de assets y ejecución local segura](tools/conference-preflight.ps1): `./tools/conference-preflight.ps1` (sin API) o `-ExerciseLocal` (con API).
 
 ## 🪄 What is MerlinOps?
 
@@ -66,7 +76,7 @@ The primary incident workflow now runs **real local MAF orchestration** with fou
 
 | MerlinOps | Mission Control |
 |---|---|
-| <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/6) |
+| <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/7) |
 | Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 4](https://davidop.github.io/netcoreconf-barcelona-2026/4). |
 
 ![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
@@ -158,7 +168,8 @@ dotnet test tests/MerlinOps.Tests/MerlinOps.Tests.csproj
 | [Implementation status](docs/status.md) | Verified, simulated, scaffold and unverified features |
 | [Design decision register](docs/decisions.md) | All **78 approved decisions** |
 | [Coding assistants (APM)](docs/agent-tooling.md) | Shared instructions, skills and MCP servers for Copilot, Claude Code and Codex |
-| [Presenter runbook](docs/demo-runbook.md) | Érika and David's 45-minute script |
+| [Presenter runbook](docs/demo-runbook.md) | Frases de Érika, acciones de David y ensayo escénico de 45 minutos |
+| [Conference Mode](docs/conference-mode.md) | Diez decisiones, perfil de Érika, gates LIVE y contingencias |
 | [Roadmap](docs/roadmap.md) | Backlog and graduation gates |
 | [Media kit](docs/media-kit.md) and [brand guide](docs/brand-guidelines.md) | Original reusable visual assets and trademark conditions |
 | [Agent engineering](docs/engineering.md) | GitHub Copilot, Claude Code and Codex specialization |
