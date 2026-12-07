@@ -1,78 +1,109 @@
-# NetCoreConf Barcelona 2026 — MerlinOps rehearsal runbook (45 minutes)
+# NetCoreConf Barcelona 2026 — Runbook de ensayo (45 minutos)
 
-> **Título:** «El aprendiz de agente: magia, telemetría y gobernanza bajo control».
-> This script follows the [10 final user choices](ten-decisions-implementation.md) and **Érika's acceptance criteria**. Copilot Studio + Microsoft Agent Framework (MAF) + Foundry remains the **target live circuit**; only the local MAF phase is currently connected.
+**Título:** «El aprendiz de agente: magia, telemetría y gobernanza bajo control 🪄». **Érika:** Microsoft MVP · M365 Copilot Specialist. **David:** Microsoft MVP · Microsoft Specialist.
 
-## Conference organiser requirements — received 28 November 2026
+Este guion ejecuta el [Conference Mode y las 10 decisiones del 7 de diciembre](conference-mode.md), con reparto orientado al perfil público de Érika.
 
-**Mandatory:** Use the true **initial cover** and **sponsor** slide from the latest official NetCoreConf Barcelona 2026 PPTX. The new Slidev cover and sponsor stages will meet the visual requirement **once the exact official binary artwork is installed**. Until then, a standard Slidev-only export is **NOT** compliant. Follow [the speaker briefing and local PDF packaging procedure](speaker-briefing-barcelona-2026.md) before the event; the packager preserves the sponsors' original design and places them immediately after the official cover. The public GitHub Pages presentation is an interactive technical preview, not the approved speaker PDF.
+**Reparto claro:** Érika es especialista en Copilot Studio, experiencia del usuario, adopción, privacidad y valor de negocio. Su papel como «aprendiz» se refiere a aprender el **motor de ingeniería** de MerlinOps, no a ser principiante en su producto. **David opera siempre Slidev y MAF**, explica arquitectura y seguridad, y ejecuta los controles. Érika inicia la incidencia desde Copilot Studio únicamente si se ha validado un agente real.
 
-**By 6 December:** presenter Eventbrite registration in the `Speakers` category via the private link and dinner RSVP via private Microsoft Forms (do not put either link in Git). **11 December:** dinner, restaurant pending. **12 December:** conference at Centre Urquinaona, 10 Plaça Urquinaona, Barcelona; Eventbrite lists 09:00–18:00 generally, personal session time and room are not yet confirmed.
+## 0. Entorno reproducible de conferencia
 
-During rehearsal: with the official binary artwork installed, run the exact branded cover → unchanged sponsor slide → Slidev LIVE/REPLAY in one flow. If the official artwork is unavailable, the compliant PDF packaging remains the fallback. Preserve organiser attribution and obtain any necessary permission before republishing proprietary artwork.
+En PowerShell, desde la raíz del repo, sin iniciar despliegues ni autenticar servicios cloud:
 
-## Operator setup — no cloud changes
-
-Prerequisites: .NET 10 SDK, Node 22+, npm. No Azure subscription, Container App, Foundry credentials, Copilot Studio environment or Docker required to rehearse this first stage.
-
-```bash
-# Terminal A (repo root) — starts in Development via Properties/launchSettings.json,
-# which enables CORS for http://localhost:3030 only (slide #8 needs it)
-dotnet run --project src/MerlinOps.Api
-
-# Terminal B (repo root)
-cd slides
-npm install
-npm run dev
-
-# Terminal C
-curl http://localhost:5080/health
-curl http://localhost:5080/api/integrations/preflight
-curl -X POST http://localhost:5080/api/incident/compare \
-  -H 'Content-Type: application/json' \
-  -d '{"caseId":"incident-improvement"}'
+```powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+./tools/conference-preflight.ps1
 ```
 
-At `http://localhost:3030/8`, slide #8 is **«Merlín: ¿de verdad ha aprendido MerlinOps?»**. Select and execute the cases below. On public GitHub Pages the button is disabled and the view is explanatory; the older Mission Control on slide #7 includes separate synthetic Replay.
+Terminal A:
 
-Do not expose the localhost developer API via a public tunnel without an independent auth implementation and security review.
+```powershell
+dotnet run --project src/MerlinOps.Api
+```
 
-## One narrative, three validated cases
+Terminal B:
 
-| Stage | Presentation role | What is measured or demonstrated | Exact local scenario |
+```powershell
+cd slides
+npm ci
+npm run dev
+```
+
+Terminal C, desde la raíz:
+
+```powershell
+./tools/conference-preflight.ps1 -ExerciseLocal
+```
+
+La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` hace peticiones únicamente a `localhost:5080` y ejercita tres **casos sintéticos**. **No consulta Azure**, no valida despliegues Foundry ni prueba que Copilot Studio esté conectado.
+
+Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura **#5**, tres actos **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, métricas **#11**, conclusión/limitaciones **#12** y gracias **#13**.
+
+## Acto 1 — ¿mejora realmente? (11–24 min)
+
+**Érika, voz de negocio (30–45 s):**
+
+> «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
+
+**David:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**. Enseña la correlación y calidad con el mismo incidente `INC-2042`.
+
+**Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; Foundry no conectado. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
+
+**Érika pregunta:** «¿Y si le pido una mejora que parece buena, pero que es insegura?».
+
+## Acto 2 — El hechizo que se bloquea (24–31 min)
+
+**Érika:** «Propongo ocho reintentos para cerrar más rápido. ¿Quién se ocupa de que ese agente no incumpla las reglas? ¿Y qué pasaría con nuestros datos?».
+
+**David:** escoge **02 · Merlín bloquea un riesgo**; ejecuta el mismo panel #8. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
+
+**Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
+
+## Acto 3 — Una recuperación demostrable (31–37 min)
+
+**Érika:** «Cuando adoptamos agentes en la empresa, la confianza se gana también recuperándose. No quiero una animación que ponga “rollback”; quiero pruebas».
+
+**David:** escoge **03 · Regresión y rollback local** y ejecuta. Demuestra degradación **sintética** del caso y restauración auténtica del archivo/manifiesto local v2→v1, hash **SHA-256** comprobado. No es rollback de Azure ni de un servicio empresarial real.
+
+**Cuarto escenario opcional**, solo para preguntas o ampliación: `incident-missing-evidence` → `DENY` por falta de traza.
+
+## Minutaje y turnos
+
+| Min | Contenido | Érika | David |
 |---|---|---|---|
-| **Learn** | Érika, la aprendiz, propone mejorar el diagnóstico de un incidente intermitente `order-processing`. David, Merlín, exige pruebas comparables, políticas y calidad. | v1 = 9 real local adapter invocations, v2 = 4 against the identical **synthetic** incident evidence; both execute four MAF deterministic Guardians; actual local Stopwatch duration; evidence hash, audit trace. | `incident-improvement` |
-| **Challenge** | Érika, la aprendiz, propone subir a 8 los reintentos automatizados. David, Merlín, revela el DENY independiente del backend y ayuda a reformularla. | Deterministic policy maximum is 3 retries: **DENY**. There must be **no approval or deployment** events. | `incident-policy-block` |
-| **Restore** | Érika activa un escenario de regresión; David solicita evidencias de la recuperación de v1. | Regression quality 0.73 is synthetic; `incident-active.json` is **actually restored** from v2 to v1 in a sandbox and SHA-256 integrity is verified. Not Azure rollback. | `incident-regression` |
-| **Negative proof** | Érika prueba qué ocurre sin una traza correlacionada; David muestra el bloqueo fail-closed. | **DENY** on `MISSING_REQUIRED_TRACE` — never default a missing metric to 0 or approve without evidence. | `incident-missing-evidence` |
+| 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
+| 5–11 | #4–#6 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, gobernanza, fronteras LIVE/LOCAL |
+| 11–24 | #8 | Define valor y calidad; interactúa con Copilot si verificado | Opera mejora y enseña medición local |
+| 24–31 | #8 + #9 | Desafía con ocho reintentos | Opera DENY |
+| 31–37 | #8 + #10 | Pide prueba de recuperación | Opera rollback local + SHA |
+| 37–42 | #11, Replay #7 solo si conviene | Qué gana la organización y qué no es aceptable | Evidencias, limitaciones, costes N/D en Foundry |
+| 42–45 | #12, #13 | Cierre: usar → delegar → construir → automatizar → gobernar | PASS no autoriza cambios, QR y repo |
 
-Technical `PASS` never authorizes a change. The current report says `humanApproval=NOT_REQUESTED` and `foundry.status=NOT_CONNECTED`. No model tokens or costs are invented, and local process time is **not** genuine Azure/Foundry latency.
+## Cuatro modos de puesta en escena
 
-## Proposed 45-minute stage pacing
+| Nivel | Condición verificable | Guion |
+|---|---|---|
+| **A · FULL LIVE** | Copilot→MAF→Foundry autenticado, inferencia real con métricas, eventos mientras se ejecutan, permisos, controles, calidad y ensayos completados. **Aún pendiente.** | Érika inicia en Copilot Studio y David muestra correlación real de extremo a extremo. |
+| **B · Copilot real + MAF local** | El Copilot existente funciona en su entorno **pero no delega** al motor. | Érika muestra una conversación Copilot auténtica por separado, luego David lanza v1/v2 en MAF local; decir explícitamente «no conectados». |
+| **C · MAF local SIMULATED** | API y tres casos validados por `-ExerciseLocal`, sin Copilot funcional. | Érika introduce la petición como historia; David opera #8. Los datos del incidente son ficticios. |
+| **D · REPLAY** | La API no funciona o falla la red. | David abre #7; se reproduce fixture versionado. No atribuirlo a una ejecución actual ni a SSE LIVE. |
 
-| Time | Érika | David | Slide / evidence |
-|---|---|---|---|
-| 0–5 | Se presenta como aprendiz y plantea el reto del agente. | Entra como Merlín: «¿magia sin pruebas?». | Cover and opening roles |
-| 5–12 | Explica la misión que desea lanzar desde Copilot Studio. | Explica MAF, Foundry, Guardianes y políticas innegociables; cloud PENDING hasta verificación. | Arquitectura y roles |
-| 12–24 | Propone v2 y opera la comparación sobre el mismo incidente. | Contrasta calidad, trazas, 9→4 llamadas locales y tiempo observado; nunca inventa tokens de Foundry. | Slide #8 · incident improvement |
-| 24–32 | Plantea una mejora insegura y comprueba su rechazo. | Explica el DENY determinista independiente del LLM y la secuencia de auditoría. | Slide #8 · policy block |
-| 32–38 | Activa la regresión y pregunta cómo recuperar v1. | Demuestra restauración local, SHA-256 y resultado; no afirma rollback de Azure. | Slide #8 · local regression |
-| 38–45 | Cierra con lo aprendido y pide decisión humana. | Recuerda que PASS técnico no equivale a aprobación; demuestra Replay y cierra con la plantilla oficial. | Mission Control / conclusión |
+**En cada modalidad debe decirse qué es real y qué es ficción.** La selección de FULL LIVE como prioridad no autoriza hacer llamadas de pago o habilitar recursos; se requiere consentimiento independiente para configurar servicios Copilot/Foundry. `/api/integrations/preflight` solo inspecciona el entorno local y **no** acredita cloud.
 
-**Presenter controls remain a work item**: slide #8 is a local, limited test runner, not a secure authenticated presenter panel. Projected public slides never approve or modify a resource.
+## Ensayo final, checklist y acta
 
-## Definition of a genuinely LIVE rehearsal (not yet completed)
+- [ ] Érika revisa las frases del escenario para que suenen naturales y reflejen su especialidad.
+- [ ] Se ve en proyección 16:9 la portada, dos MVP, patrocinadores oficiales, fotos, QR y slide de gracias.
+- [ ] David ejecuta 01, 02, 03 sin errores en local; se comprueba `cloudWritesEnabled=false`.
+- [ ] Se distingue autogeneración del workflow (pendiente) de comparar v1/v2 predefinidos (real local).
+- [ ] Copilot Studio real se enseña solo si Érika validó el agente; A2A/REST solo si hay pruebas de conexión y consentimiento.
+- [ ] Foundry: token/latencia/coste solo con inferencia verificada; en fallback no hay cifras inventadas.
+- [ ] Se prueba `DENY` sin aprobaciones ni despliegues y restauración SHA-256 sin Azure.
+- [ ] Se prueba desconectar red, reiniciar API, pasar a Replay, navegación y proyección sin WebGL.
+- [ ] Se hacen **dos ensayos completos de 45 minutos** y se anotan errores, tiempos, equipo, commit y modo A/B/C/D.
+- [ ] Se revisa accesibilidad de interfaz real (teclado, contraste, lector de pantalla); baseline documental no basta.
+- [ ] No se muestran endpoints privados, credenciales, correos del organizador o datos personales/profesionales confidenciales.
 
-- [ ] Copilot Studio in an existing dev environment actually delegates a task over **authenticated A2A**, or an approved, protected REST integration if A2A fails compatibility checks.
-- [ ] MAF .NET receives a distinct mission, correlates its trace and runs all four Guardians.
-- [ ] **Existing Foundry** project `ai-omniroute-dev` answers actual model calls with a verified primary/fallback routing policy; tokens, latency, usage and cost carry real provenance. Confirm model compatibility and API capabilities.
-- [ ] MAF and Foundry emit true incremental correlated events to **read-only** Slidev projection, not delayed playback of completed runs.
-- [ ] Érika can submit proposals for backend-enforced Quality Gates, but cannot self-approve; human approval is recorded separately from the technical PASS. An unauthorized presenter/action is blocked.
-- [ ] All three cases pass full end-to-end integration and negative tests, with a tested offline Replay route.
-- [ ] Operator separation, accessible contrast, projector legibility, 3D static fallback, network-drop/reconnect, and 45-minute rehearsal pass.
-- [ ] Authentic LIVE enabled only when those proofs exist; otherwise label **SIMULATED** / **REPLAY**.
-- [ ] No cloud changes unless explicitly approved.
-
-## Stage safety
-
-**GitHub code changes are authorized, but Copilot Studio and Foundry configuration changes require prior owner review.** The current draft PR is not a deployment. The only real rollback is the local sandbox workflow file. The public site may show synthetic fixtures but never private Foundry tokens, Entra credentials or customer telemetry.
+**Estado a 7/12/2026:** solo hay demostración local determinista MAF, datos sintéticos y Replay. Los requisitos LIVE (autogeneración controlada, Copilot Studio→MAF, modelos Foundry, consola privada autenticada, SSE verdaderamente incremental y métricas cloud) **no están demostrados**. No lanzar un LIVE no verificado el día de la charla.
