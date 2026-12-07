@@ -113,12 +113,12 @@ async function execute() {
 
     <div v-else class="intro">
       <strong>¿Puede MerlinOps mejorar su propia forma de resolver incidencias?</strong>
-      <p>v1 repite diagnósticos. v2 reutiliza evidencias y ejecuta un workflow explícito. Merlín comprueba calidad, políticas y trazabilidad antes de permitir siquiera una revisión humana.</p>
+      <p>Érika, especialista en M365 Copilot, define la misión y los criterios de aceptación. David opera la ejecución: v1 repite diagnósticos, v2 reutiliza evidencias con una versión predefinida del workflow. Merlín comprueba calidad, políticas y trazabilidad.</p>
       <div class="baseline">v1 · 9 herramientas <span>→</span> v2 · 4 herramientas</div>
       <p class="hint">{{localhost ? 'Ejecuta el workflow local .NET + MAF para obtener evidencias.' : 'Vista pública de respaldo: la ejecución requiere Slidev y API locales.'}}</p>
     </div>
     <p v-if="error" role="alert" class="error">{{error}}. Disponible el Replay sintético de Mission Control.</p>
-    <footer>La IA propone · .NET evalúa · Merlín supervisa · Slidev muestra evidencias</footer>
+    <footer>Érika define valor y experiencia · David opera MAF · .NET evalúa políticas · Sin modificación autónoma ni cloud</footer>
   </section>
 </template>
 
