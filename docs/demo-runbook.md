@@ -8,10 +8,19 @@ Este guion ejecuta el [Conference Mode y las 10 decisiones del 7 de diciembre](c
 
 ## 0. Entorno reproducible de conferencia
 
-En PowerShell, desde la raíz del repo, sin iniciar despliegues ni autenticar servicios cloud:
+En PowerShell, desde la raíz del repo, sin iniciar despliegues ni autenticar servicios cloud. Empieza con el clon limpio (`git status --short` sin cambios).
+
+**Para ensayar la PR #33 antes de fusionarla**, usa su commit actual sin modificar tu rama local:
 
 ```powershell
-git fetch origin
+git fetch origin refs/pull/33/head
+git switch --detach FETCH_HEAD
+./tools/conference-preflight.ps1
+```
+
+**Después de fusionarla**, actualiza `main` y comprueba los recursos:
+
+```powershell
 git switch main
 git pull --ff-only origin main
 ./tools/conference-preflight.ps1
