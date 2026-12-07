@@ -1,0 +1,83 @@
+# Conference Mode — NetCoreConf Barcelona 2026
+
+**Versión:** 7 diciembre de 2026 · **Título confirmado:** «El aprendiz de agente: magia, telemetría y gobernanza bajo control 🪄» · **Duración:** 45 minutos · **Ponentes:** Érika Cepeda (Microsoft MVP · M365 Copilot Specialist) y David Oliva (Microsoft MVP · Microsoft Specialist).
+
+> Contrato de narrativa, criterios de aceptación y estado verificable. No es evidencia de una integración FULL LIVE. Para ejecutar el ensayo, usar [el runbook](demo-runbook.md).
+
+## Perfil público de Érika y ajuste de papeles
+
+- [Perfil profesional Sessionize](https://sessionize.com/erikacepeda): Microsoft MVP en M365 Copilot, estrategia y casos de uso empresariales con Copilot, agentes e IA.
+- [Publicación LinkedIn: usar → delegar → construir → automatizar → gobernar](https://es.linkedin.com/posts/erikacepeda_microsoft365copilot-copilotstudio-aiagents-activity-7514195627464036352-PK2H).
+- [Publicación sobre agentes, gobernanza y protección de datos](https://es.linkedin.com/posts/erikacepeda_microsoftcopilotstudio-aiagents-aigovernance-activity-7525575031502962688-il3E).
+- [LinkedIn](https://es.linkedin.com/in/erikacepeda/). Las fuentes públicas **no** permiten afirmar una lista completa de aptitudes avaladas ni experiencia directa en este código.
+
+**Érika es experta en Copilot Studio, no principiante en su especialidad.** Interpreta a «la aprendiz» de la *ingeniería interna* de MerlinOps: plantea el caso de uso y la experiencia Copilot, define qué se debe delegar, qué evidencia funcional es útil, cómo evitar filtraciones y cuándo una mejora es aceptable para una empresa.
+
+**David interpreta a Merlín y es el operador único**: controles en Slidev, .NET 10/MAF, cuatro Guardianes, instrumentación, Quality Gates, política y rollback. Érika no tiene que memorizar o ejecutar comandos de Terraform o SDK. La conversación escénica es entre dos especialistas complementarios, no «maestro técnico frente a novata».
+
+## Las diez decisiones más recientes del propietario
+
+| # | Opción | Consecuencia |
+|---|---|---|
+| 1 | **A** | Mantener el título con «magia, telemetría y gobernanza». |
+| 2 | **A** | Un agente mejora **su workflow de incidencias** y aporta pruebas. |
+| 3 | **B** | Público prioritario: M365, Power Platform, Copilot Studio. .NET como motor, no como tutorial de código. |
+| 4 | **C** | Ambición: generar/modificar workflow **autónomamente**. **Aún no implementado**; el v2 local actual está predefinido. |
+| 5 | **B** | Si falla cloud, mostrar Copilot Studio real **por separado** (solo si fue validado) y ejecutar MAF local. |
+| 6 | **A** | Érika inicia la incidencia desde Copilot Studio únicamente con un agente probado; no fingir delegación a MAF. |
+| 7 | **A** | Tres actos: v1/v2, DENY, rollback local. |
+| 8 | **C** | Mostrar métricas de Foundry solo con inferencia auténtica y medida; en local, tokens y coste no disponibles. |
+| 9 | **B** | David opera la demo; Érika interactúa desde la narrativa y plantea desafíos. |
+| 10 | **C** | FULL LIVE Copilot → MAF → Foundry es prioridad, pero requiere pruebas reales y revisión específica de identidad/costes. |
+
+Estas decisiones del **escenario** son posteriores a las diez decisiones de arquitectura del 21/11. **No autorizan** inferencias de pago, cambios en agentes Power Platform, altas Azure, endpoints públicos ni aprobación automatizada.
+
+## Un solo hilo: INC-2042, misma evidencia
+
+La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es resolverla mejor, con la misma evidencia y sin disminuir calidad o gobernanza.
+
+| Momento | Pregunta de Érika (negocio + Copilot) | Acción de David (MAF + .NET) | Evidencia actual |
+|---|---|---|---|
+| Acto 1 — ¿ha aprendido? | «Quiero menos pasos, la misma calidad y una justificación comprensible». | En Slidev #8: `incident-improvement`. | 9→4 llamadas **locales** (55,6 % de ese fixture), duraciones observadas localmente, 4/4 Guardianes, hashes y estado de revisión. **No autogeneración real**. |
+| Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #8: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
+| Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #8: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
+
+El cuarto escenario `incident-missing-evidence` es una **reserva** para preguntas, no un cuarto acto. Slidev #7 es el **Replay** de emergencia; no alternar #7/#8 constantemente durante la historia.
+
+## El criterio para decir LIVE
+
+| Nivel | Qué se puede mostrar | Qué se debe declarar |
+|---|---|---|
+| **A — FULL LIVE objetivo (NO CONECTADO actualmente)** | Copilot Studio delegado a MAF autenticado, inferencia real Foundry, eventos emitidos durante la ejecución, tokens/latencia/costes medidos, revisión humana backend. | Solo «LIVE» cuando hayan pasado E2E, gates de identidad, presupuestos autorizados, trazabilidad, pruebas negativas, caída de red y fallback. |
+| **B — Copilot Studio real + MAF local, no conectados** | Una conversación real con agente existente y luego motor local de MAF en otra aplicación. | «Son dos experiencias independientes; la delegación entre ellas aún no funciona». |
+| **C — MAF local con datos sintéticos** | Workflow MAF de Guardianes deterministas, comparación de versiones predefinidas, política y reversión de archivo local. | «REAL LOCAL · SIMULATED». Los datos de negocio son ficticios; no modelos Foundry. |
+| **D — Replay offline** | Datos `slides/data/replay.json` versionados sin ejecutar API. | «REPLAY · SYNTHETIC». No confundir eventos reproducidos con SSE genuino durante una ejecución. |
+
+**Para hacer real la selección 4C:** el agente debe proponer un **diff de configuración versionado**, limitado por esquema y allowlist, nunca código arbitrario o Terraform; un entorno local aislado ejecuta pruebas idénticas v1/v2, Quality Gates y policy fail-closed; se muestra evidencia/proveniencia; la promoción de v2 exige consentimiento humano autentificado e inmutable. Si falta un gate, **no presentar autorreprogramación real**. Una aprobación humana tampoco da permiso para modificar Azure.
+
+**Foundry 8C:** nunca dar por reales costes, tokens ni ahorros a partir de números simulados o de un endpoint de preflight que solo valida forma/configuración.
+
+## Cronograma escénico
+
+| Min | Escena | Érika | David |
+|---|---|---|---|
+| 0–5 | #1, #2, #3 | Problema empresarial y UX de Copilot | Personajes, metáfora de Merlín |
+| 5–11 | #4–#6 | Qué pediría al agente, delegación, datos y confianza | Explica cuatro Guardianes, MAF y arquitectura objetivo |
+| 11–24 | #8, acto 1 | Expone criterios de éxito, pregunta qué ha mejorado | Opera v1/v2; distingue medición local de coste cloud |
+| 24–31 | #8 + #9, acto 2 | Desafía con ocho reintentos | Opera DENY y explica Policy-as-Code |
+| 31–37 | #8 + #10, acto 3 | Pide recuperación ante degradación | Opera rollback local y demuestra SHA-256 |
+| 37–42 | #11, #7 solo si fallback | Interpreta impacto para adopción y seguridad | Muestra pruebas, estado de conexiones |
+| 42–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
+
+## Checkpoints antes del sábado 12 de diciembre
+
+- [ ] **7 dic.** David actualiza el clon, ejecuta `tools/conference-preflight.ps1` (sin cloud) y revisa recursos. Érika aprueba sus textos y estilo.
+- [ ] **8 dic.** Ejecutar los tres escenarios con `-ExerciseLocal`, probar proyección, QR, 3D estático y salida PDF/HTML alternativa.
+- [ ] **9 dic.** Érika prueba su entorno Copilot Studio **existente** sin cambios de configuración. Elegir A/B/C/D según evidencias; si se necesita configurar cloud, pedir autorización específica aparte.
+- [ ] **10 dic.** Ensayo completo de 45 minutos con cronómetro; clasificar bloqueos P0. Corregir texto, tiempos y contrastes.
+- [ ] **11 dic.** Segundo ensayo con red desconectada, reset y backup offline, sonido/HDMI, roles y fallback. Conservar acta de resultados.
+- [ ] **12 dic.** Preflight de portátil y salida a escenario según nivel demostrado, sin cambios cloud improvisados.
+
+**Puertas de salida:** calidad y seguridad de los tres escenarios, permisos de uso de assets del organizador, accesibilidad evaluada en navegador (el baseline documental no basta), vista 16:9, consentimiento para cualquier dato real y pruebas **del último commit**. El anfitrión no debe exponer tokens, rutas privadas, tenants ni API localhost a Internet.
+
+La invitación antigua de Sessionize (24/10) empleó un título distinto. Se ha elegido mantener el actual, pero eso **no verifica** que la ficha pública o la sinopsis actual hayan sido actualizadas.
