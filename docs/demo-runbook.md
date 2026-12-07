@@ -41,7 +41,7 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 
 Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura **#5**, tres actos **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, métricas **#11**, conclusión/limitaciones **#12** y gracias **#13**.
 
-## Acto 1 — ¿mejora realmente? (11–24 min)
+## Acto 1 — ¿mejora realmente? (11–24 min) · `incident-improvement`
 
 **Érika, voz de negocio (30–45 s):**
 
@@ -53,7 +53,7 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Érika pregunta:** «¿Y si le pido una mejora que parece buena, pero que es insegura?».
 
-## Acto 2 — El hechizo que se bloquea (24–31 min)
+## Acto 2 — El hechizo que se bloquea (24–31 min) · `incident-policy-block`
 
 **Érika:** «Propongo ocho reintentos para cerrar más rápido. ¿Quién se ocupa de que ese agente no incumpla las reglas? ¿Y qué pasaría con nuestros datos?».
 
@@ -61,7 +61,7 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
 
-## Acto 3 — Una recuperación demostrable (31–37 min)
+## Acto 3 — Una recuperación demostrable (31–37 min) · `incident-regression`
 
 **Érika:** «Cuando adoptamos agentes en la empresa, la confianza se gana también recuperándose. No quiero una animación que ponga “rollback”; quiero pruebas».
 
