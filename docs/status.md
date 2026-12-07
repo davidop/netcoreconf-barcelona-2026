@@ -1,5 +1,8 @@
 # Implementation status — evidence-oriented
 
+> **Actualización 2026-12-07:** [Conference Mode](conference-mode.md) contiene las diez decisiones más recientes y el guion Érika (experta en Copilot Studio/valor) ↔ David (operador MAF/gobernanza). La cobertura MAF local/SIMULATED sigue siendo la funcionalidad demostrable; **Copilot Studio, inferencia Foundry, generación autónoma de workflows y FULL LIVE streaming no están conectados**. Último main comprobado al crear la rama: `d8b07fb` (5 dic. 2026), CI correcto. GitHub Pages requiere dispatch manual. Si este documento menciona la PR #23 en borrador o sitúa el comparador en #7 es **histórico**: ya se fusionó y el comparador está en **#8**.
+
+
 [← Back to README](../README.md) · [Roadmap](roadmap.md) · [CI](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/ci.yml)
 
 ## Ten final decisions — scope baseline

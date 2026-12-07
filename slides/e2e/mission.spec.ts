@@ -25,6 +25,7 @@ test('Erika incident improvement stage states actual and pending integrations', 
   await expect(panel.getByText('REAL · LOCAL')).toBeVisible()
   await expect(panel.getByText('NO CONECTADO')).toBeVisible()
   await expect(panel.getByText('¿Puede MerlinOps mejorar su propia forma de resolver incidencias?')).toBeVisible()
+  await expect(panel.getByText('David opera la ejecución:', { exact: false })).toBeVisible()
   await expect(panel.getByText('v1').first()).toBeVisible()
   await expect(panel.getByText('v2').first()).toBeVisible()
   await panel.getByLabel('MISIÓN').selectOption('incident-policy-block')
@@ -55,4 +56,12 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
   await expect(thanks).toBeVisible()
   await expect(thanks.getByAltText('Código QR al repositorio de MerlinOps')).toBeVisible()
   await expect(thanks.getByRole('link', { name: 'Abrir repositorio público MerlinOps en GitHub' })).toHaveAttribute('href', 'https://github.com/davidop/netcoreconf-barcelona-2026')
+})
+
+
+test('Érika is the Copilot specialist and David operates the engineering demo', async ({ page }) => {
+  await page.goto('/3')
+  await expect(page.getByText('¿Qué necesita un buen agente de Copilot?')).toBeVisible()
+  await expect(page.getByText('Érika, especialista M365 Copilot:', { exact: false })).toBeVisible()
+  await expect(page.getByText('¿Quién demuestra que la mejora es segura?')).toBeVisible()
 })

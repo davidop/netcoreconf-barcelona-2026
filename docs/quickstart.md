@@ -1,6 +1,6 @@
 # Quickstart — safe local conference demo
 
-[← Back to README](../README.md) · [Presenter runbook](demo-runbook.md) · [Architecture](architecture.md)
+[← Back to README](../README.md) · [Conference Mode](conference-mode.md) · [Presenter runbook](demo-runbook.md) · [Architecture](architecture.md)
 
 > **Zero Azure credentials. Zero cloud resources.** Everything in this guide is either a local deterministic Microsoft Agent Framework workflow or a synthetic Replay fixture.
 
@@ -41,11 +41,11 @@ In another terminal:
 
 ~~~bash
 cd slides
-npm install
+npm ci
 npm run dev
 ~~~
 
-Open the address Slidev prints (normally **http://localhost:3030**), then navigate to **slide 6: Mission Control**.
+Open the address Slidev prints (normally **http://localhost:3030**), then navigate to **slide 7: Mission Control (Replay)**; el comparador de mejora local real MAF está en **slide 8**.
 
 - **REPLAY**: click Reproducir; no backend required.
 - **SIMULATED SSE**: with API running on localhost, choose the button to run the real Microsoft Agent Framework fan-out with deterministic Guardian results.
@@ -66,6 +66,22 @@ On Windows PowerShell, use **Invoke-RestMethod**:
 ~~~powershell
 Invoke-RestMethod -Uri "http://localhost:5080/api/runs/maf-simulate" -Method Post -ContentType "application/json" -Body '{"scenario":"policy-block"}'
 ~~~
+
+## Conference preflight local, sin cloud
+
+Desde la raíz del repo, comprueba los assets sin arrancar nada:
+
+~~~powershell
+./tools/conference-preflight.ps1
+~~~
+
+Con la API local ya arrancada en otra terminal, ejecuta las tres misiones sintéticas:
+
+~~~powershell
+./tools/conference-preflight.ps1 -ExerciseLocal
+~~~
+
+Érika describe el resultado esperado desde la experiencia Copilot; David opera los controles y valida MAF. **Esto no prueba una conexión cloud**. Para preparar el guion, los cuatro modos de escenario y los ensayos, sigue [Conference Mode](conference-mode.md).
 
 ## 5. Verify safety and behavior
 
@@ -95,7 +111,7 @@ The automated CI jobs are [MerlinOps CI](https://github.com/davidop/netcoreconf-
 | SSE fails locally | API must be running on port 5080; localhost CORS is limited to the Slidev dev origin |
 | Blank WebGL visual | Enable hardware acceleration or rely on static fallback / prefers-reduced-motion |
 | SDK restore or build fails | Confirm .NET 10 SDK and resolved NuGet feeds; inspect CI for pinned package compatibility |
-| Can't install Node modules | Use supported Node LTS and npm; rerun npm install, not npm ci without a committed lock file |
+| Can't install Node modules | Use supported Node LTS and npm; check network/npm registry; a lock file is now committed, so prefer npm ci |
 
 ## Security boundary
 

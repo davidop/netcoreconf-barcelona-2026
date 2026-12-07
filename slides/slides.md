@@ -30,17 +30,19 @@ layout: default
 <div class="duel">
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
-    <h2>¿Y si mejoramos el workflow del agente?</h2>
-    <p>Experimentación guiada en Copilot Studio: hipótesis, mejora v2 y demostración.</p>
+    <h2>¿Qué necesita un buen agente de Copilot?</h2>
+    <p>Érika, especialista M365 Copilot: caso de uso, delegación, experiencia, privacidad y criterios de aceptación.</p>
   </div>
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
-    <h2>¿Qué dicen los Guardianes?</h2>
-    <p>Arquitectura MAF + Foundry, evidencias, Policy-as-Code y revisión humana.</p>
+    <h2>¿Quién demuestra que la mejora es segura?</h2>
+    <p>David opera .NET + MAF, los Guardianes, telemetría, reglas independientes y rollback local.</p>
   </div>
 </div>
 
-<div class="slide-caption">El reto: automatizar sin perder el control.</div>
+<div class="slide-caption">Érika domina la experiencia Copilot; aprende el motor de ingeniería de MerlinOps, no Copilot Studio.</div>
+
+<SpeakerCue erika="define la experiencia Copilot y los resultados" david="controla MAF, reglas y ejecución" />
 
 <!-- Diálogo alternado. No público interactuando con la infraestructura. -->
 
@@ -60,7 +62,7 @@ layout: default
   </div>
 </div>
 
-<SpeakerCue erika="lanza la misión" david="presenta a los Guardianes" />
+<SpeakerCue erika="define la misión de Copilot" david="presenta a los Guardianes" />
 
 ---
 layout: default
@@ -80,7 +82,7 @@ layout: default
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>
 
-<SpeakerCue erika="la misión desde Copilot Studio" david="MAF, Foundry y políticas" />
+<SpeakerCue erika="explica delegación, calidad y privacidad" david="explica MAF local y Foundry pendiente" />
 
 <!-- Las rutas LIVE no se han comprobado. La demo local utiliza adaptadores deterministas. -->
 
@@ -98,7 +100,7 @@ layout: default
 
 <div class="slide-caption">No confundiremos las métricas sintéticas con facturación o telemetría real.</div>
 
-<SpeakerCue erika="propone cada mejora" david="exige pruebas comparables" />
+<SpeakerCue erika="establece criterios de éxito para el usuario" david="opera la prueba y contrasta versiones" />
 
 ---
 layout: default
@@ -110,7 +112,7 @@ layout: default
 
 <MissionControl />
 
-<SpeakerCue erika="resume lo aprendido" david="demuestra el Replay" />
+<SpeakerCue erika="interpreta el resultado para el usuario" david="opera Replay solo en contingencia" />
 
 <!-- Escena principal. Alternar la explicación de eventos y Quality Gates. En dev se puede ejecutar SIMULATED vía SSE. -->
 
@@ -124,9 +126,9 @@ layout: default
 
 <IncidentImprovement />
 
-<SpeakerCue erika="propone v2 y ejecuta la comparación" david="contrasta calidad, trazas y 9 → 4" />
+<SpeakerCue erika="presenta el objetivo Copilot y valida utilidad" david="opera v1/v2 y enseña trazas y 9 → 4" />
 
-<!-- ÉRIKA (aprendiz): propone y ejecuta la mejora v1/v2. DAVID (Merlín): presenta 9 vs 4 llamadas medidas sobre fixtures sintéticos, valida Guardianes, gobernanza y rollback local. MAF real; Foundry y Copilot Studio NO CONECTADOS. -->
+<!-- ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación. DAVID es el operador de Slidev y MAF: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. El flujo v2 actual es predefinido, NO autogenerado. Full LIVE Copilot/Foundry NO CONECTADO. -->
 
 ---
 layout: default
@@ -143,7 +145,7 @@ layout: default
   </div>
 </div>
 
-<SpeakerCue erika="plantea la mejora insegura y la reformula" david="explica el DENY independiente del LLM" />
+<SpeakerCue erika="pregunta por los 8 reintentos y seguridad" david="demuestra DENY independiente del LLM" />
 
 <!-- David, en el rol de Merlín, explica el DENY de backend. Érika, la aprendiz, reformula la mejora. -->
 
@@ -162,7 +164,7 @@ layout: default
   </div>
 </div>
 
-<SpeakerCue erika="activa la regresión" david="demuestra la restauración y el SHA-256" />
+<SpeakerCue erika="exige recuperar la confianza del usuario" david="opera rollback local y demuestra SHA-256" />
 
 ---
 layout: default
@@ -179,7 +181,7 @@ layout: default
 <p><b>Tiempo de proceso</b>: medido localmente en cada ejecución; no representa latencia cloud.</p>
 <p><b>Foundry</b>: tokens, coste y latencia solo cuando la inferencia real esté conectada y verificada. Presupuesto objetivo: 115 €/mes.</p>
 
-<SpeakerCue erika="pregunta qué ha mejorado" david="presenta las medidas locales" />
+<SpeakerCue erika="interpreta el valor y la adopción" david="presenta medidas locales, sin coste ficticio" />
 
 ---
 layout: default
@@ -198,7 +200,7 @@ layout: default
 
 <p class="footnote">Las capacidades marcadas como LIVE solo se considerarán verificadas tras un ensayo real autorizado.</p>
 
-<SpeakerCue erika="pide la decisión humana" david="PASS técnico no es aprobación" />
+<SpeakerCue erika="resume usar, delegar, construir y gobernar" david="PASS técnico nunca autoriza cambios" />
 
 ---
 layout: default
