@@ -67,10 +67,23 @@ curl -X POST http://localhost:5080/api/incident/compare \
 curl http://localhost:5080/api/integrations/preflight
 ```
 
-**Local API run is self-contained.** No Foundry credentials or Copilot environment is required to reproduce all deterministic incident scenarios. The new slide is #7; GitHub Pages stays read-only.
+**Local API run is self-contained.** No Foundry credentials or Copilot environment is required to reproduce all deterministic incident scenarios. The incident comparison is on slide #8 (Mission Control/Replay is slide #7); GitHub Pages stays read-only.
 
 ## Microsoft official guidance
 
 - [A2A connected agent in Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/add-agent-to-agent)
 - [Agent Framework Foundry model provider](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
 - [Foundry Agents / direct Responses API](https://learn.microsoft.com/agent-framework/integrations/by-component/agent-services/foundry)
+
+
+## Decisiones de Conference Mode ratificadas el 7 de diciembre de 2026
+
+Las diez opciones **posteriores** del propietario gobiernan la **puesta en escena**; no sustituyen los contratos de seguridad ni autorizan conexiones cloud. Se conserva el título actual. Respuestas **1A, 2A, 3B, 4C, 5B, 6A, 7A, 8C, 9B, 10C**.
+
+- **Érika** domina M365 Copilot/Copilot Studio y representa a la aprendiz de la *ingeniería interna* de MerlinOps, no de su producto. Define misión, UX, valor, datos, privacidad, calidad y plantea desafíos.
+- **David** es Merlín y único operador de Slidev/MAF. Hace clic, demuestra telemetría y Quality Gates, explica rollback y gobernanza.
+- **4C/10C**: el objetivo LIVE incluye que el agente proponga, genere y modifique el workflow. **No es una capacidad existente**: v2 está predefinido y lo ejecuta MAF local. Para implementarlo se necesitan validación de cambios, pruebas, Policy-as-Code y revisión humana autenticada. Sin aprobación expresa no hay cambios cloud ni inferencias pagadas.
+- **5B/6A**: si falla la integración, Copilot Studio real por separado y MAF local después. La primera petición solo se presenta como delegación real cuando exista evidencia E2E autenticada.
+- **8C**: tokens, coste y latencia Foundry únicamente si proceden de uso real verificable; no extrapolar desde fixture sintético.
+
+Reparto, minutaje, controles, plan de ensayo y gates: [Conference Mode](conference-mode.md) y [Runbook](demo-runbook.md). Esta decisión reciente prevalece sobre textos anteriores que asignaran a Érika los clics sobre la demo .NET.
