@@ -81,13 +81,13 @@ foreach ($case in $cases) {
     try {
         $result = Invoke-RestMethod -Uri "$base/api/incident/compare" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 45
     } catch {
-        throw "Fallo en $name: $($_.Exception.Message)"
+        throw "Fallo en ${name}: $($_.Exception.Message)"
     }
-    if ($result.mode -ne 'SIMULATED') { throw "$name: se esperaba SIMULATED." }
-    if ($result.foundry.status -ne 'NOT_CONNECTED') { throw "$name: Foundry no corresponde al fallback local documentado." }
-    if ($result.cloudWritesEnabled -ne $false) { throw "$name: cloudWritesEnabled no es false." }
+    if ($result.mode -ne 'SIMULATED') { throw "${name}: se esperaba SIMULATED." }
+    if ($result.foundry.status -ne 'NOT_CONNECTED') { throw "${name}: Foundry no corresponde al fallback local documentado." }
+    if ($result.cloudWritesEnabled -ne $false) { throw "${name}: cloudWritesEnabled no es false." }
     if ($result.technicalDecision -ne $case.expectedDecision) {
-        throw "$name: la decision fue $($result.technicalDecision), esperaba $($case.expectedDecision)."
+        throw "${name}: la decision fue $($result.technicalDecision), esperaba $($case.expectedDecision)."
     }
     if ($name -eq 'incident-improvement') {
         if ($result.v1.toolCalls -ne 9 -or $result.v2.toolCalls -ne 4) {
