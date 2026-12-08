@@ -46,6 +46,44 @@ public sealed class CopilotDelegationTests
         Assert.Contains("Authority and Audience", error.ToString());
     }
 
+    [Theory]
+    [InlineData("GET", "/api/config")]
+    [InlineData("GET", "/api/integrations/preflight")]
+    [InlineData("GET", "/api/incident/cases")]
+    [InlineData("POST", "/api/incident/compare")]
+    [InlineData("POST", "/api/runs/simulate")]
+    [InlineData("GET", "/api/runs/any-id")]
+    public async Task Public_surface_hides_every_unauthenticated_developer_endpoint(string method, string path)
+    {
+        using var factory = new DelegationFactory(publicSurface: "DelegationOnly");
+        using var client = factory.CreateClient();
+        var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path)
+        {
+            Content = method == "POST" ? new StringContent("""{"caseId":"incident-improvement"}""", Encoding.UTF8, "application/json") : null,
+        });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Public_surface_keeps_health_and_the_protected_delegation_route()
+    {
+        using var factory = new DelegationFactory(publicSurface: "DelegationOnly");
+        using var anonymous = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await anonymous.GetAsync("/health")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsJsonAsync(Route, Body("corr-0001"))).StatusCode);
+        using var erika = factory.CreateClient().As(Erika);
+        Assert.Equal(HttpStatusCode.Accepted, (await erika.PostAsJsonAsync(Route, Body("corr-0001"))).StatusCode);
+    }
+
+    [Fact]
+    public void Public_surface_without_delegation_fails_fast()
+    {
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+            b.UseSetting("MerlinOps:PublicSurface", "DelegationOnly"));
+        var error = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+        Assert.Contains("PublicSurface=DelegationOnly requires", error.ToString());
+    }
+
     [Fact]
     public async Task Missing_token_is_401()
     {
@@ -218,11 +256,13 @@ public sealed class CopilotDelegationTests
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("missionId").GetString()!;
     }
 
-    private sealed class DelegationFactory(IIncidentEvaluator? evaluator = null, int timeoutSeconds = 30) : WebApplicationFactory<Program>
+    private sealed class DelegationFactory(IIncidentEvaluator? evaluator = null, int timeoutSeconds = 30, string? publicSurface = null)
+        : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");
+            if (publicSurface is not null) builder.UseSetting("MerlinOps:PublicSurface", publicSurface);
             builder.UseSetting("MerlinOps:CopilotDelegation:Enabled", "true");
             // Placeholders only: the test scheme below replaces token validation, so nothing is contacted.
             builder.UseSetting("MerlinOps:CopilotDelegation:Authority", "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0");

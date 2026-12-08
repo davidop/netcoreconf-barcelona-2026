@@ -39,6 +39,13 @@ if (delegation.Enabled)
         .AddPolicy("CopilotDelegationReader", policy => policy.RequireAuthenticatedUser());
 }
 
+// Public hosting (Azure Container Apps) exposes only health + the Entra-protected delegation routes.
+// The developer endpoints below stay local: they are unauthenticated by design.
+var delegationOnlySurface = string.Equals(
+    builder.Configuration["MerlinOps:PublicSurface"], "DelegationOnly", StringComparison.OrdinalIgnoreCase);
+if (delegationOnlySurface && !delegation.Enabled)
+    throw new InvalidOperationException("MerlinOps:PublicSurface=DelegationOnly requires MerlinOps:CopilotDelegation:Enabled.");
+
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddCors(options => options.AddPolicy("LocalSlidev", policy =>
@@ -54,6 +61,20 @@ app.Use(async (ctx, next) =>
     ctx.Response.Headers.CacheControl = "no-store";
     await next();
 });
+if (delegationOnlySurface)
+{
+    app.Use(async (ctx, next) =>
+    {
+        var path = ctx.Request.Path;
+        if (path.Equals("/health", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWithSegments("/api/integrations/copilot", StringComparison.OrdinalIgnoreCase))
+        {
+            await next();
+            return;
+        }
+        ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+    });
+}
 if (app.Environment.IsDevelopment()) app.UseCors("LocalSlidev");
 if (delegation.Enabled)
 {

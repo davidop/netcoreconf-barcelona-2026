@@ -1,0 +1,21 @@
+# Keep the API build context small and free of local or private files.
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.github/
+.apm/
+.agents/
+.claude/
+.codex/
+.impeccable/
+artifacts/
+assets/
+docs/
+infra/
+slides/
+tests/
+tools/
+*.pptx
+*.tfstate*
+*.tfvars
