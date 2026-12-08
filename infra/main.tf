@@ -42,10 +42,17 @@ resource "azurerm_application_insights" "demo" {
 # Explicitly optional legacy hosting scaffolding.
 # It is NOT a prerequisite to Microsoft Agent Framework or Foundry.
 resource "azurerm_container_app_environment" "demo" {
-  count                      = local.provision_containerapps ? 1 : 0
-  name                       = format("cae-%s", var.name_prefix)
-  location                   = azurerm_resource_group.demo[0].location
-  resource_group_name        = azurerm_resource_group.demo[0].name
+  count               = local.provision_containerapps ? 1 : 0
+  name                = format("cae-%s", var.name_prefix)
+  location            = azurerm_resource_group.demo[0].location
+  resource_group_name = azurerm_resource_group.demo[0].name
+  logs_destination    = "log-analytics" # required by azurerm 5.x when a workspace is set
+
+  # Azure adds the Consumption profile to every new environment; declare it so plans stay clean.
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
   log_analytics_workspace_id = azurerm_log_analytics_workspace.demo[0].id
   tags                       = var.tags
 }
