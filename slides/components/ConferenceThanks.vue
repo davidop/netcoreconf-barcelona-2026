@@ -20,6 +20,6 @@ onMounted(() => { const probe = new Image(); probe.onerror = () => { missing.val
         <RepoQr :size="92" />
       </a>
     </div>
-    <p class="nc-thanks__legal">Microsoft is a registered trademark of Microsoft Corporation in the United States and/or other countries.</p>
+    <p class="nc-thanks__legal" lang="en">Microsoft is a registered trademark of Microsoft Corporation in the United States and/or other countries.</p>
   </section>
 </template>

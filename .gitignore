@@ -27,3 +27,8 @@ artifacts/private/
 
 # APM dependencies
 apm_modules/
+
+# Impeccable: local session cache, per-developer config and local audit reports
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.impeccable/audit/
