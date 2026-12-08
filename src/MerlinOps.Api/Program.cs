@@ -14,6 +14,31 @@ builder.Services.AddSingleton(new SqliteRunStore(
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
 
+// Copilot Studio delegation (docs/copilot-studio-integration-design.md): off unless configured.
+var delegation = builder.Configuration.GetSection(CopilotDelegationOptions.Section).Get<CopilotDelegationOptions>() ?? new();
+if (delegation.Enabled)
+{
+    if (string.IsNullOrWhiteSpace(delegation.Authority) || string.IsNullOrWhiteSpace(delegation.Audience))
+        throw new InvalidOperationException(
+            $"{CopilotDelegationOptions.Section}:Enabled requires Authority and Audience (tenant-specific Entra settings, never committed).");
+
+    builder.Services.Configure<CopilotDelegationOptions>(builder.Configuration.GetSection(CopilotDelegationOptions.Section));
+    builder.Services.AddSingleton<IIncidentEvaluator, LocalIncidentEvaluator>();
+    builder.Services.AddSingleton<CopilotDelegationService>();
+    builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, DelegationCallerHandler>();
+    builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            // Signature, lifetime, issuer (tenant) and audience are validated by the handler.
+            options.Authority = delegation.Authority;
+            options.Audience = delegation.Audience;
+            options.MapInboundClaims = false;
+        });
+    builder.Services.AddAuthorizationBuilder()
+        .AddPolicy("CopilotDelegationCaller", policy => policy.RequireAuthenticatedUser().AddRequirements(new DelegationCallerRequirement()))
+        .AddPolicy("CopilotDelegationReader", policy => policy.RequireAuthenticatedUser());
+}
+
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddCors(options => options.AddPolicy("LocalSlidev", policy =>
@@ -30,6 +55,49 @@ app.Use(async (ctx, next) =>
     await next();
 });
 if (app.Environment.IsDevelopment()) app.UseCors("LocalSlidev");
+if (delegation.Enabled)
+{
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    // REST fallback of contracts/copilot-delegation.openapi.yaml. Acknowledges a mission; never a result or an approval.
+    app.MapPost("/api/integrations/copilot/mission", async (HttpRequest request, CopilotDelegationService service, CancellationToken ct) =>
+    {
+        // Bounded read: also covers chunked requests that declare no Content-Length.
+        var buffer = new byte[DelegationContract.MaxBodyBytes + 1];
+        int total = 0, read;
+        while ((read = await request.Body.ReadAsync(buffer.AsMemory(total), ct)) > 0)
+        {
+            total += read;
+            if (total > DelegationContract.MaxBodyBytes) return Results.BadRequest(new { error = "BODY_TOO_LARGE" });
+        }
+        JsonElement body;
+        try { body = JsonDocument.Parse(buffer.AsMemory(0, total)).RootElement; }
+        catch (JsonException) { return Results.BadRequest(new { error = "INVALID_JSON" }); }
+        if (!DelegationContract.TryParse(body, out var parsed, out var error))
+            return Results.BadRequest(new { error });
+
+        var actor = DelegationClaims.Actor(request.HttpContext.User)!;
+        var result = service.Submit(actor, parsed!);
+        return result.Kind switch
+        {
+            DelegationResultKind.Accepted or DelegationResultKind.Replayed => Results.Accepted(value: result.Receipt),
+            DelegationResultKind.Conflict => Results.Conflict(new { error = "CORRELATION_ID_REUSED_WITH_DIFFERENT_PAYLOAD" }),
+            _ => Results.Json(new { error = "MISSION_IN_PROGRESS" }, statusCode: StatusCodes.Status429TooManyRequests),
+        };
+    }).RequireAuthorization("CopilotDelegationCaller");
+
+    // Private console lookup for the mission owner or the operator role (David's console).
+    app.MapGet("/api/integrations/copilot/mission/{missionId}", (string missionId, HttpContext context, CopilotDelegationService service,
+        Microsoft.Extensions.Options.IOptions<CopilotDelegationOptions> options) =>
+    {
+        var user = context.User;
+        var isOperator = DelegationClaims.HasRole(user, options.Value.OperatorRole);
+        if (!isOperator && !DelegationClaims.HasScope(user, options.Value.RequiredScope)) return Results.Forbid();
+        var view = service.Find(missionId, DelegationClaims.Actor(user) ?? "", isOperator);
+        return view is null ? Results.NotFound() : Results.Ok(view);
+    }).RequireAuthorization("CopilotDelegationReader");
+}
 
 app.MapGet("/health", () => Results.Ok(new
 {
