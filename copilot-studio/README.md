@@ -27,4 +27,4 @@ This directory describes **app-level declarative configuration**. It is NOT an A
 - [Copilot Studio CLI preview, source-controlled agent definitions](https://learn.microsoft.com/en-us/microsoft-365/copilot-managed-runtime/developer/agents/cli/)
 - [Official A2A external agents in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-to-agent)
 
-**Status: NOT CONNECTED.** No agent has been created, deployed, changed or published.
+**Status: Mode B agent authored in dev environment, unpublished, not connected to MAF.** See [mode-b-agent.md](mode-b-agent.md). No agent has been published, and no A2A/REST delegation exists.
