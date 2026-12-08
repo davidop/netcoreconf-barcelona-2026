@@ -7,6 +7,7 @@
 @import '@fontsource/open-sans/600.css';
 @import '@fontsource/open-sans/700.css';
 @import './conference.css';
+@import './reading.css';
 
 /* NetCoreConf Barcelona '26 template: violet/indigo field with magenta glows,
    Poppins headings, Open Sans body, thin white header and footer rules. */
@@ -128,5 +129,8 @@
 .nc-cue__who b{font-family:var(--nc-font-title);font-weight:600;color:var(--nc-warm)}
 .nc-cue__sep{color:var(--nc-warm);font-size:8px}
 .nc-cue .nc-avatar{border-width:1px;box-shadow:none}
+
+/* Text for assistive technology only (labels that the visual layout already implies). */
+.nc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

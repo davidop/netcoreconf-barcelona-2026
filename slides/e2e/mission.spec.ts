@@ -12,7 +12,7 @@ test('Mission Control retains truthful synthetic provenance', async ({ page }) =
   await expect(mission).toBeVisible()
   await expect(mission.getByText('REPLAY · SYNTHETIC')).toBeVisible()
   await expect(mission.getByText('LIVE DESHABILITADO', { exact: false })).toBeVisible()
-  await mission.getByRole('button', { name: '▶ Reproducir' }).click()
+  await mission.getByRole('button', { name: 'Reproducir', exact: true }).click()
   await page.screenshot({ path: 'test-results/mission-control.png', fullPage: true })
 })
 
@@ -29,7 +29,7 @@ test('Erika incident improvement stage states actual and pending integrations', 
   await expect(panel.getByText('v1').first()).toBeVisible()
   await expect(panel.getByText('v2').first()).toBeVisible()
   await panel.getByLabel('MISIÓN').selectOption('incident-policy-block')
-  await expect(panel.getByRole('button', { name: '▶ Ejecutar v1 vs v2' })).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Ejecutar v1 vs v2' })).toBeVisible()
   await page.screenshot({ path: 'test-results/erika-incident-v1-v2.png', fullPage: true })
 })
 
@@ -64,4 +64,78 @@ test('Érika is the Copilot specialist and David operates the engineering demo',
   await expect(page.getByText('¿Qué necesita un buen agente de Copilot?')).toBeVisible()
   await expect(page.getByText('Érika, especialista M365 Copilot:', { exact: false })).toBeVisible()
   await expect(page.getByText('¿Quién demuestra que la mejora es segura?')).toBeVisible()
+})
+
+test('Deck declares Spanish and names every Mission Control button', async ({ page }) => {
+  await page.goto('/7')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  const mission = page.getByRole('region', { name: 'Mission Control MerlinOps' })
+  for (const name of ['Reproducir', 'Pausar', 'Evento anterior', 'Evento siguiente', 'Reiniciar el replay'])
+    await expect(mission.getByRole('button', { name, exact: true })).toHaveCount(1)
+  await expect(mission.getByRole('progressbar', { name: 'Progreso del replay' })).toBeVisible()
+})
+
+test('Presenter clicker keeps working after a mouse click on a demo button', async ({ page }) => {
+  await page.goto('/7')
+  await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/\/8$/)
+  await page.getByRole('button', { name: 'Ejecutar v1 vs v2' }).focus()
+  await page.keyboard.press('PageDown')
+  await expect(page).toHaveURL(/\/9$/)
+})
+
+test('Arrow keys in a scenario select change the option, not the slide', async ({ page }) => {
+  await page.goto('/7')
+  const select = page.locator('#mission-scenario')
+  await select.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(select).toHaveValue('1')
+  await expect(page).toHaveURL(/\/7$/)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/\/8$/)
+})
+
+test.describe('Phone held upright (reading mode)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('every slide reflows at native size with no sideways scroll', async ({ page }) => {
+    for (let n = 1; n <= 13; n++) {
+      await page.goto(`/${n}`)
+      const slide = page.locator(`#slide-content .slidev-page-${n}`)
+      await expect(slide).toBeVisible()
+      const box = await slide.evaluate(el => ({
+        transform: getComputedStyle(document.querySelector('#slide-content')!).transform,
+        width: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+      }))
+      expect(box.transform, `slide ${n} keeps the 16:9 transform`).toBe('none')
+      expect(box.scrollWidth, `slide ${n} scrolls sideways`).toBeLessThanOrEqual(box.width)
+    }
+  })
+
+  test('demo consoles offer 44 px touch targets and the replay runs', async ({ page }) => {
+    for (const n of [7, 8]) {
+      await page.goto(`/${n}`)
+      const sizes = await page.locator(`#slide-content .slidev-page-${n} :is(button, select)`).evaluateAll(els =>
+        els.map(el => Math.round(Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))))
+      expect(Math.min(...sizes), `slide ${n} smallest control`).toBeGreaterThanOrEqual(44)
+    }
+    await page.goto('/7')
+    await page.getByRole('button', { name: 'Reproducir', exact: true }).tap()
+    await expect(page.locator('.event-row').first()).toBeVisible({ timeout: 5000 })
+  })
+})
+
+test('Landscape phones and the projector keep the 16:9 stage', async ({ browser }) => {
+  for (const viewport of [{ width: 844, height: 390 }, { width: 1920, height: 1080 }]) {
+    const context = await browser.newContext({ viewport })
+    const page = await context.newPage()
+    await page.goto(`${test.info().project.use.baseURL}/7`)
+    await expect(page.locator('#slide-content')).toBeVisible()
+    const transform = await page.locator('#slide-content').evaluate(el => getComputedStyle(el).transform)
+    expect(transform, `${viewport.width}×${viewport.height}`).not.toBe('none')
+    await context.close()
+  }
 })

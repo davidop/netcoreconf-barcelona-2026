@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Original mark for the deck tab: MerlinOps wizard hat and wand star. -->
+  <rect width="64" height="64" rx="14" fill="#24187c"/>
+  <path d="M14 50 L31 8 L46 50 Z" fill="#4559b6"/>
+  <ellipse cx="31" cy="50" rx="21" ry="5" fill="#7083dc"/>
+  <path d="M50 10 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4z" fill="#ffc78f"/>
+</svg>

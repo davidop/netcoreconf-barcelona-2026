@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import * as THREE from 'three'
 
 const props = withDefaults(defineProps<{status?:string}>(),{status:'planning'})
+const statusLabel:Record<string,string> = {
+  planning:'planificando', blocked:'bloqueado por política', rollback:'restaurando v1',
+  success:'misión completada', approval:'esperando aprobación humana',
+}
 const host = ref<HTMLElement|null>(null)
 const fallback = ref(false)
 let renderer:THREE.WebGLRenderer|undefined
@@ -12,7 +16,9 @@ let figure:THREE.Group|undefined
 let wandLight:THREE.PointLight|undefined
 let raf = 0
 let observer:ResizeObserver|undefined
+let visibility:IntersectionObserver|undefined
 let start=0
+let frame:((now:number)=>void)|undefined
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 onMounted(()=>{
@@ -22,8 +28,8 @@ onMounted(()=>{
     scene = new THREE.Scene()
     camera = new THREE.PerspectiveCamera(32,1,.1,100)
     camera.position.set(0,1.1,8.6)
-    renderer = new THREE.WebGLRenderer({antialias:true,alpha:true})
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2))
+    // A small looping scene: the integrated GPU is plenty and saves battery on stage.
+    renderer = new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
     renderer.outputColorSpace=THREE.SRGBColorSpace
     el.appendChild(renderer.domElement)
     scene.add(new THREE.AmbientLight(0xbad4ff,2.3))
@@ -45,18 +51,24 @@ onMounted(()=>{
     staff.rotation.z=-.35;staff.position.set(1.15,-.21,.6);figure.add(staff)
     sphere(.18,0x7ceeff,1.51,.73,.6)
     wandLight=new THREE.PointLight(0x6be3ff,6,3);wandLight.position.set(1.51,.73,.6);figure.add(wandLight)
+    const starMaterial=new THREE.MeshBasicMaterial({color:0xbceaff})
     for(let i=0;i<9;i++){
-      const star=sphere(.035+(i%3)*.018,0x9ce8ff,(i%3-1)*1.65,(i%5-2)*.65, -.5)
-      star.material=new THREE.MeshBasicMaterial({color:0xbceaff})
-    }
-    function resize(){
-      if(!host.value||!renderer||!camera)return
-      const w=host.value.clientWidth||260,h=host.value.clientHeight||260
-      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+      const r=.035+(i%3)*.018
+      const star=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),starMaterial)
+      star.position.set((i%3-1)*1.65,(i%5-2)*.65,-.5);figure.add(star)
     }
     observer=new ResizeObserver(resize);observer.observe(el);resize()
+    window.addEventListener('resize',resize)
+    // Render only while the slide is on screen. Slidev keeps visited slides mounted
+    // (hidden), and without this the mascot on slide 4 kept drawing at full rate
+    // while Mission Control showed its own copy on slide 7.
+    visibility=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting) startLoop()
+      else stopLoop()
+    })
+    visibility.observe(el)
     start=performance.now()
-    function frame(now:number){
+    frame=(now:number)=>{
       if(!renderer || !scene || !camera || !figure)return
       const time=(now-start)/1000
       figure.rotation.y=Math.sin(time*.7)*.15
@@ -66,27 +78,61 @@ onMounted(()=>{
       else {figure.rotation.z=0}
       if(wandLight)wandLight.intensity=props.status==='blocked'?1.5:5+Math.sin(time*5)*1.1
       renderer.render(scene,camera)
-      raf=requestAnimationFrame(frame)
+      raf=requestAnimationFrame(frame!)
     }
-    raf=requestAnimationFrame(frame)
   }catch{
     fallback.value=true
-    renderer?.dispose()
-    if(renderer?.domElement.parentElement)renderer.domElement.remove()
+    teardown()
   }
 })
-watch(()=>props.status,()=>{})
-onBeforeUnmount(()=>{
+
+/**
+ * Slidev scales the 980 px canvas with a CSS transform (about 2x on a 1080p
+ * projector), so clientWidth alone would render a soft, stretched image.
+ * Include the on-screen scale in the pixel ratio, capped to bound GPU cost.
+ */
+function resize(){
+  if(!host.value||!renderer||!camera)return
+  const w=host.value.clientWidth||260,h=host.value.clientHeight||260
+  const rect=host.value.getBoundingClientRect()
+  const screenScale=rect.width>0 ? rect.width/w : 1
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio*screenScale,2.5))
+  // updateStyle=true pins the CSS size to the slide box; the scoped `.merlin canvas`
+  // rule cannot reach a canvas created by three, so without it the canvas would
+  // display at its (now larger) pixel size and be cropped.
+  renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix()
+}
+function startLoop(){
+  if(raf||!frame)return
+  resize()
+  raf=requestAnimationFrame(frame)
+}
+function stopLoop(){
   cancelAnimationFrame(raf)
+  raf=0
+}
+function teardown(){
+  stopLoop()
   observer?.disconnect()
+  visibility?.disconnect()
+  window.removeEventListener('resize',resize)
+  // renderer.dispose() frees the context but not the GPU buffers of each mesh.
+  scene?.traverse(object=>{
+    const mesh=object as THREE.Mesh
+    mesh.geometry?.dispose()
+    const material=mesh.material as THREE.Material|THREE.Material[]|undefined
+    if(Array.isArray(material)) material.forEach(m=>m.dispose())
+    else material?.dispose()
+  })
   renderer?.dispose()
   if(renderer?.domElement.parentElement)renderer.domElement.remove()
-  scene=undefined;camera=undefined;figure=undefined
-})
+  renderer=undefined;scene=undefined;camera=undefined;figure=undefined;frame=undefined
+}
+onBeforeUnmount(teardown)
 </script>
 
 <template>
-  <div ref="host" class="merlin" role="img" :aria-label="'MerlinOps, mago tecnológico. Estado: '+status">
+  <div ref="host" class="merlin" role="img" :aria-label="'MerlinOps, mago tecnológico. Estado: '+(statusLabel[status] ?? status)">
     <svg v-if="fallback" class="merlin-fallback" viewBox="0 0 200 230" aria-hidden="true">
       <path d="M60 122 L35 221 H165 L138 122Z" fill="#4559b6"/>
       <circle cx="100" cy="107" r="51" fill="#f4c6a9"/>

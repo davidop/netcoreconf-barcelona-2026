@@ -5,6 +5,17 @@ info: |
   Magia, telemetría y gobernanza bajo control · Érika Cepeda y David Oliva Paredes
 layout: default
 class: nc-official-slide
+htmlAttrs:
+  lang: es
+# Fonts are self-hosted via @fontsource (styles/index.css). provider: none stops
+# Slidev/seriph from adding a render-blocking Google Fonts stylesheet, which held
+# the cover blank for ~16 s on a network that accepts connections but never answers.
+fonts:
+  sans: Open Sans
+  serif: Poppins
+  mono: Consolas
+  provider: none
+favicon: favicon.svg
 ---
 
 <ConferenceCover />

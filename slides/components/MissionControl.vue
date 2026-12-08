@@ -5,15 +5,19 @@ import MerlinOps3D from './MerlinOps3D.vue'
 
 type Event = { sequence:number, kind:string, agent:string, message:string, gate:string, metric?:number, traceId:string }
 type Scenario = { id:string, name:string, status:string, events:Event[] }
+const API = 'http://localhost:5080'
+const REQUEST_TIMEOUT_MS = 8000
 const scenarios = replay.scenarios as Scenario[]
 const selected = ref(0)
 const position = ref(0)
 const running = ref(false)
+const connecting = ref(false)
 const provenance = ref<'REPLAY'|'SIMULATED'>('REPLAY')
 const currentEvents = ref<Event[]>(scenarios[0].events)
 const error = ref('')
 let ticker:ReturnType<typeof setInterval>|undefined
 let stream:EventSource|undefined
+let request:AbortController|undefined
 
 const visible = computed(() => currentEvents.value.slice(0,position.value))
 const last = computed(() => visible.value.at(-1))
@@ -28,7 +32,13 @@ const visualState = computed(() => {
   return 'planning'
 })
 const localApiEnabled = computed(() => typeof location !== 'undefined' && ['localhost','127.0.0.1'].includes(location.hostname))
+const resetLabel = computed(() => provenance.value === 'REPLAY' ? 'Reiniciar el replay' : 'Volver al replay sintético')
 
+function isMissionEvent(value: unknown): value is Event {
+  const e = value as Event
+  return !!e && typeof e.sequence === 'number' && typeof e.kind === 'string'
+    && typeof e.agent === 'string' && typeof e.message === 'string' && typeof e.gate === 'string'
+}
 function stop() {
   if (ticker) clearInterval(ticker)
   ticker = undefined
@@ -38,11 +48,18 @@ function stop() {
 }
 function changeScenario(index:number) {
   stop()
+  request?.abort()
+  connecting.value = false
   selected.value = index
   provenance.value = 'REPLAY'
   currentEvents.value = scenarios[index].events
   position.value = 0
   error.value = ''
+}
+/** Discards whatever the SIMULATED run produced and puts the versioned replay back. */
+function fallBackToReplay(message:string) {
+  changeScenario(selected.value)
+  error.value = message
 }
 function next() {
   if(position.value < currentEvents.value.length) position.value++
@@ -55,48 +72,67 @@ function play() {
   running.value = true
   ticker = setInterval(next, 900)
 }
-function reset() { stop(); position.value = 0 }
+function reset() { changeScenario(selected.value) }
 
 async function simulateViaSse() {
-  if(!localApiEnabled.value) return
+  if(!localApiEnabled.value || connecting.value) return
   stop()
+  request?.abort()
+  request = new AbortController()
+  const timeout = setTimeout(() => request?.abort('timeout'), REQUEST_TIMEOUT_MS)
   error.value = ''
-  currentEvents.value = []
-  position.value = 0
-  provenance.value = 'SIMULATED'
+  connecting.value = true
   try {
-    const response = await fetch('http://localhost:5080/api/runs/maf-simulate', {
+    const response = await fetch(API+'/api/runs/maf-simulate', {
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({scenario:scenarios[selected.value].id}),
+      signal:request.signal,
     })
-    if(!response.ok) throw new Error('API offline or scenario rejected')
-    const run = await response.json()
-    stream = new EventSource('http://localhost:5080/api/runs/'+encodeURIComponent(run.id)+'/stream')
+    if(!response.ok) throw new Error(`La API local ha rechazado el escenario (HTTP ${response.status}).`)
+    const run = await response.json().catch(() => null) as { id?:string } | null
+    if(!run?.id) throw new Error('La API local no ha devuelto un identificador de ejecución.')
+    currentEvents.value = []
+    position.value = 0
+    provenance.value = 'SIMULATED'
+    stream = new EventSource(API+'/api/runs/'+encodeURIComponent(run.id)+'/stream')
     stream.addEventListener('mission',(evt:MessageEvent) => {
-      const message = JSON.parse(evt.data) as { mode:string, missionEvent:Event }
-      if(message.mode !== 'SIMULATED') { error.value='Invalid provenance';stop();return }
+      let message: { mode?:string, missionEvent?:unknown } | null = null
+      try { message = JSON.parse(evt.data) } catch { message = null }
+      if(message?.mode !== 'SIMULATED' || !isMissionEvent(message.missionEvent)) {
+        fallBackToReplay('Evento con procedencia no válida: descartado. Replay sintético restaurado.')
+        return
+      }
       currentEvents.value = [...currentEvents.value,message.missionEvent]
       position.value = currentEvents.value.length
     })
     stream.addEventListener('complete',()=>{stream?.close();stream=undefined})
     stream.onerror = () => {
+      const received = currentEvents.value.length
       stream?.close();stream=undefined
-      error.value='SSE interrumpido. Replay sintético disponible.'
+      if(received === 0) fallBackToReplay('El stream SIMULATED no ha enviado eventos. Replay sintético restaurado.')
+      else error.value = `Stream SIMULATED cortado tras ${received} eventos. ↺ vuelve al replay sintético.`
     }
   } catch(e) {
-    error.value = e instanceof Error ? e.message : 'Error en API'
-    changeScenario(selected.value)
-    error.value = 'API no disponible. Se ha recuperado REPLAY sintético.'
+    if(request?.signal.aborted && request.signal.reason !== 'timeout') return
+    const message = request?.signal.reason === 'timeout'
+      ? `La API local no ha respondido en ${REQUEST_TIMEOUT_MS/1000} s.`
+      : e instanceof TypeError
+        ? 'Sin conexión con la API local (:5080; el deck debe servirse en :3030).'
+        : e instanceof Error ? e.message : 'Error desconocido en la API local.'
+    fallBackToReplay(message+' Replay sintético restaurado.')
+  } finally {
+    clearTimeout(timeout)
+    connecting.value = false
   }
 }
-onBeforeUnmount(stop)
+onBeforeUnmount(() => { stop(); request?.abort() })
 </script>
 
 <template>
   <section class="mission" aria-label="Mission Control MerlinOps">
     <header class="mission-header">
-      <div class="mission-title"><span class="signal"></span><strong>MERLINOPS</strong><span>MISSION CONTROL</span></div>
-      <div class="mode" :aria-label="'Origen de datos: '+provenance">{{ provenance }} · SYNTHETIC</div>
+      <div class="mission-title"><span class="signal" aria-hidden="true"></span><strong>MERLINOPS</strong><span>MISSION CONTROL</span></div>
+      <div class="mode" role="status"><span class="nc-sr-only">Origen de datos: </span>{{ provenance }} · SYNTHETIC</div>
     </header>
 
     <div class="mission-commands">
@@ -104,19 +140,21 @@ onBeforeUnmount(stop)
       <select id="mission-scenario" :value="selected" @change="changeScenario(Number(($event.target as HTMLSelectElement).value))">
         <option v-for="(scene,index) in scenarios" :key="scene.id" :value="index">{{scene.name}}</option>
       </select>
-      <button type="button" @click="play" :disabled="provenance!=='REPLAY'">▶ Reproducir</button>
-      <button type="button" @click="stop" :disabled="!running">Ⅱ Pausar</button>
-      <button type="button" @click="previous" :disabled="provenance!=='REPLAY' || position===0">‹</button>
-      <button type="button" @click="next" :disabled="provenance!=='REPLAY' || position>=currentEvents.length">›</button>
-      <button type="button" @click="reset" :disabled="provenance!=='REPLAY'">↺</button>
-      <button type="button" class="simulate" @click="simulateViaSse" :disabled="!localApiEnabled">SIMULATED SSE</button>
+      <button type="button" @click="play" :disabled="provenance!=='REPLAY'"><span aria-hidden="true">▶ </span>Reproducir</button>
+      <button type="button" @click="stop" :disabled="!running"><span aria-hidden="true">Ⅱ </span>Pausar</button>
+      <button type="button" @click="previous" :disabled="provenance!=='REPLAY' || position===0" aria-label="Evento anterior" title="Evento anterior">‹</button>
+      <button type="button" @click="next" :disabled="provenance!=='REPLAY' || position>=currentEvents.length" aria-label="Evento siguiente" title="Evento siguiente">›</button>
+      <button type="button" @click="reset" :aria-label="resetLabel" :title="resetLabel">↺</button>
+      <button type="button" class="simulate" @click="simulateViaSse" :disabled="!localApiEnabled || connecting" :aria-busy="connecting">
+        {{ connecting ? 'Conectando…' : 'SIMULATED SSE' }}
+      </button>
     </div>
 
     <div class="mission-body">
       <div class="agent-focus">
         <MerlinOps3D :status="visualState" />
         <div class="agent-label"><strong>MerlinOps</strong><small>Supervisor multiagente</small></div>
-        <div class="guardian-chips"><span>Telemetry</span><span>FinOps</span><span>Quality</span><span>Governance</span></div>
+        <ul class="guardian-chips" aria-label="Guardianes"><li>Telemetry</li><li>FinOps</li><li>Quality</li><li>Governance</li></ul>
       </div>
       <div class="telemetry">
         <div class="metric-row">
@@ -124,8 +162,8 @@ onBeforeUnmount(stop)
           <div><small>QUALITY GATE</small><strong :class="{denied:gate?.gate==='DENY'}">{{gate?.gate || 'WAITING'}}</strong></div>
           <div><small>PROGRESO</small><strong>{{percent}}%</strong></div>
         </div>
-        <div class="track" role="progressbar" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100"><span :style="{width:percent+'%'}"></span></div>
-        <div class="timeline" aria-live="polite" aria-relevant="additions">
+        <div class="track" role="progressbar" aria-label="Progreso del replay" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100"><span :style="{width:percent+'%'}"></span></div>
+        <div class="timeline" role="log" aria-label="Decisiones de los Guardianes" aria-relevant="additions" tabindex="0" data-key-scope>
           <div v-for="event in [...visible].reverse()" :key="event.sequence" class="event-row">
             <span class="sequence">{{String(event.sequence).padStart(2,'0')}}</span>
             <div><b>{{event.agent}}</b><p>{{event.message}}</p></div>
@@ -136,10 +174,10 @@ onBeforeUnmount(stop)
       </div>
     </div>
     <footer class="mission-footer">
-      <span>{{last?.kind ?? 'READY'}}</span>
-      <span>DATOS FICTICIOS · SIN CAMBIOS AZURE · LIVE DESHABILITADO</span>
+      <span v-if="error" role="alert" class="mission-error" :title="error">{{error}}</span>
+      <span v-else>{{last?.kind ?? 'READY'}}</span>
+      <span class="mission-truth">DATOS FICTICIOS · SIN CAMBIOS AZURE · LIVE DESHABILITADO</span>
     </footer>
-    <p v-if="error" role="alert" class="mission-error">{{error}}</p>
   </section>
 </template>
 
@@ -153,13 +191,43 @@ onBeforeUnmount(stop)
 .mission-commands label{color:#a0b7d3;font-size:10px}
 .mission-commands select,.mission-commands button{font:inherit;color:#e7f4ff;border:1px solid #6a58c0;background:#2c2080;border-radius:7px;padding:5px 9px;cursor:pointer}
 .mission-commands select{max-width:172px}.mission-commands button:disabled{opacity:.43;cursor:not-allowed}.mission-commands .simulate{border-color:#698de4;color:#cbd4ff}
-.mission-commands button:focus-visible,.mission-commands select:focus-visible{outline:2px solid #9bf6ff;outline-offset:2px}
+.mission-commands button:focus-visible,.mission-commands select:focus-visible,.timeline:focus-visible{outline:2px solid #9bf6ff;outline-offset:2px}
 .mission-body{display:grid;grid-template-columns:36% 64%;height:291px}
-.agent-focus{border-right:1px solid #4a3a9e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px}.agent-label{text-align:center}.agent-label strong{display:block;font-size:18px}.agent-label small{color:#a3bfd9}.guardian-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:8px}.guardian-chips span{font-size:9px;border:1px solid #2f7390;border-radius:12px;padding:3px 5px;color:#a8dbe9}
+.agent-focus{border-right:1px solid #4a3a9e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px}.agent-label{text-align:center}.agent-label strong{display:block;font-size:18px}.agent-label small{color:#a3bfd9}.guardian-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0;list-style:none}.guardian-chips li{margin:0;font-size:9px;border:1px solid #2f7390;border-radius:12px;padding:3px 5px;color:#a8dbe9}
 .telemetry{padding:10px 15px;min-height:0;display:flex;flex-direction:column}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric-row>div{background:#2a1e74;border:1px solid #5a4ab0;padding:6px 8px;border-radius:8px}.metric-row small{display:block;color:#92b4c9;font-size:9px}.metric-row strong{font-size:15px;color:#b0f3ed}.metric-row strong.denied{color:#ff8e98}.track{height:5px;margin:8px 0;border-radius:10px;background:#3a2c88;overflow:hidden}.track span{display:block;background:#71decf;height:100%;transition:width .2s}
-.timeline{flex:1;overflow:auto;min-height:0;scrollbar-color:#497fa4 transparent}.event-row{display:flex;gap:9px;align-items:start;border-bottom:1px solid #3b2f80;padding:5px 0;font-size:11px}.sequence{color:#68bce7;font-weight:700;font-family:monospace}.event-row>div{flex:1}.event-row b{color:#e2f2ff}.event-row p{margin:1px 0;color:#b7cce1;font-size:10px}.gate{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;color:#d6dce5;background:#304a6c}.gate.pass{background:#13493f;color:#7cebcf}.gate.deny{background:#5e2534;color:#ffb1bb}.gate.pending{background:#675424;color:#ffe4a8}.empty{color:#8fa8c9;margin:35px 0;text-align:center}
-.mission-footer{display:flex;justify-content:space-between;background:#1e1460;border-top:1px solid #5a46b0;padding:9px 14px;font-size:9px;letter-spacing:.04em;color:#afcce1}.mission-error{color:#ffb4c1;margin:0;padding:3px 14px;font-size:11px}
+.timeline{flex:1;overflow:auto;min-height:0;scrollbar-color:#497fa4 transparent;border-radius:4px}.event-row{display:flex;gap:9px;align-items:start;border-bottom:1px solid #3b2f80;padding:5px 0;font-size:11px}.sequence{color:#68bce7;font-weight:700;font-family:monospace}.event-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.event-row b{color:#e2f2ff}.event-row p{margin:1px 0;color:#b7cce1;font-size:10px}.gate{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;color:#d6dce5;background:#304a6c}.gate.pass{background:#13493f;color:#7cebcf}.gate.deny{background:#5e2534;color:#ffb1bb}.gate.pending{background:#675424;color:#ffe4a8}.empty{color:#8fa8c9;margin:35px 0;text-align:center}
+.mission-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1e1460;border-top:1px solid #5a46b0;padding:9px 14px;font-size:9px;letter-spacing:.04em;color:#afcce1}.mission-truth{flex:none}
+.mission-error{flex:1;min-width:0;color:#ffb4c1;font-size:10px;font-weight:700;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Fit the 3D mascot, label and Guardian chips inside the shorter template body. */
 .agent-focus :deep(.merlin){height:192px}
 @media (prefers-reduced-motion:reduce){.track span{transition:none}}
+/* Portrait reading mode on phones (see styles/reading.css): the console reflows
+   to one column, controls become 44 px touch targets and the log grows with the
+   page instead of scrolling inside it. */
+@media (orientation:portrait) and (max-width:640px){
+  .mission{height:auto;font-size:14px}
+  .mission-header{flex-wrap:wrap;gap:8px;padding:12px 14px}
+  .mission-title{gap:10px}.mission-title>span:last-child{font-size:11px}
+  .mode{font-size:11px}
+  .mission-commands{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 14px}
+  .mission-commands label{grid-column:1/-1;font-size:11px}
+  .mission-commands select,.mission-commands button{min-height:44px;padding:8px 10px}
+  .mission-commands select{grid-column:1/-1;max-width:none}
+  .mission-commands button{grid-column:span 2;font-size:15px}
+  .mission-commands button:nth-of-type(1),.mission-commands button:nth-of-type(2){grid-column:span 3}
+  .mission-commands .simulate{grid-column:1/-1;font-size:13px}
+  .mission-body{grid-template-columns:minmax(0,1fr);height:auto}
+  /* What Reproducir changes (metrics and log) sits right under the controls; the mascot follows. */
+  .telemetry{order:-1;padding:12px 14px}
+  .agent-focus{border-right:0;border-top:1px solid #4a3a9e;padding:4px 12px 14px}
+  .agent-focus :deep(.merlin){height:150px}
+  .guardian-chips li{font-size:11px;padding:4px 8px}
+  .metric-row small{font-size:10px}.metric-row strong{font-size:16px}
+  .timeline{overflow:visible}
+  .event-row{font-size:13px;padding:8px 0}.event-row p{font-size:12px}.gate{font-size:11px}
+  .empty{margin:20px 0}
+  .mission-footer{flex-direction:column;align-items:flex-start;gap:6px;font-size:11px}
+  .mission-truth{flex:initial}
+  .mission-error{white-space:normal;font-size:12px}
+}
 </style>

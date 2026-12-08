@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-01T15:02:48.927Z",
+        "reason": "Claude: GRACIAS text fallback reproduces the organiser template, whose PPTX slide 6 sets GRACIAS in Arial Bold 96pt (read via PowerPoint COM)"
+      }
+    ]
+  }
+}

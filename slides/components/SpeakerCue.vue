@@ -9,7 +9,7 @@ defineProps({
 </script>
 
 <template>
-  <div class="nc-cue" aria-label="Reparto de ponentes en esta diapositiva">
+  <div class="nc-cue" role="note" aria-label="Reparto de ponentes en esta diapositiva">
     <span class="nc-cue__who"><SpeakerAvatar who="erika" :size="20" /><b>Érika</b>&nbsp;· {{ erika }}</span>
     <span class="nc-cue__sep" aria-hidden="true">✦</span>
     <span class="nc-cue__who"><SpeakerAvatar who="david" :size="20" /><b>David</b>&nbsp;· {{ david }}</span>

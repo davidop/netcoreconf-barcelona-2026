@@ -1,0 +1,207 @@
+/* Portrait reading mode for phones (GitHub Pages build opened from a link).
+ *
+ * Slidev fits the 980×551 canvas into the window with a transform, so a phone
+ * held upright gets a 390×219 strip with 3–5 px text and 9 px buttons. Here the
+ * main slide drops that transform and reflows at native size instead: one column,
+ * the page scrolls vertically, horizontal swipe still changes slide.
+ *
+ * Only `#slide-content` (the main play view) is affected. A projector, the
+ * presenter laptop, overview thumbnails, print/export and landscape phones keep
+ * the 16:9 stage exactly as designed. The query is repeated in MissionControl.vue
+ * and IncidentImprovement.vue; keep the three in sync.
+ */
+@media (orientation: portrait) and (max-width: 640px) {
+  /* Stage: native scale, each slide scrolls inside its own page box. */
+  #slide-content {
+    transform: none !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    --slidev-slide-scale: 1;
+  }
+  #slide-content .slidev-page {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    /* A scroll container resets touch-action, so restate Slidev's pan-y here:
+       horizontal swipes must reach its swipe handler (next/previous slide)
+       instead of being claimed by the browser. Pinch zoom stays available. */
+    touch-action: pan-y pinch-zoom;
+    /* The template field stays put while the content scrolls over it. */
+    background: var(--nc-fallback-art);
+  }
+  #slide-content .slidev-layout {
+    height: auto !important;
+    min-height: 100%;
+    background: none;
+    font-size: 16px;
+    padding: 14px 20px calc(96px + env(safe-area-inset-bottom));
+  }
+  #slide-content .slidev-layout.nc-official-slide {
+    overflow: visible;
+    background: none;
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Event logo: an unaltered crop of the official artwork at its projector size.
+     The crop is anchored so the template rule (y=55 in the artwork) meets the
+     rule drawn under the title, and its edges fade into the field around it. */
+  #slide-content .slidev-layout > h1::after,
+  #slide-content .nc-cover__art::after,
+  #slide-content .nc-thanks__art::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 170px;
+    height: 103px;
+    background: url('/conference/official-content.webp') -790px -5px / 980px auto no-repeat;
+    -webkit-mask:
+      linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 18px), transparent),
+      linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
+    -webkit-mask-composite: source-in;
+    mask:
+      linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 18px), transparent),
+      linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  #slide-content .slidev-layout > h1::after { right: -170px; bottom: -53px; }
+  /* On the art bands the crop sits on the band's own template rule:
+     55 × (band height / 551) − 50 px. */
+  #slide-content .nc-cover__art::after { top: calc(100vw * .75 * 55 / 551 - 50px); }
+  #slide-content .nc-thanks__art::after { top: calc(100vw * .8 * 55 / 551 - 50px); }
+
+  /* Header: title above the template rule, left of the logo; it may wrap here. */
+  #slide-content .slidev-layout > h1 {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: flex-end;
+    min-height: 54px;
+    margin: 0 150px 34px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--nc-rule);
+    font-size: 21px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow: visible;
+    text-wrap: balance;
+  }
+  #slide-content .slidev-layout h2 { line-height: 1.25; text-wrap: balance; }
+
+  /* One column for every grid on the content slides. */
+  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .split-flow) {
+    grid-template-columns: 1fr;
+    gap: .75rem;
+    margin-top: 0;
+  }
+  #slide-content .duel-pane,
+  #slide-content .scenario-card,
+  #slide-content .check-grid > div { padding: 1.05rem 1.1rem; }
+  #slide-content .duel-pane h2 { font-size: 1.2rem; }
+  #slide-content .scenario-card { min-height: 0; }
+  #slide-content .scenario-card span { font-size: 1.8rem; }
+  #slide-content .scenario-card p { font-size: .95rem; }
+  #slide-content .slide-caption { font-size: .95rem; }
+
+  #slide-content .mascot-layout { gap: .5rem; }
+  #slide-content .mascot-layout .merlin { margin: 0 auto; height: 220px; }
+  #slide-content .mascot-layout > div:last-child h2 { font-size: 1.35rem; margin-top: 0; }
+
+  #slide-content .architecture { gap: .5rem; margin-top: 0; }
+  #slide-content .arch-node,
+  #slide-content .arch-grid { width: 100%; }
+  #slide-content .arch-node { padding: .6rem .7rem; font-size: .95rem; }
+  #slide-content .arch-title { display: inline; }
+  #slide-content .arch-title .nc-product-icon { margin-right: 6px; vertical-align: -5px; }
+  #slide-content .arch-node small,
+  #slide-content .arch-arrow { font-size: .8rem; }
+  #slide-content .arch-grid { grid-template-columns: repeat(2, 1fr); }
+  #slide-content .arch-grid div { font-size: .9rem; }
+
+  #slide-content .demo-context { max-width: none; font-size: .85rem; line-height: 1.45; margin-bottom: .9rem; }
+
+  #slide-content .split-flow { gap: .25rem; }
+  #slide-content .big-word { font-size: 4rem; line-height: 1.1; }
+  #slide-content .split-flow h2 { margin-top: 0; }
+
+  #slide-content .metrics-line { margin: 0 0 1.2rem; }
+  #slide-content .metrics-line div { padding: 1rem 1.1rem; }
+  #slide-content .metrics-line strong { font-size: 1.75rem; }
+  #slide-content .check-grid > div { font-size: 1rem; }
+  #slide-content .footnote { font-size: .9rem; }
+
+  /* Speaker cue: below the template's footer rule, one speaker per line. */
+  #slide-content .nc-cue {
+    position: static;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--nc-rule);
+    font-size: 13px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  #slide-content .nc-cue__sep { display: none; }
+
+  /* Cover: the official illustration as a band, then the content beneath it. */
+  #slide-content .nc-cover,
+  #slide-content .nc-sponsors,
+  #slide-content .nc-thanks { position: static; }
+  #slide-content .nc-cover__art,
+  #slide-content .nc-thanks__art { position: relative; inset: auto; z-index: auto; }
+  #slide-content .nc-cover__art { aspect-ratio: 4 / 3; background-position: left center; }
+  #slide-content .nc-cover__content { position: static; padding: 20px 20px 0; }
+  #slide-content .nc-cover__eyebrow { font-size: 12px !important; }
+  #slide-content .nc-cover h1 { font-size: 25px !important; }
+  #slide-content .nc-cover__strap { font-size: 12px !important; row-gap: 4px; margin-top: 12px !important; }
+  #slide-content .nc-cover__speakers { gap: 16px; margin-top: 22px; }
+  #slide-content .nc-speaker__portrait { width: 88px; height: 88px; }
+  #slide-content .nc-speaker__title { font-size: 12px; white-space: normal; }
+  #slide-content .nc-speaker__badge { width: 64px; }
+  #slide-content .nc-cover__footer { flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 24px; }
+  #slide-content .nc-cover__role { font-size: 13px; white-space: normal; padding: 0; align-self: auto; }
+  #slide-content .nc-cover__repo { flex-direction: row-reverse; justify-content: flex-start; gap: 14px; }
+  #slide-content .nc-cover__repo-label { text-align: left; padding: 0; }
+  #slide-content .nc-cover__repo-label b { font-size: 14px; }
+  #slide-content .nc-cover__repo-label small { font-size: 12px; }
+
+  /* Sponsors: the official slide is an image; show it whole, centred in the page. */
+  #slide-content .slidev-layout.nc-official-slide:has(.nc-sponsors) { display: flex; align-items: center; }
+  #slide-content .nc-sponsors { width: 100%; }
+  #slide-content .nc-sponsors img { position: static; height: auto; aspect-ratio: 16 / 9; }
+  #slide-content .nc-sponsors__fallback { position: static; margin: 20px; }
+
+  /* Thanks: the GRACIAS lettering as a band, then speakers and the repository. */
+  /* 5:4 at 35% keeps GRACIAS near the centre and the artwork's own small logo out of frame. */
+  #slide-content .nc-thanks__art { aspect-ratio: 5 / 4; background-position: 35% center; }
+  #slide-content .nc-thanks__fallback { position: static; padding: 24px 0; font-size: 48px !important; }
+  #slide-content .nc-thanks__links {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin: 20px;
+    padding: 16px;
+  }
+  #slide-content .nc-thanks__links span { font-size: 15px; white-space: normal; }
+  #slide-content .nc-thanks__repo { margin-left: 0; flex-direction: row-reverse; justify-content: flex-end; }
+  #slide-content .nc-thanks__repo-label { align-items: flex-start; text-align: left; }
+  #slide-content .nc-thanks__repo-label b { font-size: 14px; }
+  #slide-content .nc-thanks__repo-label small,
+  #slide-content .nc-thanks__links .nc-thanks__repo-label span { font-size: 12px; overflow-wrap: anywhere; }
+  #slide-content .nc-thanks__legal { position: static; padding: 0 20px; font-size: 11px !important; }
+
+  /* Slidev's navigation bar stays on screen in portrait; give it its own surface
+     so the icons never sit on top of slide text. */
+  #slide-container nav > div {
+    background: rgba(16, 8, 58, .92);
+    border-top: 1px solid var(--nc-card-border);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
