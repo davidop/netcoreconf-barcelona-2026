@@ -2,6 +2,8 @@
 
 **Goal:** MerlinOps in the owner's existing development Copilot Studio environment delegates a task to the protected .NET 10 Microsoft Agent Framework service over **A2A** if the environment supports the required authentication. Otherwise use a review-approved OAuth2-protected REST tool based on [the OpenAPI design contract](../contracts/copilot-delegation.openapi.yaml).
 
+El [diseño del primer corte](../docs/copilot-studio-integration-design.md) documenta la decisión A2A/REST, el contrato de evaluación y las pruebas necesarias antes de conectar el entorno.
+
 This directory describes **app-level declarative configuration**. It is NOT an Azure Terraform provider resource: Power Platform Copilot Studio agent topics, instructions, knowledge, actions, channel bindings and solution components are not created by the AzureRM/AzAPI control-plane resources in `../infra/`.
 
 ## Deployment ownership — no drift
