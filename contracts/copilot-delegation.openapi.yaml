@@ -1,10 +1,12 @@
 openapi: 3.0.3
 info:
   title: MerlinOps Delegation Contract (NOT DEPLOYED)
-  version: 0.1.0
+  version: 0.2.0
   description: >-
-    Design-only authenticated REST fallback for Copilot Studio.
-    THIS ROUTE IS NOT IMPLEMENTED OR DEPLOYED IN THE CURRENT API.
+    Authenticated REST fallback for Copilot Studio (docs/copilot-studio-integration-design.md).
+    IMPLEMENTED LOCALLY in src/MerlinOps.Api/CopilotDelegation.cs, DISABLED BY DEFAULT
+    (MerlinOps:CopilotDelegation:Enabled) and NOT DEPLOYED or connected to any tenant.
+    Missions run the local MAF workflow on synthetic evidence only.
     A2A is preferred when an authenticated agent card and remote endpoint are validated.
     Do not point a custom connector at the developer-only /api/incident/compare endpoint.
 servers:
@@ -39,9 +41,36 @@ paths:
         '401':
           description: Missing or invalid Entra token
         '403':
-          description: Missing required scope/role
+          description: Missing required scope/role or user not on the backend allow-list
+        '409':
+          description: The same caller reused a correlationId with a different payload
         '429':
-          description: Controlled concurrency limits exceeded
+          description: Controlled concurrency limits exceeded (one mission at a time)
+  /api/integrations/copilot/mission/{missionId}:
+    get:
+      summary: Read a mission for its owner or the operator role
+      operationId: getMission
+      description: >-
+        Private console lookup. Owners need incident.evaluate; the operator role may read any mission.
+        Other callers get 404 so mission IDs are not an oracle. Returns status, decision and
+        allowed summary only: no prompts, transcripts or tokens.
+      security:
+        - MerlinOpsOAuth: [incident.evaluate]
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Mission status and allowed summary (provenance LOCAL_SYNTHETIC)
+        '401':
+          description: Missing or invalid Entra token
+        '403':
+          description: Neither the required scope nor the operator role
+        '404':
+          description: Unknown mission, or not owned by the caller
 components:
   securitySchemes:
     MerlinOpsOAuth:
