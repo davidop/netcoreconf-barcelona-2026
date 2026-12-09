@@ -158,7 +158,6 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 /* WCAG AA: the template muted/accent tokens measure 4.2-4.45:1 on paper; darken them in the light theme only */
 :root:not([data-theme="dark"]) { --color-muted: oklch(52% 0.013 255); --color-accent: oklch(52% 0.20 256); --color-accent-soft: oklch(52% 0.20 256 / .45); }
 [data-theme="dark"] { --color-warn: oklch(80% 0.11 65); }
-.prep   { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:7 4; }
 .norole { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:10 3 2 3; }
 .noimpl { stroke: var(--color-muted); stroke-width:1.8; fill:none; stroke-dasharray:0.5 5; stroke-linecap:round; }
 .el.w { fill: var(--color-warn); font-weight:600; }
@@ -220,10 +219,10 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <text class="el a" x="520" y="142" text-anchor="middle">SIMULATED</text>
       <path class="e" d="M600 226 V346" marker-end="url(#ar)"/>
       <text class="el a" x="610" y="284">misión local</text>
-      <!-- Copilot Studio path: prepared, not connected -->
-      <path class="prep" d="M1354 150 H1251" marker-end="url(#ar)"/>
-      <text class="el w" x="1302" y="129" text-anchor="middle">PREPARADO</text>
-      <text class="el w" x="1302" y="142" text-anchor="middle">NO CONECTADO</text>
+      <!-- Copilot Studio path: the agent calls the connector, verified only from its test pane -->
+      <path class="e" d="M1354 150 H1251" marker-end="url(#ar)"/>
+      <text class="el a" x="1302" y="129" text-anchor="middle">herramientas</text>
+      <text class="el a" x="1302" y="142" text-anchor="middle">panel de prueba</text>
       <path class="e" d="M1160 244 V346" marker-end="url(#ar)"/>
       <text class="el a" x="1170" y="284">OAuth · conexión probada</text>
       <!-- hosted API: works today -->
@@ -279,7 +278,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
     </div>
     <div class="node w152" style="left:1314px;top:120px">
       <div class="tile"><img src="%%ICON_copilot%%" alt=""></div>
-      <div class="name"><span>Microsoft Copilot Studio</span></div><div class="role"><span>agente · entorno dev</span></div>
+      <div class="name"><span>Microsoft Copilot Studio</span></div><div class="role"><span>agente publicado</span></div>
     </div>
     <div class="node" style="left:54px;top:350px">
       <div class="tile"><img src="%%ICON_pages%%" alt=""></div>
@@ -348,7 +347,6 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
   <div class="legend">
     <span><svg width="34" height="6" aria-hidden="true"><path class="e" d="M1 3 H33"/></svg>flujo de misión · funciona hoy</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="n" d="M1 3 H33"/></svg>interno / despliegue · funciona hoy</span>
-    <span><svg width="34" height="6" aria-hidden="true"><path class="prep" d="M1 3 H33"/></svg>PREPARADO · NO CONECTADO</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="norole" d="M1 3 H33"/></svg>SOLO EN LOCAL · ALOJADA SIN ROL</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="noimpl" d="M1 3 H33"/></svg>NO IMPLEMENTADO</span>
   </div>
@@ -359,8 +357,8 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <li>Funciona hoy, en local: Slidev Mission Control lanza misiones SIMULATED contra la API MerlinOps en el portátil del ponente y reproduce fixtures Replay SYNTHETIC.</li>
       <li>Núcleo de decisión (.NET 10, mismo código en local y en Azure): Microsoft Agent Framework ejecuta 4 Guardian deterministas sobre un incidente SYNTHETIC; las políticas YAML fail-closed deciden; el resultado se guarda en SQLite. DENY termina en BLOCKED; PASS termina en AWAITING_HUMAN_REVIEW, que no es una aprobación.</li>
       <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.3.1) con imagen de Azure Container Registry y solo expone /health y la delegación; Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
-      <li>Conector personalizado: importado en el entorno de la demo; la conexión de David con OAuth de Entra ya envía y consulta misiones contra la API.</li>
-      <li>Preparado, no conectado: el agente de Microsoft Copilot Studio todavía no usa el conector (faltan sus herramientas y la conexión de Érika).</li>
+      <li>Conector personalizado: importado en el entorno de la demo; la conexión de David con OAuth de Entra envía y consulta misiones contra la API.</li>
+      <li>Funciona hoy, solo desde el panel de prueba: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; una misión PASS quedó en AWAITING_HUMAN_REVIEW y una DENY en BLOCKED, sin aprobación humana. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika, una llamada desde Teams o Microsoft 365 Copilot y la prueba del 403.</li>
       <li>Solo en local: Microsoft Agent Framework → Microsoft Foundry (gpt-5-mini, respaldo gpt-5-nano) ya devuelve respuestas reales con el rol de un ponente. En la app alojada sigue desactivado hasta que su identidad tenga el rol. El modelo solo explica la decisión; nunca la aprueba ni cambia un DENY.</li>
       <li>No implementado: aprobación humana con Microsoft Power Automate y Teams.</li>
       <li>GitHub Actions ejecuta la CI y publica en GitHub Pages una copia estática de Slidev (modo REPLAY).</li>
