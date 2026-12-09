@@ -89,8 +89,41 @@ public sealed class ConnectorDefinitionTests
             .GetProperty("token").GetProperty("oAuthSettings");
         Assert.Equal("aad", oauth.GetProperty("identityProvider").GetString());
         Assert.StartsWith("<", oauth.GetProperty("clientId").GetString());
-        Assert.Equal("api://<merlinops-api-app-id>", oauth.GetProperty("customParameters").GetProperty("resourceUri").GetProperty("value").GetString());
-        Assert.StartsWith("<", oauth.GetProperty("customParameters").GetProperty("tenantId").GetProperty("value").GetString());
+        var custom = oauth.GetProperty("customParameters");
+        Assert.Equal("api://<merlinops-api-app-id>", custom.GetProperty("ResourceUri").GetProperty("value").GetString());
+        Assert.StartsWith("<", custom.GetProperty("TenantId").GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public void Connection_parameters_use_the_casing_power_platform_reads()
+    {
+        // Imported with camelCase keys, the tenant silently fell back to "common" (2026-12-09).
+        var custom = Load("apiProperties.json").GetProperty("properties").GetProperty("connectionParameters")
+            .GetProperty("token").GetProperty("oAuthSettings").GetProperty("customParameters");
+        Assert.Equal(["EnableOnbehalfOfLogin", "LoginUri", "ResourceUri", "TenantId", "grantType"],
+            custom.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
+        // Managed identity with a federated credential on the client app: no client secret.
+        Assert.Equal("authorization_code_with_federated_identity_credentials", custom.GetProperty("grantType").GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public void Title_fits_the_power_platform_limit()
+    {
+        // pac connector create rejects titles longer than 30 characters.
+        var title = Load("apiDefinition.swagger.json").GetProperty("info").GetProperty("title").GetString()!;
+        Assert.InRange(title.Length, 1, 30);
+    }
+
+    [Fact]
+    public void Timestamps_are_plain_strings()
+    {
+        // The connector test validator rejects .NET's seven-digit fractions as date-time.
+        var view = Load("apiDefinition.swagger.json").GetProperty("definitions").GetProperty("MissionView").GetProperty("properties");
+        foreach (var name in new[] { "acceptedAt", "completedAt" })
+        {
+            Assert.Equal("string", view.GetProperty(name).GetProperty("type").GetString());
+            Assert.False(view.GetProperty(name).TryGetProperty("format", out _), name);
+        }
     }
 
     [Theory]

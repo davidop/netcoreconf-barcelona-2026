@@ -139,7 +139,7 @@ if (delegation.Enabled)
         var isOperator = DelegationClaims.HasRole(user, options.Value.OperatorRole);
         if (!isOperator && !DelegationClaims.HasScope(user, options.Value.RequiredScope)) return Results.Forbid();
         var view = service.Find(missionId, DelegationClaims.Actor(user) ?? "", isOperator);
-        return view is null ? Results.NotFound() : Results.Ok(view);
+        return view is null ? Results.NotFound() : Results.Json(view, DelegationContract.ResponseJson);
     }).RequireAuthorization("CopilotDelegationReader");
 }
 
