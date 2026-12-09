@@ -57,7 +57,7 @@ A direct call confirmed the cause: `PermissionDenied — Principal does not have
 ## Next
 
 1. An Owner grants **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account to the presenters (data-plane role assignments can take several minutes to take effect). Then re-run the local missions and record the first `LIVE_MODEL_RESPONSE`, with its tokens and latency.
-2. Hosted: give the Container App a managed identity, have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`. [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) plans this read-only and applies it only with `-Apply`, after the owner confirms. See [live hosting](live-hosting.md#deploying-a-new-image-foundry-and-telemetry).
+2. Hosted: give the Container App a managed identity (**done 2026-12-09**, see [live hosting](live-hosting.md#deployed-with-telemetry-2026-12-09)), have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`. [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) plans this read-only and applies it only with `-Apply`, after the owner confirms. See [live hosting](live-hosting.md#deploying-a-new-image-foundry-and-telemetry).
 
 ## Telemetry
 
