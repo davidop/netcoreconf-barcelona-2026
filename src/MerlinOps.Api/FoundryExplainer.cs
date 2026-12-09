@@ -127,6 +127,26 @@ public sealed class FoundryModelExplainer : IModelExplainer
 
     public async Task<ModelInferenceEvidence> ExplainAsync(IncidentImprovementReport report, CancellationToken cancellationToken)
     {
+        using var activity = MerlinOpsTelemetry.Source.StartActivity("merlinops.model.explain");
+        var evidence = await ExplainCoreAsync(report, cancellationToken);
+        if (activity is not null)
+        {
+            activity.SetTag("merlinops.model.status", evidence.Status);
+            activity.SetTag("merlinops.model.name", evidence.Model);
+            activity.SetTag("merlinops.model.fallback_used", evidence.FallbackUsed);
+            activity.SetTag("merlinops.model.attempts", string.Join(",", evidence.Attempts ?? []));
+            activity.SetTag("merlinops.model.input_tokens", evidence.InputTokens);
+            activity.SetTag("merlinops.model.output_tokens", evidence.OutputTokens);
+            activity.SetTag("merlinops.model.latency_ms", evidence.LatencyMs);
+        }
+        MerlinOpsTelemetry.ModelExplanations.Add(1,
+            new KeyValuePair<string, object?>("merlinops.model.status", evidence.Status),
+            new KeyValuePair<string, object?>("merlinops.model.name", evidence.Model ?? "none"));
+        return evidence;
+    }
+
+    private async Task<ModelInferenceEvidence> ExplainCoreAsync(IncidentImprovementReport report, CancellationToken cancellationToken)
+    {
         var prompt = BuildPrompt(report);
         var attempts = new List<string>();
         for (var i = 0; i < _agents.Length; i++)
@@ -233,6 +253,8 @@ public static class FoundryChatClients
             .AsBuilder()
             .ConfigureOptions(options => options.RawRepresentationFactory ??= _ =>
                 new ChatCompletionOptions { ReasoningEffortLevel = ChatReasoningEffortLevel.Low })
+            // gen_ai spans and token metrics; sensitive data (prompts, completions) stays off.
+            .UseOpenTelemetry(sourceName: MerlinOpsTelemetry.FoundrySourceName, configure: otel => otel.EnableSensitiveData = false)
             .Build();
 #pragma warning restore OPENAI001
     }

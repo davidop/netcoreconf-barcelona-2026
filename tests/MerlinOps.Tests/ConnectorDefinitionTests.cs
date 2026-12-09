@@ -1,0 +1,106 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using MerlinOps.Api;
+using Xunit;
+
+namespace MerlinOps.Tests;
+
+/// <summary>
+/// Keeps the Power Platform custom connector (copilot-studio/connector) in sync with the API contract
+/// and free of real identifiers. Offline: files only.
+/// </summary>
+public sealed class ConnectorDefinitionTests
+{
+    private static readonly string ConnectorDir = FindConnectorDirectory();
+    private static readonly Regex Guid = new("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+
+    private static string FindConnectorDirectory()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, "copilot-studio", "connector");
+            if (Directory.Exists(candidate)) return candidate;
+        }
+        throw new DirectoryNotFoundException("copilot-studio/connector not found above the test output directory.");
+    }
+
+    private static JsonElement Load(string file) =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(ConnectorDir, file))).RootElement;
+
+    private static string[] Properties(JsonElement definition) =>
+        definition.GetProperty("properties").EnumerateObject().Select(p => p.Name).Order().ToArray();
+
+    private static string[] CamelCaseRecordProperties<T>() =>
+        typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).Order().ToArray();
+
+    [Fact]
+    public void Swagger_2_0_with_placeholder_https_host_and_entra_oauth()
+    {
+        var swagger = Load("apiDefinition.swagger.json");
+        Assert.Equal("2.0", swagger.GetProperty("swagger").GetString());
+        Assert.EndsWith(".invalid", swagger.GetProperty("host").GetString());
+        Assert.Equal(["https"], swagger.GetProperty("schemes").EnumerateArray().Select(s => s.GetString()!).ToArray());
+        var oauth = swagger.GetProperty("securityDefinitions").GetProperty("oauth2-auth");
+        Assert.Equal("oauth2", oauth.GetProperty("type").GetString());
+        Assert.Equal("accessCode", oauth.GetProperty("flow").GetString());
+    }
+
+    [Fact]
+    public void Operations_match_the_delegation_routes_and_status_codes()
+    {
+        var paths = Load("apiDefinition.swagger.json").GetProperty("paths");
+        var post = paths.GetProperty("/api/integrations/copilot/mission").GetProperty("post");
+        var get = paths.GetProperty("/api/integrations/copilot/mission/{missionId}").GetProperty("get");
+
+        Assert.Equal("SubmitMission", post.GetProperty("operationId").GetString());
+        Assert.Equal("GetMission", get.GetProperty("operationId").GetString());
+        Assert.Equal(["202", "400", "401", "403", "409", "429"], post.GetProperty("responses").EnumerateObject().Select(r => r.Name).ToArray());
+        Assert.Equal(["200", "401", "403", "404"], get.GetProperty("responses").EnumerateObject().Select(r => r.Name).ToArray());
+    }
+
+    [Fact]
+    public void Request_schema_mirrors_the_strict_contract()
+    {
+        var request = Load("apiDefinition.swagger.json").GetProperty("definitions").GetProperty("DelegationRequest");
+        var props = request.GetProperty("properties");
+
+        Assert.Equal(["correlationId", "incidentId", "scenario"], Properties(request));
+        Assert.Equal([DelegationContract.IncidentId], props.GetProperty("incidentId").GetProperty("enum").EnumerateArray().Select(e => e.GetString()!).ToArray());
+        Assert.Equal(IncidentImprovementEngine.Cases, props.GetProperty("scenario").GetProperty("enum").EnumerateArray().Select(e => e.GetString()!).ToArray());
+        Assert.Equal(DelegationContract.DefaultScenario, props.GetProperty("scenario").GetProperty("default").GetString());
+        Assert.Equal(8, props.GetProperty("correlationId").GetProperty("minLength").GetInt32());
+        Assert.Equal(80, props.GetProperty("correlationId").GetProperty("maxLength").GetInt32());
+    }
+
+    [Fact]
+    public void Response_schemas_match_the_api_records()
+    {
+        var definitions = Load("apiDefinition.swagger.json").GetProperty("definitions");
+        Assert.Equal(CamelCaseRecordProperties<DelegationReceipt>(), Properties(definitions.GetProperty("DelegationReceipt")));
+        Assert.Equal(CamelCaseRecordProperties<MissionView>(), Properties(definitions.GetProperty("MissionView")));
+    }
+
+    [Fact]
+    public void Connection_settings_use_entra_with_placeholders_only()
+    {
+        var oauth = Load("apiProperties.json").GetProperty("properties").GetProperty("connectionParameters")
+            .GetProperty("token").GetProperty("oAuthSettings");
+        Assert.Equal("aad", oauth.GetProperty("identityProvider").GetString());
+        Assert.StartsWith("<", oauth.GetProperty("clientId").GetString());
+        Assert.Equal("api://<merlinops-api-app-id>", oauth.GetProperty("customParameters").GetProperty("resourceUri").GetProperty("value").GetString());
+        Assert.StartsWith("<", oauth.GetProperty("customParameters").GetProperty("tenantId").GetProperty("value").GetString());
+    }
+
+    [Theory]
+    [InlineData("apiDefinition.swagger.json")]
+    [InlineData("apiProperties.json")]
+    public void No_real_identifiers_hosts_or_secrets_are_committed(string file)
+    {
+        var text = File.ReadAllText(Path.Combine(ConnectorDir, file));
+        Assert.DoesNotMatch(Guid, text);
+        Assert.DoesNotContain("azurecontainerapps.io", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("clientSecret", text, StringComparison.OrdinalIgnoreCase);
+    }
+}

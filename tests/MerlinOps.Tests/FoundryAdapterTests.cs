@@ -264,7 +264,7 @@ public sealed class FoundryAdapterTests
     }
 
     /// <summary>IChatClient double: canned answer with usage, an HTTP failure, or a call that never returns.</summary>
-    private sealed class FakeChatClient(Func<CancellationToken, Task<ChatResponse>> respond) : IChatClient
+    internal sealed class FakeChatClient(Func<CancellationToken, Task<ChatResponse>> respond) : IChatClient
     {
         public int Calls { get; private set; }
         public IReadOnlyList<ChatMessage>? LastMessages { get; private set; }
@@ -300,7 +300,7 @@ public sealed class FoundryAdapterTests
         public void Dispose() { }
     }
 
-    private sealed class StatusOnlyResponse(int status) : PipelineResponse
+    internal sealed class StatusOnlyResponse(int status) : PipelineResponse
     {
         public override int Status => status;
         public override string ReasonPhrase => "synthetic";
