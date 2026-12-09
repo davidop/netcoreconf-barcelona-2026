@@ -159,6 +159,18 @@ public sealed class FoundryAdapterTests
     }
 
     [Fact]
+    public void Instructions_say_a_pass_is_not_an_approval()
+    {
+        // A technical PASS only waits for human review; the explainer must never present it as final or approved.
+        var text = FoundryModelExplainer.Instructions;
+        Assert.Contains("A PASS is NOT an approval and NOT final", text);
+        Assert.Contains("AWAITING_HUMAN_REVIEW", text);
+        Assert.Contains("Never call a PASS final, approved or authorized", text);
+        Assert.Contains("must not change or question it", text);
+        Assert.DoesNotContain("the decision is final", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Long_or_control_character_output_is_bounded()
     {
         var text = FoundryModelExplainer.Sanitize("a\u0007b" + new string('x', 5000));
