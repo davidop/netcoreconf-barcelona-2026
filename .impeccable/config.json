@@ -8,6 +8,15 @@
         "value": "arial",
         "createdAt": "2026-12-01T15:02:48.927Z",
         "reason": "Claude: GRACIAS text fallback reproduces the organiser template, whose PPTX slide 6 sets GRACIAS in Arial Bold 96pt (read via PowerPoint COM)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "assets/diagrams/merlinops-stack.src.html"
+        ],
+        "createdAt": "2026-12-09T16:20:05.044Z",
+        "reason": "Claude triage: the .scroller frame's only child is the diagram canvas, which is the framed content itself; all nodes are inset at least 46px inside it"
       }
     ]
   }
