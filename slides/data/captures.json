@@ -1,0 +1,30 @@
+[
+  {
+    "id": "evaluate-compare",
+    "file": "captures/evaluate-compare.png",
+    "alt": "Copilot Studio, pestaña Evaluar: comparación de dos ejecuciones del mismo conjunto de pruebas, versión publicada frente a borrador",
+    "status": "pending",
+    "owner": "erika"
+  },
+  {
+    "id": "appinsights-deny",
+    "file": "captures/appinsights-deny.png",
+    "alt": "Application Insights: búsqueda por traceId de una misión DENY, con el span merlinops.mission.evaluate y el estado BLOCKED",
+    "status": "pending",
+    "owner": "david"
+  },
+  {
+    "id": "mission-pass-review",
+    "file": "captures/mission-pass-review.png",
+    "alt": "Respuesta del agente a una misión con PASS que queda en AWAITING_HUMAN_REVIEW, sin aprobación humana",
+    "status": "pending",
+    "owner": "david"
+  },
+  {
+    "id": "publish-history",
+    "file": "captures/publish-history.png",
+    "alt": "Copilot Studio: historial de publicación del agente de la demo, la puerta real antes de que un cambio llegue a los usuarios",
+    "status": "pending",
+    "owner": "david"
+  }
+]
