@@ -79,16 +79,23 @@
 .duel-pane h2 {font-size:1.4rem;line-height:1.25;margin:.2rem 0 .5rem}
 .duel-pane .role,.tag-line {font-family:var(--nc-font-title);font-size:.78rem;color:var(--nc-warm);letter-spacing:.06em;font-weight:600;}
 .slide-caption {color:var(--nc-muted);margin-top:1.4rem;font-size:.9rem}
+.duel + .slide-caption {margin-top:1rem;text-align:center;font-size:1.1rem}
+.duel + .slide-caption strong {color:var(--nc-pink)}
 
 .triple {grid-template-columns:repeat(3,1fr);margin-top:2rem}
-.scenario-card{min-height:235px}
-.scenario-card span{font-family:var(--nc-font-title);color:var(--nc-warm);font-size:2.4rem;font-weight:700}
-.scenario-card h2{font-size:1.25rem;margin:.4rem 0}
+.scenario-card{min-height:235px;display:flex;flex-direction:column}
+.scenario-card h2{font-size:1.2rem;line-height:1.3;margin:.4rem 0}
 .scenario-card p{font-size:.85rem}
-.scenario-card strong{color:var(--nc-pink);font-size:.8rem;letter-spacing:.04em}
+.scenario-card strong{margin-top:auto;color:var(--nc-pink);font-size:.8rem;letter-spacing:.04em}
 
 .mascot-layout{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:2rem;margin-top:1.4rem;}
 .mascot-layout>div:last-child h2{font-size:1.6rem}
+.guardian-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.75rem 0;padding:0;list-style:none}
+.guardian-grid li{list-style:none;border:1px solid var(--nc-card-border);border-radius:12px;background:var(--nc-card);padding:.6rem .75rem}
+.guardian-grid strong{display:block;color:var(--nc-pink);font-family:var(--nc-font-title);font-size:.76rem}
+.guardian-grid span{display:block;color:var(--nc-text);font-size:.88rem;line-height:1.35}
+.guardian-principle{margin:.75rem 0 .45rem;font-size:.95rem;line-height:1.35}
+.guardian-principle strong{color:var(--nc-warm)}
 
 .architecture{display:flex;flex-direction:column;align-items:center;gap:.42rem;margin-top:.4rem}
 .arch-node{width:74%;text-align:center;padding:.4rem;border-radius:10px;font-weight:700}

@@ -59,11 +59,14 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
 })
 
 
-test('Érika is the Copilot specialist who runs the demo and David checks it', async ({ page }) => {
+test('Slide 3 keeps Erika proposing and David checking evidence', async ({ page }) => {
   await page.goto('/3')
-  await expect(page.getByText('¿Qué necesita un buen agente de Copilot?')).toBeVisible()
-  await expect(page.getByText('Érika, especialista M365 Copilot:', { exact: false })).toBeVisible()
-  await expect(page.getByText('¿Quién demuestra que la mejora es segura?')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'La aprendiz propone. Merlín comprueba.' })).toBeVisible()
+  await expect(page.getByText('ÉRIKA · LA APRENDIZ')).toBeVisible()
+  await expect(page.getByText('Del caso de uso al valor')).toBeVisible()
+  await expect(page.getByText('DAVID · MERLÍN')).toBeVisible()
+  await expect(page.getByText('Arquitectura, evidencias, políticas y recuperación.')).toBeVisible()
+  await expect(page.getByText('Yo propongo el hechizo. Merlín pide las pruebas.')).toBeVisible()
 })
 
 test('Deck declares Spanish and names every Mission Control button', async ({ page }) => {

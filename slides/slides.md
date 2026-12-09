@@ -36,26 +36,26 @@ class: nc-official-slide
 layout: default
 ---
 
-# La aprendiz y Merlín: dos perspectivas.
+# La aprendiz propone. Merlín comprueba.
 
 <div class="duel">
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
-    <h2>¿Qué necesita un buen agente de Copilot?</h2>
-    <p>Érika, especialista M365 Copilot: caso de uso, delegación, experiencia, privacidad y criterios de aceptación. Érika propone la mejora y la ejecuta.</p>
+    <h2>Del caso de uso al valor</h2>
+    <p>Caso de uso, experiencia, delegación y criterios de éxito.</p>
   </div>
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
-    <h2>¿Quién demuestra que la mejora es segura?</h2>
-    <p>David revisa la evidencia de .NET + MAF, los Guardianes, la telemetría, las reglas independientes y el rollback local.</p>
+    <h2>Arquitectura bajo control</h2>
+    <p>Arquitectura, evidencias, políticas y recuperación.</p>
   </div>
 </div>
 
-<div class="slide-caption">Érika domina la experiencia Copilot; aprende el motor de ingeniería de MerlinOps, no Copilot Studio.</div>
+<div class="slide-caption"><strong>Yo propongo el hechizo. Merlín pide las pruebas.</strong></div>
 
-<SpeakerCue erika="define la experiencia Copilot y lanza las mejoras" david="controla MAF y las reglas" />
+<SpeakerCue erika="propone el caso de uso y los criterios de éxito" david="explica la arquitectura y comprueba las evidencias" />
 
-<!-- Diálogo alternado. No público interactuando con la infraestructura. -->
+<!-- Nota para ponentes: “aprendiz” alude al motor de ingeniería de MerlinOps; Érika es experta en M365 Copilot y Copilot Studio. -->
 
 ---
 layout: default
@@ -65,15 +65,21 @@ layout: default
 
 <div class="mascot-layout">
   <MerlinOps3D status="planning" />
-  <div>
-    <h2>Un aprendiz. Cuatro guardianes.</h2>
-    <p>El supervisor coordina especialistas en telemetría, FinOps, calidad y gobernanza.</p>
-    <p><strong>No decide por encima de las políticas.</strong> Propone, mide, explica y pide aprobación.</p>
-    <div class="tag-line">EL PERSONAJE REPRESENTA EVENTOS TÉCNICOS, NO UNA IA INFALIBLE</div>
+  <div class="guardian-content">
+    <h2>Cuatro preguntas. Una política.</h2>
+    <ul class="guardian-grid">
+      <li><strong>Telemetría</strong><span>«Enséñame las trazas».</span></li>
+      <li><strong>FinOps</strong><span>«¿Cuánto cuesta?».</span></li>
+      <li><strong>Calidad</strong><span>«¿Sigue funcionando?».</span></li>
+      <li><strong>Gobernanza</strong><span>«¿Quién lo autoriza?».</span></li>
+    </ul>
+    <p class="guardian-principle">Propone, mide y explica. <strong>Las políticas ponen los límites.</strong></p>
   </div>
 </div>
 
-<SpeakerCue erika="define la misión de Copilot" david="presenta a los Guardianes" />
+<SpeakerCue erika="propone la misión y los criterios" david="explica el motor y sus límites" />
+
+<!-- Nota para ponentes: los Guardianes son recursos narrativos; no atribuirles capacidades autónomas ni mediciones de coste no implementadas. El personaje representa eventos técnicos, no una IA infalible. -->
 
 ---
 layout: default
@@ -104,14 +110,14 @@ layout: default
 # Los tres hechizos
 
 <div class="triple">
-  <div class="scenario-card"><span>01</span><h2>El aprendiz mejora</h2><p>v1 repite consultas. v2 reduce llamadas sin perder evidencias.</p><strong>MAF LOCAL</strong></div>
-  <div class="scenario-card"><span>02</span><h2>El escudo de Merlín</h2><p>Una propuesta aumenta los reintentos por encima del límite.</p><strong>DENY EN .NET</strong></div>
-  <div class="scenario-card"><span>03</span><h2>La recuperación</h2><p>Regresión simulada y restauración verificada de v1 local.</p><strong>ROLLBACK LOCAL</strong></div>
+  <div class="scenario-card"><h2>01 · Menos vueltas</h2><p>Compara v1 y v2 con las mismas evidencias.</p><strong>MAF LOCAL</strong></div>
+  <div class="scenario-card"><h2>02 · Hasta aquí</h2><p>Bloquea una propuesta que supera el límite de reintentos.</p><strong>DENY EN .NET</strong></div>
+  <div class="scenario-card"><h2>03 · Vuelta a terreno seguro</h2><p>Demuestra la restauración de la versión local anterior.</p><strong>ROLLBACK LOCAL</strong></div>
 </div>
 
-<div class="slide-caption">No confundiremos las métricas sintéticas con facturación o telemetría real.</div>
+<div class="slide-caption">Evidencias sintéticas; comparación y restauración en local. No son métricas de facturación.</div>
 
-<SpeakerCue erika="establece criterios de éxito y lanza la prueba" david="contrasta versiones" />
+<SpeakerCue erika="presenta los tres actos" david="explica qué prueba cada uno" />
 
 ---
 layout: default

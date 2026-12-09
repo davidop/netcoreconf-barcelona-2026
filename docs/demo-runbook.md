@@ -67,25 +67,33 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, apertura en #3 (borrador, 30–45 s):**
 
-> «Llevo tiempo ayudando a empresas a adoptar Microsoft 365 Copilot y a crear agentes en Copilot Studio. Y siempre llega la misma pregunta: el agente funciona, pero ¿cómo sé que lo que cambia, lo cambia a mejor? Hoy vengo como aprendiz: no de Copilot Studio, sino del motor que hay detrás. Y mi maestro es muy exigente».
+> «En M365 Copilot y Copilot Studio, el caso de uso y la experiencia van primero. Yo propongo qué delegar y cómo sabremos si mejora; Merlín me enseña el motor y pide las pruebas. Hoy venimos a comprobarlo juntos».
 
-**David:** se presenta como Merlín y explica las reglas de la magia.
+**David:** se presenta como Merlín y explica arquitectura, evidencias, políticas y recuperación.
 
 **Érika, Copilot Studio y delegación en #4–#6 (borrador, 30–45 s):**
 
-> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Lo que quiero ahora es delegar: que una incidencia pase a un motor que la resuelva con menos pasos. Pero pongo tres condiciones: que no pierda calidad, que no toque datos que no debe y que me explique qué ha hecho».
+> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Aquí propongo delegar una incidencia y comprobarla con las mismas evidencias: comparar versiones, bloquear lo que supera la política y demostrar cómo volver a la versión local anterior».
+
+**Érika, presentación de los tres actos en #6 (borrador):** «Primero comparamos v1 y v2 con las mismas evidencias; después bloqueamos la propuesta que supera el límite de reintentos; y, si la versión nueva falla, demostramos la restauración local».
 
 **Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar la incidencia al motor de MerlinOps con mi identidad. Los datos son sintéticos, y quien decide no es mi agente».
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
-**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL.
+**David:** explica el motor MAF, las evidencias, la política y la recuperación local. Los nombres de los Guardianes son recursos narrativos, no promesas de agentes de IA ni de medición de costes.
 
 ## Acto 1 — ¿mejora realmente? (11–24 min) · `incident-improvement`
 
 **Érika, voz de negocio (30–45 s):**
 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
+
+**Anticipo hipotético antes de pulsar ▶ (borrador; aún no se ha ejecutado la comparación ni se conoce el resultado):**
+
+- **Érika:** «He reducido las llamadas. ¿Ya puedo presumir?».
+- **David:** «Primero, las evidencias».
+- **Érika:** «Merlín no firma ni un hechizo sin documentación».
 
 **Solo en el modo A parcial (1–2 min):**
 
@@ -154,8 +162,8 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 | Min | Contenido | Érika | David |
 |---|---|---|---|
-| 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
-| 5–11 | #4–#6 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, gobernanza, fronteras LIVE/LOCAL |
+| 0–5 | #1, #2, #3 | Caso de uso, experiencia y criterios de éxito | Arquitectura, evidencias, políticas y recuperación |
+| 5–11 | #4–#6 | Propone qué delegar y cómo comprobarlo | Explica el motor, la política y la recuperación local |
 | 11–24 | Copilot Studio (modo A parcial) + #8 | Define valor y calidad; envía la mejora desde su agente si está en modo A parcial; ejecuta v1 vs v2 | Lee el PASS pendiente de revisión, la mejora y la medición local |
 | 24–31 | Copilot Studio (modo A parcial) + #8 + #9 | Propone ocho reintentos desde su agente o en #8 y lanza el caso | Revela el DENY |
 | 31–37 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba la restauración local + SHA |
