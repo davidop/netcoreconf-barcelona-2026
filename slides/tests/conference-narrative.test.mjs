@@ -17,12 +17,32 @@ test('La narrativa respeta las diez decisiones y el perfil público de Érika', 
   assert.match(mode, /Sinopsis publicada en Sessionize/)
   assert.match(mode, /Intermedio/)
   assert.match(slides, /ÉRIKA · LA APRENDIZ/)
-  assert.match(slides, /especialista M365 Copilot/)
-  assert.match(slides, /Érika propone la mejora y la ejecuta/)
-  assert.match(report, /Érika ejecuta la misión/)
-  assert.match(report, /Érika no aprueba su propia propuesta/)
+  assert.match(report, /Quien propone la mejora no la aprueba/)
   assert.match(report, /LOCAL · SIMULATED/)
-  assert.match(report, /NO CONECTADO/)
+  // The panel runs on the local API: it must not claim Copilot Studio or Foundry
+  // took part, nor call them pending now that they are connected (docs/status.md).
+  assert.match(report, /FUERA DE ESTE PANEL/)
+  assert.doesNotMatch(report, /PENDIENTE|NO CONECTADO/)
+})
+
+test('Las aclaraciones internas van en las notas, no en pantalla', () => {
+  const slides = load('../slides.md')
+  const report = load('../components/IncidentImprovement.vue')
+  const cue = load('../components/SpeakerCue.vue')
+  // Notes are HTML comments; everything else is projected.
+  const onScreen = slides.replace(/<!--[\s\S]*?-->/g, '')
+  assert.doesNotMatch(onScreen, /no Copilot Studio/)
+  assert.doesNotMatch(onScreen, /NO UNA IA INFALIBLE/)
+  assert.doesNotMatch(onScreen, /solo cuenta como verificado/)
+  assert.doesNotMatch(onScreen, /Seleccionad un escenario/)
+  assert.doesNotMatch(report, /Érika ejecuta la misión|Merlín \(David\) comprueba/)
+  assert.match(slides, /«Aprendiz» se refiere al motor de ingeniería de MerlinOps/)
+  // Stage directions render only in Slidev's presenter view.
+  assert.match(cue, /\$renderContext\.value === 'presenter'/)
+  assert.match(cue, /v-if="visible"/)
+  // Synthetic data stays visibly labelled.
+  assert.match(onScreen, /datos sintéticos/)
+  assert.match(onScreen, /Pendiente:<\/b> conexión de Érika/)
 })
 
 // Pins the slide count: inserting a slide would renumber /7, /8, /9 and /13.
@@ -36,7 +56,7 @@ test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
   assert.match(slides, /<CaptureFrame id="appinsights-deny"/)
   assert.match(slides, /<CaptureFrame id="mission-pass-review"/)
   assert.match(slides, /<CaptureFrame id="publish-history"/)
-  assert.match(slides, /En vuestra empresa: aprobación en Teams o Power Automate con Entra\. Aquí no está construido\./)
+  assert.match(slides, /En vuestra empresa: aprobación en Teams o Power Automate con Entra\. No incluida en esta demo\./)
   assert.match(slides, /# Qué hacer el lunes/)
   assert.doesNotMatch(slides, /GitHub Policy-as-Code/)
   assert.doesNotMatch(slides, /REST protegido \(PENDIENTE\)/)

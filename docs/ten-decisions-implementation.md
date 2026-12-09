@@ -4,6 +4,8 @@
 
 ## The agreed ten answers (verbatim intent)
 
+> **State on 2026-12-09:** the *Implementation / proof* column below records the baseline of 21 November. Rows 3, 5 and 6 and story step 1 have moved on: a published Copilot Studio agent delegates `INC-2042` to the hosted API through the protected REST fallback, and in the hosted app `gpt-5-mini` explains each decision without taking it. A2A, cost measurement and Érika's connection are still pending. Current evidence lives in [status.md](status.md).
+
 | # | Choice | Binding decision | Implementation / proof |
 |---|---|---|---|
 | 1 | **A** | MerlinOps improves its **own incident-resolution workflow** through evidence and evaluations. | New `IncidentImprovementEngine` executes versions v1/v2 over `INC-2042`, no Container App provisioning. |

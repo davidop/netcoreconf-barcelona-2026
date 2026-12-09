@@ -23,9 +23,11 @@ test('Erika incident improvement stage states actual and pending integrations', 
   await expect(panel).toBeVisible()
   await expect(panel.getByText('LOCAL · SIMULATED')).toBeVisible()
   await expect(panel.getByText('REAL · LOCAL')).toBeVisible()
-  await expect(panel.getByText('NO CONECTADO')).toBeVisible()
+  await expect(panel.getByText('CONECTADO · FUERA DE ESTE PANEL').first()).toBeVisible()
   await expect(panel.getByText('¿Puede MerlinOps mejorar su propia forma de resolver incidencias?')).toBeVisible()
-  await expect(panel.getByText('Érika ejecuta la misión:', { exact: false })).toBeVisible()
+  await expect(panel.getByText('Quien propone la mejora no la aprueba', { exact: false })).toBeVisible()
+  // Stage directions are presenter-only: never projected.
+  await expect(page.locator('.nc-cue')).toHaveCount(0)
   await expect(panel.getByText('v1').first()).toBeVisible()
   await expect(panel.getByText('v2').first()).toBeVisible()
   await panel.getByLabel('MISIÓN').selectOption('incident-policy-block')
@@ -62,8 +64,19 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
 test('Érika is the Copilot specialist who runs the demo and David checks it', async ({ page }) => {
   await page.goto('/3')
   await expect(page.getByText('¿Qué necesita un buen agente de Copilot?')).toBeVisible()
-  await expect(page.getByText('Érika, especialista M365 Copilot:', { exact: false })).toBeVisible()
+  await expect(page.getByText('Caso de uso, delegación, experiencia, privacidad y criterios de aceptación.')).toBeVisible()
   await expect(page.getByText('¿Quién demuestra que la mejora es segura?')).toBeVisible()
+  await expect(page.getByText('Ella propone la mejora; él pide las pruebas.')).toBeVisible()
+  // The audience never sees stage directions.
+  await expect(page.locator('.nc-cue')).toHaveCount(0)
+  await expect(page.getByText('no Copilot Studio', { exact: false })).toHaveCount(0)
+})
+
+test('Stage directions are shown to the presenters in presenter view', async ({ page }) => {
+  await page.goto('/presenter/3')
+  const cue = page.getByRole('note', { name: 'Reparto de ponentes en esta diapositiva' }).first()
+  await expect(cue).toBeVisible()
+  await expect(cue).toContainText('define la experiencia Copilot y lanza las mejoras')
 })
 
 test('Deck declares Spanish and names every Mission Control button', async ({ page }) => {
@@ -146,7 +159,7 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   await expect(page.getByRole('heading', { name: 'El ciclo' })).toBeVisible()
   await expect(page.getByText(captureLabel).first()).toBeVisible()
   await page.goto('/11')
-  await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.')).toBeVisible()
+  await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. No incluida en esta demo.')).toBeVisible()
   await expect(page.getByText(captureLabel).first()).toBeVisible()
   await page.goto('/12')
   await expect(page.getByRole('heading', { name: 'Qué hacer el lunes' })).toBeVisible()

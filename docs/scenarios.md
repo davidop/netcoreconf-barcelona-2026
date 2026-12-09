@@ -45,4 +45,4 @@ curl -X POST http://localhost:5080/api/runs/maf-simulate \
 
 ## Future LIVE transition (not implemented)
 
-Requires proven Foundry measurements, runtime agent connectors, Entra ID token validation and RBAC, verified Teams approval, immutable audit records, budget alerts, failure recovery and explicit user authorization before any Azure modification. See [Roadmap](roadmap.md).
+Partly started on 2026-12-09 (Copilot Studio connector, Entra token validation and Foundry explanations in the hosted API; see [status](status.md)). Still requires proven Foundry cost measurements, live event streaming, backend RBAC beyond the allow-list, verified Teams approval, immutable audit records, budget alerts, failure recovery and explicit user authorization before any Azure modification. See [Roadmap](roadmap.md).

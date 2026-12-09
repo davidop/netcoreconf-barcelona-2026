@@ -1,6 +1,6 @@
 # MerlinOps: diseño de integración con Copilot Studio
 
-**Estado: diseño, NO CONECTADO.** No es un agente importable, una API desplegada ni una autorización para usar el tenant. La diapositiva 8 sigue ejecutando MAF local sobre datos sintéticos; la 7 es Replay. El objetivo completo con Foundry se valida después, separadamente.
+**Estado a 9/12/2026:** la vía REST de este diseño está construida y conectada en el entorno de desarrollo: el agente publicado llama a la API desplegada con el conector y Entra, verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot; falta la de Érika ([conexión](../copilot-studio/live-connection.md), [estado](status.md)). A2A sigue sin construir. La diapositiva 8 ejecuta MAF local sobre datos sintéticos; la 7 es Replay. El resto de este documento es el diseño original y no autoriza nuevos cambios en el tenant.
 
 ## Decisión
 

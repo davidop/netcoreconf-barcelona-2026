@@ -102,9 +102,9 @@ onBeforeUnmount(() => request?.abort())
       <span class="provenance">LOCAL · SIMULATED</span>
     </header>
     <ul class="pipeline" aria-label="Estado de los tres productos">
-      <li>Copilot Studio <b>PENDIENTE</b></li>
+      <li>Copilot Studio <b>CONECTADO · FUERA DE ESTE PANEL</b></li>
       <li>MAF <b>REAL · LOCAL</b></li>
-      <li>Foundry <b>NO CONECTADO</b></li>
+      <li>Foundry <b>CONECTADO · FUERA DE ESTE PANEL</b></li>
     </ul>
     <div class="controls">
       <label for="incident-scenario">MISIÓN</label>
@@ -144,17 +144,17 @@ onBeforeUnmount(() => request?.abort())
       <ol class="audit" aria-label="Trazabilidad y eventos del workflow" tabindex="0" data-key-scope>
         <li v-for="e in comparison.audit" :key="e.sequence">{{e.sequence}} · {{e.kind}}</li>
       </ol>
-      <div class="footnote">Trace: {{comparison.id.slice(0,12)}}… · tiempo local medido sobre herramientas sintéticas · tokens Foundry no disponibles · sin cambios cloud</div>
+      <div class="footnote">Trace: {{comparison.id.slice(0,12)}}… · tiempo local medido sobre herramientas sintéticas · sin Foundry en esta ejecución · sin cambios cloud</div>
     </div>
 
     <div v-else class="intro">
       <strong>¿Puede MerlinOps mejorar su propia forma de resolver incidencias?</strong>
-      <p>Érika ejecuta la misión: como especialista en M365 Copilot, define los criterios de aceptación y lanza cada caso. v1 repite diagnósticos; v2 reutiliza evidencias con una versión predefinida del workflow. Érika no aprueba su propia propuesta: Merlín (David) comprueba calidad, políticas y trazabilidad.</p>
+      <p>Misma incidencia, mismas pruebas. v1 repite diagnósticos; v2 reutiliza las evidencias con una versión predefinida del workflow. Quien propone la mejora no la aprueba.</p>
       <div class="baseline">v1 · 9 herramientas <span aria-hidden="true">→</span><span class="nc-sr-only">frente a</span> v2 · 4 herramientas</div>
       <p class="hint">{{localhost ? 'Ejecuta el workflow local .NET + MAF para obtener evidencias.' : 'Vista pública de respaldo: la ejecución requiere Slidev y API locales.'}}</p>
     </div>
     <p v-if="error" role="alert" class="error">{{error}} Puedes reintentarlo o usar el Replay sintético de Mission Control.</p>
-    <footer>Érika define valor y experiencia · David opera MAF · .NET evalúa políticas · Sin modificación autónoma ni cloud</footer>
+    <footer>.NET evalúa las políticas · sin modificación autónoma ni cambios cloud</footer>
   </section>
 </template>
 
