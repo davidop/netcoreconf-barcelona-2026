@@ -274,10 +274,10 @@ public sealed class CopilotDelegationTests
             {
                 services.AddAuthentication(o =>
                 {
-                    o.DefaultScheme = TestAuth.Scheme;
-                    o.DefaultAuthenticateScheme = TestAuth.Scheme;
-                    o.DefaultChallengeScheme = TestAuth.Scheme;
-                }).AddScheme<AuthenticationSchemeOptions, TestAuth>(TestAuth.Scheme, _ => { });
+                    o.DefaultScheme = TestAuth.SchemeName;
+                    o.DefaultAuthenticateScheme = TestAuth.SchemeName;
+                    o.DefaultChallengeScheme = TestAuth.SchemeName;
+                }).AddScheme<AuthenticationSchemeOptions, TestAuth>(TestAuth.SchemeName, _ => { });
                 if (evaluator is not null) services.AddSingleton(evaluator);
             });
         }
@@ -300,7 +300,7 @@ public sealed class CopilotDelegationTests
     internal sealed class TestAuth(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
-        public const string Scheme = "TestEntra";
+        public const string SchemeName = "TestEntra";
 
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
@@ -311,7 +311,7 @@ public sealed class CopilotDelegationTests
             foreach (var role in Request.Headers["X-Test-Roles"].ToString().Split(',', StringSplitOptions.RemoveEmptyEntries))
                 claims.Add(new Claim("roles", role));
             return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(
-                new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme)), Scheme)));
+                new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName)), SchemeName)));
         }
     }
 }

@@ -254,10 +254,10 @@ public sealed class FoundryAdapterTests
             {
                 services.AddAuthentication(o =>
                 {
-                    o.DefaultScheme = CopilotDelegationTests.TestAuth.Scheme;
-                    o.DefaultAuthenticateScheme = CopilotDelegationTests.TestAuth.Scheme;
-                    o.DefaultChallengeScheme = CopilotDelegationTests.TestAuth.Scheme;
-                }).AddScheme<AuthenticationSchemeOptions, CopilotDelegationTests.TestAuth>(CopilotDelegationTests.TestAuth.Scheme, _ => { });
+                    o.DefaultScheme = CopilotDelegationTests.TestAuth.SchemeName;
+                    o.DefaultAuthenticateScheme = CopilotDelegationTests.TestAuth.SchemeName;
+                    o.DefaultChallengeScheme = CopilotDelegationTests.TestAuth.SchemeName;
+                }).AddScheme<AuthenticationSchemeOptions, CopilotDelegationTests.TestAuth>(CopilotDelegationTests.TestAuth.SchemeName, _ => { });
                 if (explainer is not null) services.AddSingleton(explainer);
             });
         }
