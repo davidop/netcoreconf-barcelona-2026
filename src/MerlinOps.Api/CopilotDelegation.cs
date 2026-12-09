@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -134,14 +135,16 @@ public sealed class CopilotDelegationService : IDisposable
 
             if (!_slots.Wait(0)) return new DelegationResult(DelegationResultKind.Busy, null);
 
+            // Join the caller's W3C trace when there is one, so the mission view's traceId is the App Insights operation ID.
+            var parent = Activity.Current?.Context ?? default;
             var mission = new Mission(
                 MissionId: "msn-" + Guid.NewGuid().ToString("N"),
-                TraceId: Guid.NewGuid().ToString("N"),
+                TraceId: parent.TraceId != default ? parent.TraceId.ToHexString() : Guid.NewGuid().ToString("N"),
                 Actor: actor, PayloadHash: payloadHash, Scenario: request.Scenario,
                 AcceptedAt: DateTimeOffset.UtcNow);
             _byActorCorrelation[key] = mission;
             _byId[mission.MissionId] = mission;
-            mission.Completion = RunAsync(mission);
+            mission.Completion = RunAsync(mission, parent);
             return new DelegationResult(DelegationResultKind.Accepted, mission.Receipt);
         }
     }
@@ -153,9 +156,14 @@ public sealed class CopilotDelegationService : IDisposable
     public Task WhenCompleted(string missionId) =>
         _byId.TryGetValue(missionId, out var mission) ? mission.Completion ?? Task.CompletedTask : Task.CompletedTask;
 
-    private async Task RunAsync(Mission mission)
+    private async Task RunAsync(Mission mission, ActivityContext parent)
     {
         await Task.Yield();
+        // Tags are allow-listed: no actor object ID, correlation ID, token, prompt or model text.
+        using var activity = MerlinOpsTelemetry.Source.StartActivity("merlinops.mission.evaluate", ActivityKind.Internal, parent);
+        activity?.SetTag("merlinops.mission.id", mission.MissionId);
+        activity?.SetTag("merlinops.scenario", mission.Scenario);
+        activity?.SetTag("merlinops.data_provenance", "LOCAL_SYNTHETIC");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Max(1, _options.MissionTimeoutSeconds)));
         try
         {
@@ -176,8 +184,32 @@ public sealed class CopilotDelegationService : IDisposable
         finally
         {
             mission.CompletedAt = DateTimeOffset.UtcNow;
+            Record(activity, mission);
             _slots.Release();
         }
+    }
+
+    private static void Record(Activity? activity, Mission mission)
+    {
+        var r = mission.Report;
+        var decision = r?.TechnicalDecision ?? "NONE";
+        if (activity is not null)
+        {
+            activity.SetTag("merlinops.mission.status", mission.Status);
+            activity.SetTag("merlinops.decision", decision);
+            activity.SetTag("merlinops.decision_reason", r?.DecisionReason);
+            activity.SetTag("merlinops.outcome", r?.Outcome);
+            activity.SetTag("merlinops.human_approval", r?.HumanApproval);
+            activity.SetTag("merlinops.model.status", r?.Foundry.Status);
+            activity.SetTag("merlinops.model.name", r?.Foundry.Model);
+            activity.SetTag("merlinops.model.fallback_used", r?.Foundry.FallbackUsed);
+            activity.SetTag("merlinops.cloud_writes_enabled", false);
+            activity.SetStatus(mission.Status == "COMPLETED" ? ActivityStatusCode.Ok : ActivityStatusCode.Error, mission.Status);
+        }
+        MerlinOpsTelemetry.Missions.Add(1,
+            new KeyValuePair<string, object?>("merlinops.scenario", mission.Scenario),
+            new KeyValuePair<string, object?>("merlinops.mission.status", mission.Status),
+            new KeyValuePair<string, object?>("merlinops.decision", decision));
     }
 
     private static string Hash(DelegationRequest request) =>

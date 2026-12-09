@@ -14,6 +14,9 @@ builder.Services.AddSingleton(new SqliteRunStore(
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
 
+// Application Insights export only when APPLICATIONINSIGHTS_CONNECTION_STRING is set (never committed).
+MerlinOpsTelemetry.AddAzureMonitorIfConfigured(builder);
+
 // Copilot Studio delegation (docs/copilot-studio-integration-design.md): off unless configured.
 var delegation = builder.Configuration.GetSection(CopilotDelegationOptions.Section).Get<CopilotDelegationOptions>() ?? new();
 
