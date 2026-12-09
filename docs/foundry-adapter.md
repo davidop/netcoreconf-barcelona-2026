@@ -2,7 +2,7 @@
 
 [← Live hosting](live-hosting.md) · [Copilot Studio integration design](copilot-studio-integration-design.md) · [Security](security.md)
 
-**Status (2026-12-09): implemented and exercised locally against the real Foundry resource; no model answer yet.** Every call was rejected with `401 PermissionDenied` because the presenter account only holds Contributor, which has no data actions. A subscription Owner must grant **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account; both include the `Microsoft.CognitiveServices/accounts/OpenAI/*` data actions. Assign the role to the **user** (or, when hosted, to the Container App's identity); a grant to the Foundry account's own managed identity does not let anyone call the models. Until then, every mission reports `modelStatus: MODEL_UNAVAILABLE` and its deterministic decision is unchanged.
+**Status (2026-12-09): implemented and exercised locally against the real Foundry resource with live model answers (`LIVE_MODEL_RESPONSE` from `gpt-5-mini`); not yet enabled in the hosted app.** The first attempts were rejected with `401 PermissionDenied` because the presenter account only held Contributor, which has no data actions. A subscription Owner must grant **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account; both include the `Microsoft.CognitiveServices/accounts/OpenAI/*` data actions. Assign the role to the **user** (or, when hosted, to the Container App's identity); a grant to the Foundry account's own managed identity does not let anyone call the models. Without the role, every mission reports `modelStatus: MODEL_UNAVAILABLE` and its deterministic decision is unchanged.
 
 ## What it does
 
@@ -54,9 +54,24 @@ The API ran locally with delegation and Foundry enabled, using the AzureCli cred
 
 A direct call confirmed the cause: `PermissionDenied — Principal does not have access to API/Operation`. The token was accepted, but the account has no data-plane role.
 
+### With the role (2026-12-09)
+
+The presenter account was granted **Azure AI Developer** on the Foundry account at 10:29 UTC; the first direct call succeeded at 10:53 (about 24 minutes of propagation). The same local setup then returned live answers:
+
+| Scenario | Decision (unchanged) | Model | Tokens in / out | Mission time |
+| --- | --- | --- | --- | --- |
+| `incident-improvement` | PASS → `AWAITING_HUMAN_REVIEW`, `humanApproval: NOT_REQUESTED` | `LIVE_MODEL_RESPONSE`, `gpt-5-mini:OK`, no fallback | 249 / 223 | 5.4 s |
+| `incident-policy-block` | DENY → `BLOCKED` | `LIVE_MODEL_RESPONSE`, `gpt-5-mini:OK`, no fallback | 232 / 161 | 3.9 s |
+
+**Defect found and fixed.** In the PASS mission the model wrote that "the decision is final". That came from the explainer's own instructions ("the decision is final"), and it is wrong for a PASS: a technical PASS is not an approval and waits for human review. The instructions now say that a PASS is not final or approved and only waits for human review (`AWAITING_HUMAN_REVIEW`), and that a DENY blocks the change; a unit test pins those rules.
+
+Re-run with the fixed instructions, three rounds of both scenarios (six missions): every PASS explanation said that PASS is not a final approval and that the change waits for human review; every DENY explanation cited `INCIDENT_RETRY_LIMIT` and `BLOCKED`. All six were `gpt-5-mini:OK` with no fallback. Tokens: 315 in / 221–254 out (PASS) and 298 in / 217–341 out (DENY). Mission time: 3.9–5.2 s, with one outlier of 14.3 s.
+
+The model text is an explanation, not evidence: in one PASS answer the model misspelled the reason code. The authoritative fields are `technicalDecision`, `decisionReason` and `outcome`, which the model cannot change.
+
 ## Next
 
-1. An Owner grants **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account to the presenters (data-plane role assignments can take several minutes to take effect). Then re-run the local missions and record the first `LIVE_MODEL_RESPONSE`, with its tokens and latency.
+1. ~~An Owner grants **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account to the presenters.~~ Done for one presenter on 2026-12-09 (see above); propagation took about 24 minutes.
 2. Hosted: give the Container App a managed identity (**done 2026-12-09**, see [live hosting](live-hosting.md#deployed-with-telemetry-2026-12-09)), have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`. [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) plans this read-only and applies it only with `-Apply`, after the owner confirms. See [live hosting](live-hosting.md#deploying-a-new-image-foundry-and-telemetry).
 
 ## Telemetry
