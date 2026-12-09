@@ -46,7 +46,7 @@ La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es
 | Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #8: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
 | Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #8: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
 
-**En modo A parcial**, el acto 2 se hace en el agente de Copilot Studio de Érika: envía los ocho reintentos y lee `DENY` → `BLOCKED`, con la explicación del modelo. Los actos 1 y 3 se hacen en #8. La misión del agente se evalúa en la API desplegada y las de #8 en la API local: son ejecuciones distintas del mismo motor y así se dice. Si el agente falla, el acto 2 también se hace en #8.
+**En modo A parcial**, solo el acto 2 empieza en el agente de Copilot Studio de Érika: envía los ocho reintentos y lee `DENY` → `BLOCKED`, con su propia conexión. La misión `PASS` → `AWAITING_HUMAN_REVIEW` del acto 1 se enseña como captura en #11. Las misiones del agente se evalúan en la API desplegada y las de #8 en la API local: son ejecuciones distintas del mismo motor y así se dice. Los actos 1 y 3 se hacen en #8. Si el agente falla, el acto 2 también se hace en #8.
 
 El cuarto escenario `incident-missing-evidence` es una **reserva** para preguntas, no un cuarto acto. Slidev #7 es el **Replay** de emergencia; no alternar #7/#8 constantemente durante la historia.
 

@@ -107,7 +107,7 @@ layout: default
 
 <SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
 
-<!-- Estado a 9/12 (docs/status.md): el agente publicado llama a la API desplegada por el conector REST con Entra; verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot. En la API desplegada, gpt-5-mini explica cada decisión ya tomada por la política; no la cambia. Datos sintéticos. Pendiente: conexión de Érika y prueba del 403, coste del modelo, eventos en directo y aprobación humana. A2A no construido. -->
+<!-- Estado a 9/12 (docs/status.md): el agente publicado llama a la API desplegada por el conector REST con Entra; verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot. En la API desplegada, gpt-5-mini explica cada decisión ya tomada por la política; no la cambia. En #8 (API local) no interviene Foundry. Datos sintéticos. Pendiente: conexión de Érika y prueba del 403, coste del modelo, eventos en directo y aprobación humana. A2A no construido. -->
 
 ---
 layout: default
