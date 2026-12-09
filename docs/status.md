@@ -81,11 +81,11 @@ New changes may require a fresh CI run. A passing badge does not imply real Azur
 
 ## Current limitations and not implemented
 
-- Real Microsoft Foundry token metering, quality evaluations, model routing and observed savings.
-- Real Copilot Studio GitHub Copilot Harness integration via Microsoft 365 Agents SDK; compatibility unverified.
-- Entra ID/OIDC/PKCE, tenant authorization, backend RBAC, verified Teams/Power Automate approval.
-- Azure cloud resources, deployment, auto-rollback or Azure Table/Blob persistent storage.
-- Production OpenTelemetry exporter and immutable compliant event log.
+- Foundry billing and cost attribution, quality evaluations, model routing and observed savings. Local explanations report only the token counts in the model response, and the hosted app has no inference role yet ([Foundry adapter](foundry-adapter.md)).
+- The Copilot Studio agent calling MerlinOps. The custom connector works with David's connection, but the agent's tools and Érika's connection are pending ([runbook](../copilot-studio/live-connection.md)). The A2A skill and the GitHub Copilot Harness / Microsoft 365 Agents SDK path are not built or verified.
+- Backend RBAC beyond the `incident.evaluate` scope and the user allow-list, authenticated presenter controls in Slidev, GitHub Actions OIDC to Azure (staged, disabled) and verified Teams/Power Automate human approval. The hosted API already validates Entra tokens ([hosting](live-hosting.md)).
+- Automatic rollback in Azure and Azure Table/Blob persistent storage. Development resources and the hosted API exist since 2026-12-08 (see the safety commitment below).
+- Production-grade telemetry and an immutable, compliant event log. The export of hosted missions to the development Application Insights is deployed and verified ([hosting](live-hosting.md#deployed-with-telemetry-2026-12-09)).
 - An authentic sanitized Replay captured from an authorized production environment.
 - Two full 45-minute dress rehearsals with Érika and David.
 - The README Mission Control SVG is an **illustration**, not an authentic screenshot.
