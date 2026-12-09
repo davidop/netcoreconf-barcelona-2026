@@ -2,7 +2,7 @@
 
 [← Live hosting](live-hosting.md) · [Copilot Studio integration design](copilot-studio-integration-design.md) · [Security](security.md)
 
-**Status (2026-12-09): implemented and exercised locally against the real Foundry resource; no model answer yet.** Every call was rejected with `401 PermissionDenied` because the presenter account only holds Contributor, which has no data actions. A subscription Owner must grant **Azure AI User** on the Foundry account. Until then, every mission reports `modelStatus: MODEL_UNAVAILABLE` and its deterministic decision is unchanged.
+**Status (2026-12-09): implemented and exercised locally against the real Foundry resource; no model answer yet.** Every call was rejected with `401 PermissionDenied` because the presenter account only holds Contributor, which has no data actions. A subscription Owner must grant **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account; both include the `Microsoft.CognitiveServices/accounts/OpenAI/*` data actions. Assign the role to the **user** (or, when hosted, to the Container App's identity); a grant to the Foundry account's own managed identity does not let anyone call the models. Until then, every mission reports `modelStatus: MODEL_UNAVAILABLE` and its deterministic decision is unchanged.
 
 ## What it does
 
@@ -56,5 +56,9 @@ A direct call confirmed the cause: `PermissionDenied — Principal does not have
 
 ## Next
 
-1. An Owner grants **Azure AI User** on the Foundry account to the presenters. Then re-run the local missions and record the first `LIVE_MODEL_RESPONSE`, with its tokens and latency.
-2. Hosted: give the Container App a managed identity, have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`. This is a separate, owner-confirmed change.
+1. An Owner grants **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account to the presenters (data-plane role assignments can take several minutes to take effect). Then re-run the local missions and record the first `LIVE_MODEL_RESPONSE`, with its tokens and latency.
+2. Hosted: give the Container App a managed identity, have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`. [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) plans this read-only and applies it only with `-Apply`, after the owner confirms. See [live hosting](live-hosting.md#deploying-a-new-image-foundry-and-telemetry).
+
+## Telemetry
+
+Each explanation runs inside a `merlinops.model.explain` span (source `MerlinOps.Delegation`) with the status, model, attempts, fallback flag, token counts and latency, and increments the `merlinops.model.explanations` counter. The chat client adds OpenTelemetry `gen_ai` spans (source `MerlinOps.Foundry`) with **sensitive data disabled**: prompts and model text are never recorded. Export to Application Insights happens only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.

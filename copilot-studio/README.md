@@ -28,3 +28,5 @@ This directory describes **app-level declarative configuration**. It is NOT an A
 - [Official A2A external agents in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-to-agent)
 
 **Status: Mode B agent authored in dev environment, unpublished, not connected to MAF.** See [mode-b-agent.md](mode-b-agent.md). No agent has been published, and no A2A/REST delegation exists.
+
+**Prepared, not imported (2026-12-09):** a Power Platform [custom connector](connector/) for the REST fallback (`SubmitMission`, `GetMission`; OAuth with Entra, end-user credentials, no client secret) and the [live connection runbook](live-connection.md). Every step that changes Entra or Copilot Studio is marked 🔒 and needs the owner's confirmation. The connector definition is checked against the API contract by `ConnectorDefinitionTests`.

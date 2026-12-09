@@ -9,7 +9,7 @@
 | Piece | How it is created | Notes |
 | --- | --- | --- |
 | Resource group, Log Analytics, App Insights, Container Apps environment, ACR (Basic) | `infra/` Terraform with `deploy_enabled`, `enable_observability`, `enable_containerapps_hosting` | Local, git-ignored `terraform.tfvars` and state. |
-| Foundry account (Entra-only, `disableLocalAuth=true`), project and model deployments | `infra/` Terraform with `foundry_mode = "create"` | Not yet called by the API. Calling it needs the **Azure AI User** role, which a subscription Owner must grant. |
+| Foundry account (Entra-only, `disableLocalAuth=true`), project and model deployments | `infra/` Terraform with `foundry_mode = "create"` | Not yet called by the hosted API. Calling it needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the account for the caller's identity, which a subscription Owner must grant. |
 | Container App running `src/MerlinOps.Api/Dockerfile` | `az containerapp create` | Scale to zero, max 1 replica, HTTPS only. |
 | Entra app registration (scope `incident.evaluate`, app role `MerlinOps.Operator`, v2 tokens) | `az ad app create` + Graph patch | The API validates issuer, audience, lifetime and signature. |
 
@@ -50,9 +50,45 @@ An allow-listed presenter signed in with Azure CLI (device code) and consented t
 | `POST …/mission`, scenario `incident-policy-block` | 202, then `COMPLETED`, **DENY** (`INCIDENT_RETRY_LIMIT`), outcome `BLOCKED` |
 | Same correlation ID with a different scenario | 409 `CORRELATION_ID_REUSED_WITH_DIFFERENT_PAYLOAD` |
 
-What this proves: Entra validation, the scope and allow-list gate, the strict contract, idempotency and the PASS/DENY semantics work in the hosted app. What it does **not** prove: Foundry inference (not wired; needs the **Azure AI User** role), a Copilot Studio call (design step 3, separate approval) or any human approval (a technical PASS is not approval).
+What this proves: Entra validation, the scope and allow-list gate, the strict contract, idempotency and the PASS/DENY semantics work in the hosted app. What it does **not** prove: Foundry inference (not wired in the hosted app; needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer**), a Copilot Studio call (design step 3, separate approval) or any human approval (a technical PASS is not approval).
 
 Still to verify: the Copilot Studio connection, and Foundry inference once the role is granted and an adapter exists.
+
+## Deploying a new image, Foundry and telemetry
+
+[`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) is **read-only by default**. It checks that Azure CLI is signed in to the expected tenant, then reports the current image, the app's managed identity, whether that identity holds an inference role on the Foundry account and whether App Insights is reachable, and prints the plan. Nothing changes without `-Apply`, which needs the owner's confirmation for that specific deployment.
+
+```powershell
+# Plan only (no changes)
+./tools/deploy-merlinops-api.ps1 -TenantId <tenant-id> -SubscriptionId <subscription-id> `
+  -ResourceGroup <rg> -ContainerApp <app> -Registry <acr> -FoundryAccount <account> -AppInsights <appi>
+# After the owner confirms: build, assign identity, wire Foundry and telemetry, smoke test
+./tools/deploy-merlinops-api.ps1 ... -Apply
+```
+
+With `-Apply` the script:
+
+1. builds the image in ACR (`az acr build`, tag `<date>-<commit>`);
+2. enables the app's system-assigned managed identity;
+3. stops if that identity has no inference role on the Foundry account (an Owner must grant **Foundry User** or **Azure AI Developer** to it first), unless `-SkipFoundry`;
+4. stores the App Insights connection string as the app secret `appinsights-conn` (never printed);
+5. updates the app with the new image and these settings (the Foundry ones are omitted with `-SkipFoundry`):
+
+```text
+MerlinOps__Foundry__Enabled=true
+MerlinOps__Foundry__Endpoint=https://<account>.openai.azure.com/openai/v1/
+MerlinOps__Foundry__Credential=ManagedIdentity      # TenantId is only needed with AzureCli
+MerlinOps__Foundry__PrimaryDeployment=gpt-5-mini
+MerlinOps__Foundry__FallbackDeployment=gpt-5-nano
+MerlinOps__CopilotDelegation__MissionTimeoutSeconds=90
+APPLICATIONINSIGHTS_CONNECTION_STRING=secretref:appinsights-conn
+```
+
+6. smoke-tests `/health` (200) and a developer route (404).
+
+### Telemetry in Application Insights
+
+When `APPLICATIONINSIGHTS_CONNECTION_STRING` is set, the API exports OpenTelemetry traces and metrics through Azure Monitor; without it nothing is exported. Each mission is a `merlinops.mission.evaluate` span whose trace ID is the mission's `traceId`, so a Copilot Studio call can be found in App Insights by that ID (operation ID). Span tags carry the scenario, status, decision, reason, outcome, human-approval state and model evidence; they never carry the user, the correlation ID, prompts or model text. Metrics: `merlinops.missions` (by scenario, status and decision) and `merlinops.model.explanations` (by status and model).
 
 ## Tear down
 
