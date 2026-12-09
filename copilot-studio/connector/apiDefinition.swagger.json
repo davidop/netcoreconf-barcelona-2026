@@ -1,0 +1,137 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "MerlinOps Delegation (NetCoreConf demo)",
+    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Derived from contracts/copilot-delegation.openapi.yaml 0.3.0. The host is a placeholder: set the real Container App host at import time and never commit it.",
+    "version": "0.3.0"
+  },
+  "host": "merlinops.example.invalid",
+  "basePath": "/",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/api/integrations/copilot/mission": {
+      "post": {
+        "operationId": "SubmitMission",
+        "summary": "Delegate an incident evaluation mission",
+        "description": "Starts the MerlinOps evaluation of the synthetic incident INC-2042 for one scenario. Returns a mission ID to read the result later. The answer is an acknowledgement (PENDING_EVALUATION), not a result and not an approval.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/DelegationRequest" }
+          }
+        ],
+        "responses": {
+          "202": { "description": "Mission accepted for evaluation", "schema": { "$ref": "#/definitions/DelegationReceipt" } },
+          "400": { "description": "Body violates the strict contract (unknown field, unknown incident or scenario, invalid correlation ID, too large)" },
+          "401": { "description": "Missing or invalid Entra token" },
+          "403": { "description": "Missing incident.evaluate scope or caller not allow-listed" },
+          "409": { "description": "Correlation ID reused with a different payload" },
+          "429": { "description": "Another mission is in progress" }
+        }
+      }
+    },
+    "/api/integrations/copilot/mission/{missionId}": {
+      "get": {
+        "operationId": "GetMission",
+        "summary": "Read a mission result",
+        "description": "Returns the status, deterministic technical decision, outcome, human approval state and the optional advisory model explanation of a mission owned by the signed-in user. The model explanation never changes the decision.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "name": "missionId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Mission ID",
+            "description": "The missionId returned by SubmitMission."
+          }
+        ],
+        "responses": {
+          "200": { "description": "Mission status and allowed summary", "schema": { "$ref": "#/definitions/MissionView" } },
+          "401": { "description": "Missing or invalid Entra token" },
+          "403": { "description": "Neither the required scope nor the operator role" },
+          "404": { "description": "Unknown mission, or not owned by the caller" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "DelegationRequest": {
+      "type": "object",
+      "required": ["incidentId", "correlationId"],
+      "properties": {
+        "incidentId": {
+          "type": "string",
+          "enum": ["INC-2042"],
+          "default": "INC-2042",
+          "x-ms-summary": "Incident",
+          "description": "Only the synthetic demo incident is accepted."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80,
+          "x-ms-summary": "Correlation ID",
+          "description": "Idempotency key chosen by the caller, 8-80 characters. Reusing it with the same payload returns the same mission."
+        },
+        "scenario": {
+          "type": "string",
+          "enum": ["incident-improvement", "incident-policy-block", "incident-regression", "incident-missing-evidence"],
+          "default": "incident-improvement",
+          "x-ms-summary": "Scenario",
+          "description": "incident-improvement (expected PASS), incident-policy-block (expected DENY), incident-regression (local rollback) or incident-missing-evidence (missing trace)."
+        }
+      }
+    },
+    "DelegationReceipt": {
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "string", "x-ms-summary": "Mission ID" },
+        "accepted": { "type": "boolean", "x-ms-summary": "Accepted" },
+        "status": { "type": "string", "x-ms-summary": "Status", "description": "Always PENDING_EVALUATION: an acknowledgement, not a result." },
+        "cloudWritesEnabled": { "type": "boolean", "x-ms-summary": "Cloud writes enabled", "description": "Always false." }
+      }
+    },
+    "MissionView": {
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "string", "x-ms-summary": "Mission ID" },
+        "traceId": { "type": "string", "x-ms-summary": "Trace ID", "description": "W3C trace ID; the Application Insights operation ID when telemetry is enabled." },
+        "provenance": { "type": "string", "x-ms-summary": "Evidence provenance", "description": "LOCAL_SYNTHETIC: the evidence and the decision are synthetic and local." },
+        "scenario": { "type": "string", "x-ms-summary": "Scenario" },
+        "status": { "type": "string", "x-ms-summary": "Mission status", "description": "PENDING_EVALUATION, RUNNING, COMPLETED, TIMED_OUT or FAILED." },
+        "technicalDecision": { "type": "string", "x-nullable": true, "x-ms-summary": "Technical decision", "description": "PASS or DENY from deterministic policy. A PASS is not an approval." },
+        "decisionReason": { "type": "string", "x-nullable": true, "x-ms-summary": "Decision reason" },
+        "outcome": { "type": "string", "x-nullable": true, "x-ms-summary": "Outcome", "description": "AWAITING_HUMAN_REVIEW, BLOCKED, ROLLED_BACK_LOCAL or RECOVERY_FAILED." },
+        "humanApproval": { "type": "string", "x-nullable": true, "x-ms-summary": "Human approval", "description": "Always NOT_REQUESTED in this demo." },
+        "v1ToolCalls": { "type": "integer", "format": "int32", "x-nullable": true, "x-ms-summary": "v1 tool calls" },
+        "v2ToolCalls": { "type": "integer", "format": "int32", "x-nullable": true, "x-ms-summary": "v2 tool calls" },
+        "cloudWritesEnabled": { "type": "boolean", "x-ms-summary": "Cloud writes enabled" },
+        "acceptedAt": { "type": "string", "format": "date-time", "x-ms-summary": "Accepted at" },
+        "completedAt": { "type": "string", "format": "date-time", "x-nullable": true, "x-ms-summary": "Completed at" },
+        "modelStatus": { "type": "string", "x-nullable": true, "x-ms-summary": "Model status", "description": "NOT_CONNECTED, LIVE_MODEL_RESPONSE or MODEL_UNAVAILABLE." },
+        "model": { "type": "string", "x-nullable": true, "x-ms-summary": "Model deployment" },
+        "modelFallbackUsed": { "type": "boolean", "x-nullable": true, "x-ms-summary": "Fallback model used" },
+        "modelExplanation": { "type": "string", "x-nullable": true, "x-ms-summary": "Model explanation", "description": "Advisory text generated by a Foundry model about the deterministic decision. Present it as model-generated; it is never a decision or an approval." },
+        "modelInputTokens": { "type": "integer", "format": "int32", "x-nullable": true, "x-ms-summary": "Model input tokens" },
+        "modelOutputTokens": { "type": "integer", "format": "int32", "x-nullable": true, "x-ms-summary": "Model output tokens" },
+        "modelAttempts": { "type": "array", "items": { "type": "string" }, "x-nullable": true, "x-ms-summary": "Model attempts", "description": "deployment:reason codes, e.g. gpt-5-mini:OK." }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "oauth2-auth": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/authorize",
+      "scopes": {}
+    }
+  },
+  "security": [{ "oauth2-auth": [] }]
+}

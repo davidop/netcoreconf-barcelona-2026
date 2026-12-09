@@ -1,0 +1,31 @@
+{
+  "properties": {
+    "connectionParameters": {
+      "token": {
+        "type": "oauthSetting",
+        "oAuthSettings": {
+          "identityProvider": "aad",
+          "clientId": "<connector-client-app-id>",
+          "scopes": [],
+          "redirectMode": "GlobalPerConnector",
+          "redirectUrl": "https://global.consent.azure-apim.net/redirect",
+          "properties": {
+            "IsFirstParty": "False",
+            "AzureActiveDirectoryResourceId": "api://<merlinops-api-app-id>",
+            "IsOnbehalfofLoginSupported": false
+          },
+          "customParameters": {
+            "loginUri": { "value": "https://login.microsoftonline.com" },
+            "tenantId": { "value": "<designated-tenant-id>" },
+            "resourceUri": { "value": "api://<merlinops-api-app-id>" },
+            "enableOnbehalfOfLogin": { "value": "false" }
+          }
+        }
+      }
+    },
+    "iconBrandColor": "#2E1A6B",
+    "capabilities": [],
+    "publisher": "MerlinOps (NetCoreConf demo)",
+    "stackOwner": "MerlinOps (NetCoreConf demo)"
+  }
+}
