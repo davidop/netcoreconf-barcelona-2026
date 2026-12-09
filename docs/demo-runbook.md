@@ -4,7 +4,7 @@
 
 Este guion ejecuta el [Conference Mode y las 10 decisiones del 7 de diciembre](conference-mode.md), con reparto orientado al perfil público de Érika.
 
-**Reparto claro:** Érika es especialista en Copilot Studio, experiencia del usuario, adopción, privacidad y valor de negocio. Su papel como «aprendiz» se refiere a aprender el **motor de ingeniería** de MerlinOps, no a ser principiante en su producto. **Érika ejecuta la demo en Slidev**: propone cada mejora y la lanza: en los actos 1 y 3 pulsa ▶ en el panel #8 y en el acto 2 se la pide al agente de Copilot Studio con su propia conexión (respaldo: ▶ en #8). Nunca aprueba su propia propuesta. **David (Merlín)** prepara el entorno (API y preflight), lee la evidencia, explica arquitectura y seguridad, revela el `DENY` y toma el control solo para pasar a Replay. Érika inicia la incidencia desde Copilot Studio únicamente si se ha validado un agente real.
+**Reparto claro:** Érika es especialista en Copilot Studio, experiencia del usuario, adopción, privacidad y valor de negocio. Su papel como «aprendiz» se refiere a aprender el **motor de ingeniería** de MerlinOps, no a ser principiante en su producto. **Érika ejecuta la demo en Slidev**: propone cada mejora y la lanza: en los actos 1 y 3 pulsa ▶ en el panel #8 y en el acto 2 se la pide al agente de Copilot Studio con su propia conexión (respaldo: ▶ en #8). Nunca aprueba su propia propuesta. **David (Merlín)** prepara el entorno (API y preflight), lee la evidencia, explica arquitectura y seguridad, revela el `DENY` y toma el control solo para pasar a Replay. Érika inicia la incidencia desde Copilot Studio únicamente si se ha validado un agente real. El acto 2 en el agente es el **modo A parcial**: el agente publicado «MerlinOps Aprendiz (Upgraded)» envía `INC-2042` a la API de MerlinOps desplegada en Azure, con la identidad de Érika, y la evaluación sigue siendo sintética ([conexión](../copilot-studio/live-connection.md)).
 
 ## 0. Entorno reproducible de conferencia
 
@@ -50,15 +50,20 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 
 Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura y «¿razonar o workflow?» **#5**, el ciclo **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, vuelta al ciclo **#11**, qué hacer el lunes **#12** y gracias **#13**.
 
-**Antes de salir a escena (acto 2 en directo):**
+**Antes de salir a escena (modo A parcial, acto 2 en directo):**
 
-- Abrir el agente de Copilot Studio con la **conexión de Érika** en el canal elegido. Si es la primera vez en ese equipo, completar antes el inicio de sesión de la conexión para que no aparezca en escena.
+- **David** comprueba que la API desplegada responde `/health` 200. Desde el 9/12/2026 mantiene una réplica encendida, así que no hay arranque en frío ([hosting](live-hosting.md#always-on-for-the-talk-2026-12-09)).
+- **Érika** abre el agente en Teams o en Microsoft 365 Copilot con su propia cuenta, empieza un chat nuevo y comprueba que el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps». El buscador de Teams **no** encuentra el agente porque está compartido solo con los ponentes: la primera vez se abre con el enlace que le pasa David (o con «Ver en Teams» desde Copilot Studio).
+- **Érika** hace una misión de prueba antes de salir a escena. Así se confirma que su conexión sigue válida y no aparece el inicio de sesión del conector delante del público.
 - Application Insights en una ventana aparte en **pantalla completa** (F11 o ventana de aplicación, sin barra de direcciones): la URL del portal lleva el dominio del tenant y el GUID de la suscripción. Ocultar el menú de cuenta y ampliar solo el panel de resultados antes de proyectar.
 - Comprobar que no queda ninguna misión en curso: la API acepta una a la vez y responde 429 hasta 60 s.
+- Si algo de esto falla, se baja al modo B o C sin intentar reparar nada en la nube durante la charla.
+
+Las misiones de Copilot Studio se evalúan en la **API desplegada**; el panel #8 de Slidev usa la **API local**. Son dos ejecuciones distintas del mismo motor: no presentar lo que se ve en #8 como el resultado de la misión de Copilot Studio.
 
 ## Frases de Érika: estado
 
-Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el guion y están **pendientes de que Érika las revise y las haga suyas**. Son orientativas: puede cambiarlas siempre que no afirme nada que no esté demostrado (ahorros, conexión Copilot Studio→MAF, cifras de Foundry).
+Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el guion y están **pendientes de que Érika las revise y las haga suyas**. Son orientativas: puede cambiarlas siempre que no afirme nada que no esté demostrado (ahorros, cifras de Foundry, una explicación del modelo). Desde el 9/12/2026 sí está demostrado que su agente de Copilot Studio envía la incidencia a la API de MerlinOps y lee el resultado, con datos sintéticos, y que un modelo de Foundry explica esa decisión sin poder cambiarla; las frases del modo A parcial se apoyan en eso. Sigue sin estar demostrado ningún ahorro real ni ningún coste de Foundry.
 
 ## Apertura (0–8 min) · #1–#5
 
@@ -72,7 +77,9 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 > «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Lo que quiero ahora es delegar: que una incidencia pase a un motor que la resuelva con menos pasos. Pero pongo tres condiciones: que no pierda calidad, que no toque datos que no debe y que me explique qué ha hecho».
 
-**Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado: la conexión entre los dos todavía no está lista». En el modo **B+** no se dice: el agente sí llama a la API alojada.
+**Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar la incidencia al motor de MerlinOps con mi identidad. Los datos son sintéticos, y quien decide no es mi agente».
+
+**Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
 **David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
 
@@ -88,13 +95,15 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
 
+**En el modo A parcial, el acto 1 no pasa por el agente:** la misión `PASS` → `AWAITING_HUMAN_REVIEW` se enseña como captura (`mission-pass-review`) en la vuelta al ciclo (#11). Así solo hay una misión en directo y no se arriesga la ventana de 60 s antes del acto 2.
+
 **Érika:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**.
 
 **Érika, al pulsar ▶ (borrador):** «Misma incidencia, mismas pruebas. Lanzo la versión actual y la mejorada, y que hablen los datos».
 
 **David:** lee la evidencia y enseña la correlación y la calidad con el mismo incidente `INC-2042`.
 
-**Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; Foundry no conectado. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
+**Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; en #8 no interviene Foundry. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
 
 **Érika, ante el resultado (borrador):** «Cuatro pasos en lugar de nueve en este caso de prueba, y la misma calidad. Eso sí lo puedo defender ante negocio».
 
@@ -107,7 +116,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/live-connection.md):
 
 1. **Érika, con su conexión (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042». El agente llama a `SubmitMission` y responde que la misión queda **pendiente de evaluación**: todavía no hay decisión.
-2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide**; si no, David lo lee en su consola de operador por el ID de la misión.
+2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide**; si no, David busca en #11 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
 
 **David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #6 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#11, minuto 33)**, cuando ya ha pasado ese tiempo: petición, span `merlinops.mission.evaluate`, decisión `DENY`, `LOCAL_SYNTHETIC`. Sin usuario ni correlación en las etiquetas.
 
@@ -153,7 +162,7 @@ Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/l
 
 > «¿Qué gana una organización con esto? Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás. Y qué no es aceptable: que el agente apruebe sus propios cambios o que nos enseñe ahorros que nadie ha medido».
 
-**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D sin inferencia verificada.
+**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide.
 
 ## Cierre (40–45 min) · #12–#13
 
@@ -178,11 +187,13 @@ Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/l
 
 ## Modos de puesta en escena
 
+Se elige el nivel más alto cuya condición se haya comprobado **ese mismo día** en el portátil de la charla. Si falla en escena, se baja un nivel sin reparar nada en la nube.
+
 | Nivel | Condición verificable | Guion |
 |---|---|---|
-| **A · FULL LIVE** | Copilot→MAF→Foundry autenticado, inferencia real con métricas, eventos mientras se ejecutan, permisos, controles, calidad y ensayos completados. **Aún pendiente.** | Érika inicia en Copilot Studio y David muestra correlación real de extremo a extremo. |
-| **B+ · agente → API alojada, sin Foundry** | El agente publicado llama a la API alojada con la conexión de Érika (Entra, lista de usuarios permitidos); la evaluación es `LOCAL_SYNTHETIC` y Foundry está desactivado o sin rol. Es el modo previsto el 12/12 si el ensayo del acto 2 pasa. | Actos 1 y 3 en #8; acto 2 en el agente; búsqueda en Application Insights en #11. Decir: «la API es real y está protegida con Entra; los datos de la incidencia son sintéticos». |
-| **B · Copilot real + MAF local** | El Copilot existente funciona en su entorno **pero no delega** al motor. | Érika muestra una conversación Copilot auténtica por separado, luego David lanza v1/v2 en MAF local; decir explícitamente «no conectados». |
+| **A · FULL LIVE** | Copilot→MAF→Foundry autenticado, inferencia real con métricas, eventos mientras se ejecutan, permisos, controles, calidad y ensayos completados. **Aún pendiente:** eventos en directo y medición de coste; hoy el modelo solo explica la decisión. | Érika inicia en Copilot Studio y David muestra correlación real de extremo a extremo. |
+| **A parcial · Copilot Studio y Foundry conectados, sin eventos en directo** | El agente publicado responde con el saludo «LIVE · Datos sintéticos»; la conexión de Érika ha hecho una misión de prueba ese día; la API desplegada responde `/health`. **Verificado el 9/12/2026 con la conexión de David desde el panel de prueba, Microsoft 365 Copilot y Teams, con explicación de `gpt-5-mini`; pendiente con la de Érika.** | Actos 1 y 2 empiezan en el agente de Érika (PASS pendiente de revisión, DENY) y siguen en #8 con la API local. Decir: «datos sintéticos; el modelo explica, no decide; el panel es otra ejecución del mismo motor». |
+| **B · Copilot real + MAF local** | El Copilot existente funciona en su entorno **pero no delega** al motor. El agente clásico «MerlinOps · Aprendiz», que era el ejemplo de este nivel, se eliminó el 9/12/2026: hoy no hay un agente de reserva sin conexión preparado. | Érika muestra una conversación Copilot auténtica por separado, luego lanza v1/v2 en MAF local; decir explícitamente «no conectados». |
 | **C · MAF local SIMULATED** | API y tres casos validados por `-ExerciseLocal`, sin Copilot funcional. | Érika introduce la petición como historia y ejecuta #8; David lee la evidencia. Los datos del incidente son ficticios. |
 | **D · REPLAY** | La API no funciona o falla la red. | David abre #7; se reproduce fixture versionado. No atribuirlo a una ejecución actual ni a SSE LIVE. |
 
@@ -194,12 +205,13 @@ Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/l
 - [ ] Se ve en proyección 16:9 la portada, dos MVP, patrocinadores oficiales, fotos, QR y slide de gracias.
 - [ ] David deja el entorno listo y Érika ejecuta 01, 02, 03 sin errores en local; se comprueba `cloudWritesEnabled=false`.
 - [ ] Se distingue autogeneración del workflow (pendiente) de comparar v1/v2 predefinidos (real local).
-- [ ] Copilot Studio real se enseña solo si Érika validó el agente; A2A/REST solo si hay pruebas de conexión y consentimiento.
+- [ ] Copilot Studio real se enseña solo si Érika validó el agente. Modo A parcial solo si Érika tiene su propia conexión, ha hecho una misión de prueba ese día y la llamada desde su canal (Teams o Microsoft 365 Copilot) funciona; si no, modo B o C.
+- [ ] En modo A parcial nadie dice que la misión de Copilot Studio es la que se ve en #8, que el modelo decide o que un `PASS` aprueba algo.
 - [ ] Foundry: token/latencia/coste solo con inferencia verificada; en fallback no hay cifras inventadas.
 - [ ] Se prueba `DENY` sin aprobaciones ni despliegues y restauración SHA-256 sin Azure.
 - [ ] Se prueba desconectar red, reiniciar API, pasar a Replay, navegación y proyección sin WebGL.
-- [ ] Se hacen **dos ensayos completos de 45 minutos** y se anotan errores, tiempos, equipo, commit y modo A/B/C/D.
+- [ ] Se hacen **dos ensayos completos de 45 minutos** y se anotan errores, tiempos, equipo, commit y modo (A, A parcial, B, C o D).
 - [ ] Se revisa accesibilidad de interfaz real (teclado, contraste, lector de pantalla); baseline documental no basta.
 - [ ] No se muestran endpoints privados, credenciales, correos del organizador o datos personales/profesionales confidenciales.
 
-**Estado a 7/12/2026:** solo hay demostración local determinista MAF, datos sintéticos y Replay. Los requisitos LIVE (autogeneración controlada, Copilot Studio→MAF, modelos Foundry, consola privada autenticada, SSE verdaderamente incremental y métricas cloud) **no están demostrados**. No lanzar un LIVE no verificado el día de la charla.
+**Estado a 9/12/2026:** además de la demostración local MAF, los datos sintéticos y el Replay, el agente de Copilot Studio envía misiones a la API de MerlinOps desplegada en Azure y lee su resultado, con una explicación de `gpt-5-mini` (modo A parcial, verificado con la conexión de David desde el panel de prueba, Microsoft 365 Copilot y Teams; [estado](status.md)). Siguen **sin demostrar**: autogeneración controlada, coste de Foundry, consola privada autenticada, SSE verdaderamente incremental y métricas cloud. No hay consola de operador: David no consulta la misión por otro medio en escena. No lanzar un LIVE no verificado el día de la charla.

@@ -83,13 +83,13 @@ layout: default
 
 <div class="arch-reason">
 <div class="architecture">
-  <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>Conector con Entra · probado desde el panel de prueba</small></div>
+  <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>Conector con Entra · probado en Teams y Microsoft 365 Copilot</small></div>
   <div class="arch-arrow">↓ misión de incidencias</div>
   <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos</small></div>
   <div class="arch-grid">
     <div>📈 Telemetry</div><div>💶 FinOps</div><div>🧪 Quality</div><div>🛡️ Governance</div>
   </div>
-  <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry</span><br><small>Explica en local · no decide</small></div>
+  <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry</span><br><small>Explica la decisión ya tomada · no decide</small></div>
   <div class="arch-arrow">↓ trazas en Application Insights</div>
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>
@@ -104,7 +104,7 @@ layout: default
 
 <SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
 
-<!-- Estado a 9/12: el agente publicado llama a la API alojada vía conector REST con Entra, verificado solo desde el panel de prueba. Foundry (gpt-5-mini) explica en local; la app alojada no tiene el rol. Evaluación LOCAL_SYNTHETIC. A2A no construido. -->
+<!-- Estado a 9/12: el agente publicado llama a la API alojada vía conector REST con Entra, verificado desde el panel de prueba, Microsoft 365 Copilot y Teams. En la API alojada, Foundry (gpt-5-mini) escribe una explicación después de que la política decide; no cambia la decisión y el coste no se mide. En #8 (API local) no interviene Foundry. Evaluación LOCAL_SYNTHETIC. A2A no construido. -->
 
 ---
 layout: default
