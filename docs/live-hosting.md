@@ -2,7 +2,7 @@
 
 [← Copilot Studio integration design](copilot-studio-integration-design.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
 
-**Status (2026-12-08): deployed in the owner's development subscription, delegation route live behind Entra, not yet called by Copilot Studio.** Tenant, subscription, host names and app IDs are deliberately not recorded here.
+**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, not yet called by Copilot Studio. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called.** Tenant, subscription, host names and app IDs are deliberately not recorded here.
 
 ## What runs where
 
@@ -38,7 +38,21 @@ AllowedHosts=<container-app-fqdn>          # never "*"
 | Unknown `Host` header | 404 |
 | Plain HTTP | 301 to HTTPS |
 
-Still to verify: a mission with a real Entra token for an allow-listed presenter, then the Copilot Studio connection (design step 3, separate approval).
+## Verified with a real Entra token (2026-12-09)
+
+An allow-listed presenter signed in with Azure CLI (device code) and consented to the delegated scope. The access token was a v2 token for the API's audience with `scp = incident.evaluate`; it was never printed or stored.
+
+| Request | Result |
+| --- | --- |
+| `POST …/mission`, scenario `incident-improvement` | 202, `PENDING_EVALUATION`, `cloudWritesEnabled: false` |
+| Same request again (same correlation ID) | 202 with the **same** `missionId` (idempotent replay) |
+| `GET …/mission/{missionId}` by the owner | 200: `COMPLETED`, technical decision **PASS** (`POLICY_PASSED_APPROVAL_REQUIRED`), outcome `AWAITING_HUMAN_REVIEW`, `humanApproval: NOT_REQUESTED` |
+| `POST …/mission`, scenario `incident-policy-block` | 202, then `COMPLETED`, **DENY** (`INCIDENT_RETRY_LIMIT`), outcome `BLOCKED` |
+| Same correlation ID with a different scenario | 409 `CORRELATION_ID_REUSED_WITH_DIFFERENT_PAYLOAD` |
+
+What this proves: Entra validation, the scope and allow-list gate, the strict contract, idempotency and the PASS/DENY semantics work in the hosted app. What it does **not** prove: Foundry inference (not wired; needs the **Azure AI User** role), a Copilot Studio call (design step 3, separate approval) or any human approval (a technical PASS is not approval).
+
+Still to verify: the Copilot Studio connection, and Foundry inference once the role is granted and an adapter exists.
 
 ## Tear down
 
