@@ -2,7 +2,7 @@
 
 [← Copilot Studio integration design](copilot-studio-integration-design.md) · [Foundry adapter](foundry-adapter.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
 
-**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, not yet called by Copilot Studio. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called.** Tenant, subscription, host names and app IDs are deliberately not recorded here.
+**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, not yet called by Copilot Studio. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called (deployed with `-SkipFoundry`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
 
 ## What runs where
 
@@ -52,7 +52,29 @@ An allow-listed presenter signed in with Azure CLI (device code) and consented t
 
 What this proves: Entra validation, the scope and allow-list gate, the strict contract, idempotency and the PASS/DENY semantics work in the hosted app. What it does **not** prove: Foundry inference (not wired in the hosted app; needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer**), a Copilot Studio call (design step 3, separate approval) or any human approval (a technical PASS is not approval).
 
-Still to verify: the Copilot Studio connection, and Foundry inference once the role is granted and an adapter exists.
+Still to verify: the Copilot Studio connection, and hosted Foundry inference once the app identity holds an inference role (the adapter exists; see [Foundry adapter](foundry-adapter.md)).
+
+## Deployed with telemetry (2026-12-09)
+
+With the owner's confirmation for this run, `tools/deploy-merlinops-api.ps1 ... -SkipFoundry -Apply` was executed from `main` at `034dd1c`:
+
+| Step | Result |
+| --- | --- |
+| Image built with ACR Tasks | `merlinops-api:20261209-034dd1c`, now the latest ready revision |
+| System-assigned managed identity | Created. It has **no** role on the Foundry account yet. |
+| App Insights connection string | Stored as the app secret `appinsights-conn`; the app reads it through `secretref` (never printed) |
+| Foundry | Left disabled (`-SkipFoundry`); missions report `modelStatus: NOT_CONNECTED` |
+| Smoke test | `/health` 200, `/api/config` 404 |
+
+Then one mission was sent with a real presenter token (scenario `incident-policy-block`): 202 `PENDING_EVALUATION`, then `COMPLETED`, outcome `BLOCKED`, with a 32-hex `traceId`. Searching Application Insights for that `traceId` as the operation ID returned, about five minutes later:
+
+| Item | What it showed |
+| --- | --- |
+| `request` `POST /api/integrations/copilot/mission` | success, ~8 ms (the mission is accepted and evaluated in the background) |
+| `dependency` (InProc) `merlinops.mission.evaluate`, same operation | ~0.5 s; tags `merlinops.decision=DENY`, `merlinops.decision_reason=INCIDENT_RETRY_LIMIT`, `merlinops.outcome=BLOCKED`, `merlinops.human_approval=NOT_REQUESTED`, `merlinops.data_provenance=LOCAL_SYNTHETIC`, `merlinops.model.status=NOT_CONNECTED`, `merlinops.cloud_writes_enabled=False` |
+| `customMetrics` `merlinops.missions` | 1, by `merlinops.scenario`, `merlinops.mission.status`, `merlinops.decision` |
+
+No user, object ID, correlation ID or request body appeared in the custom dimensions. What this proves: the hosted app exports traces and metrics, and a mission can be found by its `traceId`. What it does **not** prove: a Copilot Studio call, Foundry inference or a human approval.
 
 ## Deploying a new image, Foundry and telemetry
 
