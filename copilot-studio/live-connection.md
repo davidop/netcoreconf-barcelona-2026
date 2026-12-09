@@ -54,7 +54,8 @@ Each presenter signs in to the connection as themselves; the action must use **e
 8. **Stage flow, matching [docs/demo-runbook.md](../docs/demo-runbook.md).**
    - **Érika** asks the agent to evaluate the improvement. The agent calls `SubmitMission` and answers with the mission ID and "pendiente de evaluación; no es una aprobación".
    - **Érika** then asks for the result. The agent calls `GetMission` and shows `technicalDecision`, `outcome` and `humanApproval` (always `NOT_REQUESTED`). If `modelStatus` is `LIVE_MODEL_RESPONSE`, it shows `modelExplanation` labelled «explicación generada por el modelo».
-   - **David (Merlín)** reads the same mission by ID on his console, with the operator role, and reveals the DENY case.
+   - **David (Merlín)** reads those fields on screen and explains them, and reveals the DENY case. There is no operator console yet: the `MerlinOps.Operator` role allows reading any mission by ID, but no tool in the repo uses it on stage.
+   - The stage version of this flow is the **partial A mode** in [docs/demo-runbook.md](../docs/demo-runbook.md).
 9. **Verify and record** in `docs/status.md`.
 
    | Check | Result (2026-12-09) |

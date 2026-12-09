@@ -1,6 +1,6 @@
 # Conference Mode — NetCoreConf Barcelona 2026
 
-**Versión:** 7 diciembre de 2026 · **Título confirmado:** «El aprendiz de agente: magia, telemetría y gobernanza bajo control 🪄» · **Duración:** 45 minutos · **Ponentes:** Érika Cepeda (Microsoft MVP · M365 Copilot Specialist) y David Oliva (Microsoft MVP · Microsoft Specialist).
+**Versión:** 7 diciembre de 2026, actualizada el 9 de diciembre (Copilot Studio conectado) · **Título confirmado:** «El aprendiz de agente: magia, telemetría y gobernanza bajo control 🪄» · **Duración:** 45 minutos · **Ponentes:** Érika Cepeda (Microsoft MVP · M365 Copilot Specialist) y David Oliva (Microsoft MVP · Microsoft Specialist).
 
 > Contrato de narrativa, criterios de aceptación y estado verificable. No es evidencia de una integración FULL LIVE. Para ejecutar el ensayo, usar [el runbook](demo-runbook.md).
 
@@ -32,6 +32,8 @@
 | 9 | **B → revisada** | **Revisada por el propietario el 9/12/2026:** Érika propone y ejecuta cada acto en Slidev; David (Merlín) prepara el entorno, lee la evidencia y revela el `DENY`. La opción B original («David opera la demo») queda sustituida. |
 | 10 | **C** | FULL LIVE Copilot → MAF → Foundry es prioridad, pero requiere pruebas reales y revisión específica de identidad/costes. |
 
+**Estado de las decisiones 5, 6 y 10 a 9/12/2026:** la delegación ya existe por la vía REST. El agente publicado «MerlinOps Aprendiz (Upgraded)» envía `INC-2042` a la API de MerlinOps desplegada, que la evalúa con MAF y datos sintéticos, sin Foundry. Está verificada desde el panel de prueba con la conexión de David; falta la de Érika y una llamada desde su canal ([conexión](../copilot-studio/live-connection.md)). Por eso se añade el nivel **A parcial** a la tabla de abajo. FULL LIVE (decisión 10) sigue pendiente.
+
 Estas decisiones del **escenario** son posteriores a las diez decisiones de arquitectura del 21/11. **No autorizan** inferencias de pago, cambios en agentes Power Platform, altas Azure, endpoints públicos ni aprobación automatizada.
 
 ## Un solo hilo: INC-2042, misma evidencia
@@ -44,6 +46,8 @@ La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es
 | Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #8: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
 | Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #8: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
 
+**En modo A parcial**, los actos 1 y 2 empiezan en el agente de Copilot Studio de Érika: envía la mejora y lee `PASS` → `AWAITING_HUMAN_REVIEW`; envía los ocho reintentos y lee `DENY` → `BLOCKED`. Después, el mismo caso en #8. Esas misiones se evalúan en la API desplegada y las de #8 en la API local: son ejecuciones distintas del mismo motor y así se dice. El acto 3 solo se hace en #8.
+
 El cuarto escenario `incident-missing-evidence` es una **reserva** para preguntas, no un cuarto acto. Slidev #7 es el **Replay** de emergencia; no alternar #7/#8 constantemente durante la historia.
 
 ## El criterio para decir LIVE
@@ -51,6 +55,7 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 | Nivel | Qué se puede mostrar | Qué se debe declarar |
 |---|---|---|
 | **A — FULL LIVE objetivo (NO CONECTADO actualmente)** | Copilot Studio delegado a MAF autenticado, inferencia real Foundry, eventos emitidos durante la ejecución, tokens/latencia/costes medidos, revisión humana backend. | Solo «LIVE» cuando hayan pasado E2E, gates de identidad, presupuestos autorizados, trazabilidad, pruebas negativas, caída de red y fallback. |
+| **A parcial — Copilot Studio conectado, sin Foundry (verificado el 9/12 desde el panel de prueba)** | El agente de Érika envía la incidencia a la API de MerlinOps desplegada, autenticado con Entra y su identidad, y lee la decisión técnica, el resultado y el estado de aprobación. Evaluación MAF con datos sintéticos. | «LIVE · Datos sintéticos». Sin modelo de Foundry, sin explicación del modelo, sin métricas de tokens o coste. Un `PASS` queda pendiente de revisión humana. Solo si la conexión de Érika funcionó ese día. |
 | **B — Copilot Studio real + MAF local, no conectados** | Una conversación real con agente existente y luego motor local de MAF en otra aplicación. | «Son dos experiencias independientes; la delegación entre ellas aún no funciona». |
 | **C — MAF local con datos sintéticos** | Workflow MAF de Guardianes deterministas, comparación de versiones predefinidas, política y reversión de archivo local. | «REAL LOCAL · SIMULATED». Los datos de negocio son ficticios; no modelos Foundry. |
 | **D — Replay offline** | Datos `slides/data/replay.json` versionados sin ejecutar API. | «REPLAY · SYNTHETIC». No confundir eventos reproducidos con SSE genuino durante una ejecución. |
@@ -65,8 +70,8 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 |---|---|---|---|
 | 0–5 | #1, #2, #3 | Problema empresarial y UX de Copilot | Personajes, metáfora de Merlín |
 | 5–11 | #4–#6 | Qué pediría al agente, delegación, datos y confianza | Explica cuatro Guardianes, MAF y arquitectura objetivo |
-| 11–24 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
-| 24–31 | #8 + #9, acto 2 | Propone ocho reintentos y lanza el caso | Revela el DENY y explica Policy-as-Code |
+| 11–24 | Copilot Studio (modo A parcial) + #8, acto 1 | Expone criterios de éxito, envía la mejora desde su agente y ejecuta v1/v2 | Lee el PASS pendiente de revisión y qué ha mejorado; distingue medición local de coste cloud |
+| 24–31 | Copilot Studio (modo A parcial) + #8 + #9, acto 2 | Propone ocho reintentos y lanza el caso | Revela el DENY y explica Policy-as-Code |
 | 31–37 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
 | 37–42 | #11, #7 solo si fallback | Interpreta impacto para adopción y seguridad | Muestra pruebas, estado de conexiones |
 | 42–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
@@ -75,10 +80,11 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 
 - [ ] **7 dic.** David actualiza el clon, ejecuta `tools/conference-preflight.ps1` (sin cloud) y revisa recursos. Érika aprueba sus textos y estilo.
 - [ ] **8 dic.** Ejecutar los tres escenarios con `-ExerciseLocal`, probar proyección, QR, 3D estático y salida PDF/HTML alternativa.
-- [ ] **9 dic.** Érika prueba su entorno Copilot Studio **existente** sin cambios de configuración. Elegir A/B/C/D según evidencias; si se necesita configurar cloud, pedir autorización específica aparte.
+- [ ] **9 dic.** Érika prueba su entorno Copilot Studio **existente** sin cambios de configuración. Elegir A/B/C/D según evidencias; si se necesita configurar cloud, pedir autorización específica aparte. **Hecho por David el 9/12** (con confirmación para cada cambio): agente conectado a la API y publicado solo para los ponentes. **Falta:** que Érika lo pruebe con su conexión y desde su canal para poder elegir el modo A parcial.
 - [ ] **10 dic.** Ensayo completo de 45 minutos con cronómetro; clasificar bloqueos P0. Corregir texto, tiempos y contrastes.
 - [ ] **11 dic.** Segundo ensayo con red desconectada, reset y backup offline, sonido/HDMI, roles y fallback. Conservar acta de resultados.
-- [ ] **12 dic.** Preflight de portátil y salida a escenario según nivel demostrado, sin cambios cloud improvisados.
+- [ ] **12 dic.** Preflight de portátil y salida a escenario según nivel demostrado, sin cambios cloud improvisados. En modo A parcial, Érika hace una misión de prueba con su cuenta antes de salir.
+- [ ] **Después de la charla.** Volver la API desplegada a escalado a cero (`minReplicas = 0`) y decidir qué recursos de la demo se eliminan.
 
 **Puertas de salida:** calidad y seguridad de los tres escenarios, permisos de uso de assets del organizador, accesibilidad evaluada en navegador (el baseline documental no basta), vista 16:9, consentimiento para cualquier dato real y pruebas **del último commit**. El anfitrión no debe exponer tokens, rutas privadas, tenants ni API localhost a Internet.
 
