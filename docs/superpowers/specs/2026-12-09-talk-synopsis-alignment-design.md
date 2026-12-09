@@ -55,15 +55,15 @@ Earlier choice on stage evidence: **mixed (C in the discussion)** — keep the t
 
 | Slide | Today | After |
 |---|---|---|
-| #5 | Architecture, says Copilot Studio/Foundry "PENDIENTE" | Updated to 9/12 state (agent → connector → hosted API; Foundry explains only locally) + "¿razonar o workflow?": v1 decides each step (9 calls), v2 fixed sequence (4); the model explains, the rule decides |
+| #5 | Architecture, says Copilot Studio/Foundry "PENDIENTE" | Updated to 9/12 state (agent → connector → hosted API; Foundry explains only locally) + "¿razonar o workflow?", labelled illustrative: v1 repeats steps as when each step is decided anew (9 calls, a fixed synthetic sequence — no agent chooses them), v2 fixed sequence (4); the model explains, the rule decides |
 | #6 | Los tres hechizos | **El ciclo**: measure → propose → evaluate → rules → human approval → publish → monitor → roll back, with the three acts marked; capture of Copilot Studio Evaluate comparison (Érika) and Application Insights (David) |
 | #9 | "GitHub Policy-as-Code" | Fixed: YAML policies evaluated in .NET |
 | #11 | ¿Cómo probamos que ha mejorado? | **Vuelta al ciclo**: PASS mission capture ending in `AWAITING_HUMAN_REVIEW`; approval told as-is ("en vuestra empresa: aprobación en Teams/Power Automate con Entra; aquí no está construido"); capture of Copilot Studio publish history as the real gate |
 | #12 | Qué probar antes de darlo por bueno | **Qué hacer el lunes**: the loop as a checklist with native tools |
 
-**Stage minutes:** 0–5 opening · 5–8 the loop (#6) · 8–11 #4–#5 compressed · 11–20 Act 1 (from 13 to 9 min) · 20–27 Act 2 live from the agent + its trace in Application Insights · 27–33 Act 3 · 33–40 back to the loop (#11–#12) · 40–45 close.
+**Stage minutes** (implementation ruling: #4–#5 at 5–8 and #6 at 8–11, to keep navigation linear): 0–5 opening · 5–8 #4–#5 compressed · 8–11 the loop (#6) · 11–20 Act 1 (from 13 to 9 min) · 20–27 Act 2 live from the agent + its trace in Application Insights · 27–33 Act 3 · 33–40 back to the loop (#11–#12) · 40–45 close.
 
-**Act 2 live:** Érika asks the agent (her own connection) for 8 retries → DENY → `BLOCKED`; David finds that mission by `traceId` in Application Insights. Fallback: Slidev #8 `incident-policy-block` as today plus a capture of an earlier DENY mission.
+**Act 2 live:** Érika asks the agent (her own connection) for 8 retries → DENY → `BLOCKED`; Two agent turns (`SubmitMission`, then `GetMission` for the decision and `traceId`). Ingestion takes about five minutes, so David notes the `traceId` in Act 2 and runs the live search at the start of #11. Fallback: Slidev #8 `incident-policy-block` as today plus a capture of an earlier DENY mission.
 
 **Roles:** unchanged. Érika presents the Evaluate capture and launches every act; David reads Application Insights, tells the approval as-is and reveals the DENY.
 

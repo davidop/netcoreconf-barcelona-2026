@@ -104,7 +104,7 @@ Set `LAYOUT_SEPARATORS_BEFORE_CHANGE` to the count of `^---$` lines in `slides.m
 
 - [ ] **Step 2: Run** `npm test` — Expected: FAIL on the new test only.
 - [ ] **Step 3: Edit the slides**, per the spec's mapping table:
-  - #5: Copilot Studio node → "conector con Entra · probado desde el panel de prueba"; Foundry node → "explica en local · no decide"; add a two-column "¿Razonar o workflow?" block (v1: el agente decide cada paso · 9 llamadas / v2: secuencia fija · 4; "el modelo explica, la regla decide").
+  - #5: Copilot Studio node → "conector con Entra · probado desde el panel de prueba"; Foundry node → "explica en local · no decide"; add a two-column "¿Razonar o workflow?" block (v1: pasos repetidos, como cuando se decide cada vez · 9 llamadas / v2: secuencia fija · 4; "el modelo explica, la regla decide"; labelled "Ilustrativo · secuencias sintéticas predefinidas").
   - #6: title `El ciclo`; eight steps in a row with Act 1/2/3 markers over evaluar / reglas / volver atrás; `<CaptureFrame id="evaluate-compare" />` and `<CaptureFrame id="appinsights-deny" />`; one caption "mejora supervisada inspirada en self-learning".
   - #9: replace "GitHub Policy-as-Code" with "Políticas YAML evaluadas en .NET".
   - #10: visible text says "la huella coincide"; move "SHA-256" and "manifiesto" to the HTML comment notes.

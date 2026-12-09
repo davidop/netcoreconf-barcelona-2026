@@ -40,6 +40,11 @@ test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
   assert.match(slides, /# Qué hacer el lunes/)
   assert.doesNotMatch(slides, /GitHub Policy-as-Code/)
   assert.doesNotMatch(slides, /REST protegido \(PENDIENTE\)/)
+  // v1 is a fixed synthetic sequence: no agent chooses its steps.
+  assert.match(slides, /ilustrativo/i)
+  assert.doesNotMatch(slides, /el agente decide cada paso/)
+  // Approval is not built: never script a performed decision.
+  assert.doesNotMatch(slides, /decide en voz alta/)
   assert.equal((slides.match(/^---$/gm) || []).length, LAYOUT_SEPARATORS_BEFORE_CHANGE)
 })
 
@@ -55,5 +60,13 @@ test('El runbook cubre mejora, DENY, reversión local y el Replay de contingenci
   assert.match(script, /traceId/)
   assert.match(script, /403/)
   assert.match(script, /429/)
+  assert.match(script, /GetMission/)
+  assert.match(script, /cinco minutos/)
+  assert.match(script, /B\+/)
+  assert.match(script, /pantalla completa/)
+  assert.doesNotMatch(script, /en los tres actos/)
+  assert.doesNotMatch(script, /decide en voz alta/)
+  assert.doesNotMatch(script, /v1 deja que el agente decida/)
+  assert.match(load('../../docs/conference-mode.md'), /B\+/)
   assert.match(script, /no conectado|no presenta|no est[aá]|No es rollback de Azure/i)
 })

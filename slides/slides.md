@@ -95,9 +95,10 @@ layout: default
 </div>
 <div class="reason-box">
   <h2>¿Razonar o workflow?</h2>
-  <p><b>v1</b> · el agente decide cada paso · 9 llamadas</p>
+  <p><b>v1</b> · pasos repetidos, como cuando se decide cada vez · 9 llamadas</p>
   <p><b>v2</b> · secuencia fija · 4 llamadas</p>
   <p class="reason-rule">El modelo explica, la regla decide.</p>
+  <small>Ilustrativo · secuencias sintéticas predefinidas</small>
 </div>
 </div>
 
@@ -213,9 +214,9 @@ layout: default
 <p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.</p>
 <p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
 
-<SpeakerCue erika="pregunta quién aprueba" david="lee la evidencia y decide en voz alta" />
+<SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
 
-<!-- La misión queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Historial de publicación: publicación existente del 9/12, sin publicar de nuevo. -->
+<!-- David busca primero en Application Insights, por su traceId, la misión DENY del acto 2 (la ingesta tarda unos cinco minutos; si sale vacía, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Historial de publicación: publicación existente del 9/12, sin publicar de nuevo. -->
 
 ---
 layout: default
