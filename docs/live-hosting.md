@@ -2,7 +2,7 @@
 
 [← Copilot Studio integration design](copilot-studio-integration-design.md) · [Foundry adapter](foundry-adapter.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
 
-**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, not yet called by Copilot Studio. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called (deployed with `-SkipFoundry`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
+**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, called through the Power Platform custom connector (test tab) but not yet by the Copilot Studio agent. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called (deployed with `-SkipFoundry`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
 
 ## What runs where
 
@@ -75,6 +75,17 @@ Then one mission was sent with a real presenter token (scenario `incident-policy
 | `customMetrics` `merlinops.missions` | 1, by `merlinops.scenario`, `merlinops.mission.status`, `merlinops.decision` |
 
 No user, object ID, correlation ID or request body appeared in the custom dimensions. What this proves: the hosted app exports traces and metrics, and a mission can be found by its `traceId`. What it does **not** prove: a Copilot Studio call, Foundry inference or a human approval.
+
+## Redeployed with contract 0.3.1 (2026-12-09)
+
+With the owner's confirmation for this run, `tools/deploy-merlinops-api.ps1 ... -SkipFoundry -Apply` was executed again from `main` at `23abd89`. That image includes the explainer fix (a PASS is not final) and contract 0.3.1 (properties without a value are omitted).
+
+| Check | Result |
+| --- | --- |
+| Image | `merlinops-api:20261209-23abd89`; the existing system-assigned identity was kept, and it still has no Foundry role |
+| Smoke test | `/health` 200, `/api/config` 404 |
+| DENY mission with a real presenter token | `COMPLETED`, `DENY`, `BLOCKED`, `humanApproval: NOT_REQUESTED`, `modelStatus: NOT_CONNECTED` |
+| `GetMission` body | **No `null` values.** The properties that do not apply without a model (`model`, `modelExplanation`, `modelInputTokens`, `modelOutputTokens`, `modelAttempts`) are absent. |
 
 ## Deploying a new image, Foundry and telemetry
 
