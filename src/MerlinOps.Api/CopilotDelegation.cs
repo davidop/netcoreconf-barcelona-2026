@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 
 namespace MerlinOps.Api;
@@ -69,6 +70,15 @@ public sealed class LocalIncidentEvaluator(IncidentImprovementEngine engine) : I
 
 public static class DelegationContract
 {
+    /// <summary>
+    /// Serializer for delegation responses: camelCase, and properties without a value are omitted rather than
+    /// sent as null. Power Platform connectors validate a null against the declared type even with x-nullable.
+    /// </summary>
+    public static readonly JsonSerializerOptions ResponseJson = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
     public const string IncidentId = "INC-2042";
     public const string DefaultScenario = "incident-improvement";
     public const int MaxBodyBytes = 4096;

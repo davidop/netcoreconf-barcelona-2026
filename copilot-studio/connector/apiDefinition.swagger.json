@@ -1,9 +1,9 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "MerlinOps Delegation (NetCoreConf demo)",
-    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Derived from contracts/copilot-delegation.openapi.yaml 0.3.0. The host is a placeholder: set the real Container App host at import time and never commit it.",
-    "version": "0.3.0"
+    "title": "MerlinOps Delegation",
+    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Derived from contracts/copilot-delegation.openapi.yaml 0.3.1. The host is a placeholder: set the real Container App host at import time and never commit it.",
+    "version": "0.3.1"
   },
   "host": "merlinops.example.invalid",
   "basePath": "/",
@@ -112,8 +112,8 @@
         "v1ToolCalls": { "type": "integer", "format": "int32", "x-nullable": true, "x-ms-summary": "v1 tool calls" },
         "v2ToolCalls": { "type": "integer", "format": "int32", "x-nullable": true, "x-ms-summary": "v2 tool calls" },
         "cloudWritesEnabled": { "type": "boolean", "x-ms-summary": "Cloud writes enabled" },
-        "acceptedAt": { "type": "string", "format": "date-time", "x-ms-summary": "Accepted at" },
-        "completedAt": { "type": "string", "format": "date-time", "x-nullable": true, "x-ms-summary": "Completed at" },
+        "acceptedAt": { "type": "string", "x-ms-summary": "Accepted at", "description": "ISO 8601 timestamp, plain text: the connector validator rejects seven-digit fractions as date-time." },
+        "completedAt": { "type": "string", "x-nullable": true, "x-ms-summary": "Completed at", "description": "ISO 8601 timestamp, plain text; omitted until the mission completes." },
         "modelStatus": { "type": "string", "x-nullable": true, "x-ms-summary": "Model status", "description": "NOT_CONNECTED, LIVE_MODEL_RESPONSE or MODEL_UNAVAILABLE." },
         "model": { "type": "string", "x-nullable": true, "x-ms-summary": "Model deployment" },
         "modelFallbackUsed": { "type": "boolean", "x-nullable": true, "x-ms-summary": "Fallback model used" },

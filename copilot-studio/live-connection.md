@@ -2,7 +2,7 @@
 
 [← Copilot Studio](README.md) · [Integration design](../docs/copilot-studio-integration-design.md) · [Live hosting](../docs/live-hosting.md) · [Foundry adapter](../docs/foundry-adapter.md)
 
-**Status (2026-12-09): prepared only.** No connector, connection, Entra app or agent change has been made. Each step marked **🔒** is a cloud change that needs the owner's explicit confirmation for that specific action, in the designated development tenant and Copilot Studio environment only.
+**Status (2026-12-09): steps 1–3 and David's connection (step 5) done, with the owner's confirmation for each step; Érika's access, her connection and the agent tools are not done yet.** Each step marked **🔒** is a cloud change that needs the owner's explicit confirmation for that specific action, in the designated development tenant and Copilot Studio environment only.
 
 This is design step 3, using the **REST fallback**: it is already verified against the hosted API with a real Entra token. A2A stays the preferred long-term option and reuses the same delegation core.
 
@@ -28,12 +28,15 @@ Each presenter signs in to the connection as themselves; the action must use **e
 ## Steps
 
 1. **🔒 Create the connector client app.** Single tenant. Add the delegated permission `api://<merlinops-api-app-id>/incident.evaluate` and grant consent for the presenters.
-2. **🔒 Import the connector** in the designated environment, either with Power Apps → Custom connectors → *Import an OpenAPI file*, or with `paconn create` from a local copy that holds the real values.
+2. **🔒 Import the connector** in the designated environment with `pac connector create --api-definition-file … --api-properties-file …` (Power Platform CLI, profile pointed at the demo environment) from a local copy that holds the real values, or with Power Apps → Custom connectors → *Import an OpenAPI file*.
    - **General:** set *Host* to the Container App FQDN.
    - **Security:** OAuth 2.0, Microsoft Entra ID, the client app ID, tenant ID = designated tenant, resource URL `api://<merlinops-api-app-id>`, authentication = **managed identity**.
+   - After importing, open *Security* and check that *Use managed identity* is selected and *Tenant ID* is the GUID, not `common`; then *Update connector*. On 2026-12-09 the first import needed this by hand: the template then had camelCase `customParameters` keys, which Power Platform ignores, and a 39-character title, which `pac` rejects (limit 30). Both are fixed and covered by `ConnectorDefinitionTests`.
+   - `pac connector download --connector-id <id>` returns the saved settings, including the federated credential issuer and subject for step 3.
 3. **🔒 Register the connector redirect.** Copy the redirect URL and the managed-identity issuer and subject from the connector's security page. Add the redirect URI and a **federated credential** to the client app.
 4. **🔒 Allow Érika.** Add her object ID to the Container App as `MerlinOps__CopilotDelegation__AllowedUsers__1`. David is `__0`.
 5. **🔒 Create one connection per presenter.** Each presenter signs in with their own account. Test `SubmitMission` in the connector test tab: the expected result is `202 PENDING_EVALUATION`.
+   - **Done for David (2026-12-09):** `SubmitMission` returned 202 `PENDING_EVALUATION` with `cloudWritesEnabled: false`, and schema validation passed. `GetMission` returned 200 `COMPLETED`, PASS → `AWAITING_HUMAN_REVIEW`, `humanApproval: NOT_REQUESTED`, `modelStatus: NOT_CONNECTED`. The test tab warned about type mismatches: nulls in `modelInputTokens`, `modelOutputTokens` and `modelAttempts` (despite `x-nullable`), and the seven-digit timestamps against `date-time`. Contract 0.3.1 omits properties without a value and declares the timestamps as plain strings. This takes effect after the API is redeployed and the connector is updated with `pac connector update`.
 6. **🔒 Add the tools to the agent.** Use the classic Mode B agent, which is unpublished but ready, unless the migrated agent's three blocking gates are resolved first. Add both operations as tools, with *Authentication: end-user credentials*. Inputs:
    - `incidentId`: fixed `INC-2042`;
    - `scenario`: from the topic choice (`incident-improvement` or `incident-policy-block` on stage);

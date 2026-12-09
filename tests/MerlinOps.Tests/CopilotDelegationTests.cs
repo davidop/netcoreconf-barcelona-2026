@@ -235,6 +235,24 @@ public sealed class CopilotDelegationTests
     }
 
     [Fact]
+    public async Task Mission_view_omits_properties_without_a_value()
+    {
+        // Power Platform validates a null against the declared type even with x-nullable, so nulls are omitted.
+        using var factory = new DelegationFactory();
+        using var client = factory.CreateClient().As(Erika);
+        var id = await MissionIdOf(await client.PostAsJsonAsync(Route, Body("corr-0001")));
+        await factory.Services.GetRequiredService<CopilotDelegationService>().WhenCompleted(id);
+
+        var view = await client.GetFromJsonAsync<JsonElement>($"{Route}/{id}");
+        Assert.All(view.EnumerateObject(), p => Assert.NotEqual(JsonValueKind.Null, p.Value.ValueKind));
+        Assert.Equal("NOT_CONNECTED", view.GetProperty("modelStatus").GetString());
+        Assert.False(view.TryGetProperty("modelInputTokens", out _));
+        Assert.False(view.TryGetProperty("modelAttempts", out _));
+        Assert.Equal("PASS", view.GetProperty("technicalDecision").GetString());
+        Assert.True(view.TryGetProperty("completedAt", out _));
+    }
+
+    [Fact]
     public async Task A_mission_that_exceeds_its_time_budget_times_out_and_frees_the_slot()
     {
         var gate = new GateEvaluator();

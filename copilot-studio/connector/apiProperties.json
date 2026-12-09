@@ -15,10 +15,11 @@
             "IsOnbehalfofLoginSupported": false
           },
           "customParameters": {
-            "loginUri": { "value": "https://login.microsoftonline.com" },
-            "tenantId": { "value": "<designated-tenant-id>" },
-            "resourceUri": { "value": "api://<merlinops-api-app-id>" },
-            "enableOnbehalfOfLogin": { "value": "false" }
+            "LoginUri": { "value": "https://login.microsoftonline.com" },
+            "TenantId": { "value": "<designated-tenant-id>" },
+            "ResourceUri": { "value": "api://<merlinops-api-app-id>" },
+            "EnableOnbehalfOfLogin": { "value": "false" },
+            "grantType": { "value": "authorization_code_with_federated_identity_credentials" }
           }
         }
       }
