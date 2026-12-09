@@ -1,6 +1,6 @@
 # Live demo hosting: MerlinOps API on Azure Container Apps
 
-[← Copilot Studio integration design](copilot-studio-integration-design.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
+[← Copilot Studio integration design](copilot-studio-integration-design.md) · [Foundry adapter](foundry-adapter.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
 
 **Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, not yet called by Copilot Studio. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called.** Tenant, subscription, host names and app IDs are deliberately not recorded here.
 

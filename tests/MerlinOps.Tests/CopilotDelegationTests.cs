@@ -297,7 +297,7 @@ public sealed class CopilotDelegationTests
     }
 
     /// <summary>Stands in for JwtBearer: reads oid / scp / roles from test headers; no header means anonymous.</summary>
-    private sealed class TestAuth(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
+    internal sealed class TestAuth(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
         public const string Scheme = "TestEntra";
