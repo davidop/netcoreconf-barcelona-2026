@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Resource group, Log Analytics, App Insights, Container Apps environment, ACR (Basic) | `infra/` Terraform with `deploy_enabled`, `enable_observability`, `enable_containerapps_hosting` | Local, git-ignored `terraform.tfvars` and state. |
 | Foundry account (Entra-only, `disableLocalAuth=true`), project and model deployments | `infra/` Terraform with `foundry_mode = "create"` | Not yet called by the hosted API. Calling it needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the account for the caller's identity, which a subscription Owner must grant. |
-| Container App running `src/MerlinOps.Api/Dockerfile` | `az containerapp create` | Scale to zero, max 1 replica, HTTPS only. |
+| Container App running `src/MerlinOps.Api/Dockerfile` | `az containerapp create` | Max 1 replica, HTTPS only. Created with scale to zero; kept at one replica for the talk since 2026-12-09 ([always on](#always-on-for-the-talk-2026-12-09)). |
 | Entra app registration (scope `incident.evaluate`, app role `MerlinOps.Operator`, v2 tokens) | `az ad app create` + Graph patch | The API validates issuer, audience, lifetime and signature. |
 
 ## Container App configuration
@@ -95,6 +95,22 @@ With the owner's confirmation:
 - **Operator role:** David's account was assigned the API app role `MerlinOps.Operator`, which lets `GetMission` return any mission by ID instead of only the caller's own. The `roles` claim appears only in tokens issued after the assignment; it has not yet been checked in a token.
 
 The agent's calls through the connector are recorded in the [connector runbook](../copilot-studio/live-connection.md) (step 9): two missions from the Copilot Studio test pane, PASS and DENY, visible in Application Insights.
+
+## Always on for the talk (2026-12-09)
+
+With the owner's confirmation, the app was changed from scale to zero to **one replica at all times** (`minReplicas = 1`, `maxReplicas = 1`). With scale to zero, the first request after an idle period waited about 30 seconds while a replica started, which is too long for a call from Copilot Studio on stage.
+
+| Check | Result |
+| --- | --- |
+| Scale | min 1 / max 1; the new revision is healthy, runs one replica and takes all traffic |
+| Image | unchanged (`merlinops-api:20261209-23abd89`) |
+| Smoke test | `/health` 200 in under one second with no cold start; `/api/config` 404 |
+
+Redeploying with `tools/deploy-merlinops-api.ps1` does not change the scale settings. This adds a continuous charge for one replica (0.25 vCPU, 0.5 GiB) while it stays on. **After the talk, return to scale to zero:**
+
+```bash
+az containerapp update -n <app> -g <rg> --min-replicas 0
+```
 
 ## Deploying a new image, Foundry and telemetry
 
