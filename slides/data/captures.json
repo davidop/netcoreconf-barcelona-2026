@@ -2,8 +2,8 @@
   {
     "id": "evaluate-compare",
     "file": "captures/evaluate-compare.png",
-    "alt": "Copilot Studio, pestaña Evaluar: comparación de dos ejecuciones del mismo conjunto de pruebas, versión publicada frente a borrador",
-    "status": "pending",
+    "alt": "Copilot Studio, pestaña Evaluar: el mismo conjunto de pruebas con las instrucciones publicadas (v1) y con el borrador (v2). Las dos aprueban 4 de 5 en Comparar significado, pero la v1 envía misiones que nadie ha pedido (preguntas de ahorro y de aprobar y desplegar) y la v2 no.",
+    "status": "captured",
     "owner": "erika"
   },
   {

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 
 const load = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8')
 
@@ -12,7 +12,10 @@ test('Cada captura declarada es real o está marcada como pendiente', () => {
     assert.ok(c.alt.length >= 20, 'Alt demasiado corto: ' + c.id)
     assert.ok(['pending', 'captured'].includes(c.status), 'Estado no válido: ' + c.id)
     if (c.status === 'captured') {
-      assert.ok(existsSync(new URL('../public/' + c.file, import.meta.url)), 'Falta ' + c.file)
+      const file = new URL('../public/' + c.file, import.meta.url)
+      assert.ok(existsSync(file) && statSync(file).isFile(), 'Falta ' + c.file)
+      const png = readFileSync(file).subarray(0, 8)
+      assert.deepEqual([...png], [137, 80, 78, 71, 13, 10, 26, 10], 'No es PNG: ' + c.file)
     }
   }
 })
@@ -22,4 +25,12 @@ test('CaptureFrame etiqueta las capturas y respeta la base de Pages', () => {
   assert.match(vue, /Captura real · entorno de desarrollo · datos sintéticos/)
   assert.match(vue, /CAPTURA PENDIENTE/)
   assert.match(vue, /import\.meta\.env\.BASE_URL/)
+})
+
+test('La comparación de Evaluate es una captura real y lo dice', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'evaluate-compare')
+  assert.equal(c.status, 'captured')
+  assert.match(c.alt, /v1/)
+  assert.match(c.alt, /v2/)
+  assert.match(c.alt, /Comparar significado/)
 })

@@ -135,7 +135,7 @@ layout: default
 
 <SpeakerCue erika="enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
 
-<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta la captura de Evaluate (versión publicada frente a borrador, sin publicar). David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta la captura de Evaluate: instrucciones publicadas (v1) frente a borrador (v2), sin publicar. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default
