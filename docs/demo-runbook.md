@@ -48,13 +48,15 @@ Terminal C, desde la raíz:
 
 La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` hace peticiones únicamente a `localhost:5080` y ejercita tres **casos sintéticos**. **No consulta Azure**, no valida despliegues Foundry ni prueba que Copilot Studio esté conectado.
 
-Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura **#5**, tres actos **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, métricas **#11**, conclusión/limitaciones **#12** y gracias **#13**.
+Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura y «¿razonar o workflow?» **#5**, el ciclo **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, vuelta al ciclo **#11**, qué hacer el lunes **#12** y gracias **#13**.
+
+**Antes de salir a escena (acto 2 en directo):** abrir el agente de Copilot Studio con la **conexión de Érika** en el canal elegido y dejar Application Insights abierto en otra pestaña, con la búsqueda de transacciones preparada y sin identificadores de tenant ni suscripción a la vista. Comprobar que no queda ninguna misión en curso (la API acepta una a la vez y responde 429).
 
 ## Frases de Érika: estado
 
 Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el guion y están **pendientes de que Érika las revise y las haga suyas**. Son orientativas: puede cambiarlas siempre que no afirme nada que no esté demostrado (ahorros, conexión Copilot Studio→MAF, cifras de Foundry).
 
-## Apertura (0–11 min) · #1–#6
+## Apertura (0–8 min) · #1–#5
 
 **Érika, apertura en #3 (borrador, 30–45 s):**
 
@@ -68,9 +70,15 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado: la conexión entre los dos todavía no está lista».
 
-**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL.
+**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL. En #5: «¿razonar o workflow?». v1 deja que el agente decida cada paso; v2 fija la secuencia. El modelo explica, la regla decide.
 
-## Acto 1 — ¿mejora realmente? (11–24 min) · `incident-improvement`
+## El ciclo (8–11 min) · #6
+
+**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas contra la versión publicada y contra el borrador. No publico nada hasta ver la comparación».
+
+**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y qué acto enseña cada uno.
+
+## Acto 1 — ¿mejora realmente? (11–20 min) · `incident-improvement`
 
 **Érika, voz de negocio (30–45 s):**
 
@@ -88,21 +96,29 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika pregunta:** «¿Y si le pido una mejora que parece buena, pero que es insegura?».
 
-## Acto 2 — El hechizo que se bloquea (24–31 min) · `incident-policy-block`
+## Acto 2 — El hechizo que se bloquea, en directo (20–27 min) · `incident-policy-block`
 
 **Érika:** «Propongo ocho reintentos para cerrar más rápido. ¿Quién se ocupa de que ese agente no incumpla las reglas? ¿Y qué pasaría con nuestros datos?».
 
-**Érika:** escoge **02 · Merlín bloquea un riesgo** y ejecuta el mismo panel #8.
+**Érika, en el agente de Copilot Studio, con su conexión (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: aplica ocho reintentos a INC-2042». El agente envía la misión a la API y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`.
 
-**Érika, al pulsar ▶ (borrador):** «Lo lanzo. Si es tan buena idea, que pase las reglas».
+**David:** abre Application Insights y busca **esa** misión por su `traceId`: petición, span `merlinops.mission.evaluate`, decisión `DENY`, `LOCAL_SYNTHETIC`. Sin usuario ni correlación en las etiquetas.
 
-**David:** revela el bloqueo. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
+**Si falla el directo, pasar a #8 sin discutirlo en escena:**
+
+| Síntoma | Qué hacer |
+|---|---|
+| 403 (la conexión de Érika no está autorizada) | Érika escoge **02 · Merlín bloquea un riesgo** en #8 y pulsa ▶; David enseña la captura `appinsights-deny` de #6. |
+| 429 (queda una misión en curso) | Esperar a que termine la anterior (tiempo máximo de la misión) o usar el mismo respaldo de #8. |
+| Sin red o el agente no responde | Mismo respaldo de #8. Decirlo: «Os lo enseño en local; es la misma regla». |
 
 **Érika, ante el DENY (borrador):** «Y no lo ha bloqueado otro agente opinando: lo ha bloqueado una regla. Eso es lo que le explicaría a un responsable de seguridad».
 
+**David:** explica el bloqueo. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
+
 **Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
 
-## Acto 3 — Una recuperación demostrable (31–37 min) · `incident-regression`
+## Acto 3 — Una recuperación demostrable (27–33 min) · `incident-regression`
 
 **Érika:** «Cuando adoptamos agentes en la empresa, la confianza se gana también recuperándose. No quiero una animación que ponga “rollback”; quiero pruebas».
 
@@ -116,13 +132,19 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Cuarto escenario opcional**, solo para preguntas o ampliación: `incident-missing-evidence` → `DENY` por falta de traza.
 
-## Valor y cierre (37–45 min) · #11–#13
+## Vuelta al ciclo (33–40 min) · #11–#12
 
-**Érika, valor para la organización en #11 (borrador, 30–45 s):**
+**Érika, en #11 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
+
+**David:** enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Lee la evidencia y decide en voz alta. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura del historial de publicación: la puerta real de Copilot Studio antes de que un cambio llegue a los usuarios.
+
+**Érika, valor para la organización (borrador, 30–45 s):**
 
 > «¿Qué gana una organización con esto? Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás. Y qué no es aceptable: que el agente apruebe sus propios cambios o que nos enseñe ahorros que nadie ha medido».
 
-**David:** evidencias y limitaciones; costes de Foundry N/D sin inferencia verificada.
+**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D sin inferencia verificada.
+
+## Cierre (40–45 min) · #12–#13
 
 **Érika, cierre en #12 (borrador, 20–30 s):**
 
@@ -135,12 +157,13 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 | Min | Contenido | Érika | David |
 |---|---|---|---|
 | 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
-| 5–11 | #4–#6 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, gobernanza, fronteras LIVE/LOCAL |
-| 11–24 | #8 | Define valor y calidad; ejecuta v1 vs v2; interactúa con Copilot si verificado | Lee la mejora y enseña medición local |
-| 24–31 | #8 + #9 | Propone ocho reintentos y lanza el caso | Revela el DENY |
-| 31–37 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba la restauración local + SHA |
-| 37–42 | #11, Replay #7 solo si conviene | Qué gana la organización y qué no es aceptable | Evidencias, limitaciones, costes N/D en Foundry |
-| 42–45 | #12, #13 | Cierre: usar → delegar → construir → automatizar → gobernar | PASS no autoriza cambios, QR y repo |
+| 5–8 | #4–#5 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, «¿razonar o workflow?» |
+| 8–11 | #6 | El ciclo; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
+| 11–20 | #8 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local |
+| 20–27 | Agente + #9 (respaldo #8) | Pide ocho reintentos al agente en directo | Busca la misión por `traceId` en Application Insights; revela el DENY |
+| 27–33 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba que la huella coincide (SHA-256) |
+| 33–40 | #11, #12 (Replay #7 solo si conviene) | ¿Quién aprueba? Valor para la organización | Aprobación contada tal cual; publicación; qué hacer el lunes |
+| 40–45 | #12, #13 | Cierre: usar → delegar → construir → automatizar → gobernar | PASS no autoriza cambios, QR y repo |
 
 ## Cuatro modos de puesta en escena
 

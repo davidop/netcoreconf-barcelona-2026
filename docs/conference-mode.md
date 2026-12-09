@@ -61,15 +61,18 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 
 ## Cronograma escénico
 
+Revisado el 9/12/2026 para seguir el ciclo de gobernanza de la sinopsis ([diseño](superpowers/specs/2026-12-09-talk-synopsis-alignment-design.md)).
+
 | Min | Escena | Érika | David |
 |---|---|---|---|
 | 0–5 | #1, #2, #3 | Problema empresarial y UX de Copilot | Personajes, metáfora de Merlín |
-| 5–11 | #4–#6 | Qué pediría al agente, delegación, datos y confianza | Explica cuatro Guardianes, MAF y arquitectura objetivo |
-| 11–24 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
-| 24–31 | #8 + #9, acto 2 | Propone ocho reintentos y lanza el caso | Revela el DENY y explica Policy-as-Code |
-| 31–37 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
-| 37–42 | #11, #7 solo si fallback | Interpreta impacto para adopción y seguridad | Muestra pruebas, estado de conexiones |
-| 42–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
+| 5–8 | #4–#5 | Qué pediría al agente, delegación, datos y confianza | Guardianes, MAF, «¿razonar o workflow?» |
+| 8–11 | #6 | El ciclo; captura real de Evaluate | Captura real de Application Insights |
+| 11–20 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
+| 20–27 | Agente + #9, acto 2 en directo | Pide ocho reintentos al agente con su conexión | Busca la misión por `traceId` en Application Insights y revela el DENY |
+| 27–33 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
+| 33–40 | #11–#12 | ¿Quién aprueba? Valor para la organización | Aprobación contada tal cual («aquí no está construido»), historial de publicación, qué hacer el lunes |
+| 40–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
 
 ## Checkpoints antes del sábado 12 de diciembre
 
@@ -82,4 +85,13 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 
 **Puertas de salida:** calidad y seguridad de los tres escenarios, permisos de uso de assets del organizador, accesibilidad evaluada en navegador (el baseline documental no basta), vista 16:9, consentimiento para cualquier dato real y pruebas **del último commit**. El anfitrión no debe exponer tokens, rutas privadas, tenants ni API localhost a Internet.
 
-La invitación antigua de Sessionize (24/10) empleó un título distinto. Se ha elegido mantener el actual, pero eso **no verifica** que la ficha pública o la sinopsis actual hayan sido actualizadas.
+## Sinopsis publicada en Sessionize
+
+Comprobada el 9/12/2026 en la ficha de ponente: título «El aprendiz de agente: magia, telemetría y gobernanza bajo control 🪄», formato sesión, nivel **Intermedio**, aceptada. En resumen, la sinopsis promete:
+
+1. Convertir ejecuciones reales en mejoras medibles, inspirándose en las novedades de self-learning de Copilot Studio y con la gobernanza dentro del proceso.
+2. Una demo con Copilot Studio y Azure Application Insights: investigar el comportamiento del agente, detectar pasos repetitivos y comparar versiones por calidad, latencia y consumo.
+3. Criterio para decidir cuándo dejar razonar al agente y cuándo convertir una secuencia en workflow.
+4. Supervisión humana, permisos, trazabilidad y versionado: evaluar una mejora, aprobar su publicación y volver atrás cuando falla.
+
+Cómo lo cubre la charla: punto 1 como «mejora supervisada inspirada en self-learning» (no se afirma self-learning nativo); punto 2 con capturas reales de Evaluate y Application Insights en #6 y el acto 2 en directo desde el agente; punto 3 en #5; punto 4 con DENY, rollback local y la aprobación contada tal cual en #11.
