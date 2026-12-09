@@ -10,7 +10,7 @@ namespace MerlinOps.Api;
 /// <summary>
 /// Copilot Studio → MerlinOps delegation core (docs/copilot-studio-integration-design.md).
 /// Transport-agnostic: the REST fallback maps onto it now; the A2A skill will map onto the same command.
-/// LOCAL + SYNTHETIC only: no Foundry, no cloud writes, no approval. Disabled unless configured.
+/// Evidence is LOCAL + SYNTHETIC; Foundry may only explain the decision (FoundryExplainer.cs). No cloud writes, no approval. Disabled unless configured.
 /// </summary>
 public sealed class CopilotDelegationOptions
 {
@@ -42,11 +42,13 @@ public sealed record DelegationRequest(string IncidentId, string CorrelationId, 
 /// <summary>Contract receipt: an acknowledgement, never a result or an approval.</summary>
 public sealed record DelegationReceipt(string MissionId, bool Accepted, string Status, bool CloudWritesEnabled);
 
-/// <summary>What the private console may show. No user prompts, tokens or transcripts.</summary>
+/// <summary>What the private console may show. No user prompts, access tokens or transcripts; the model text is advisory.</summary>
 public sealed record MissionView(
     string MissionId, string TraceId, string Provenance, string Scenario, string Status,
     string? TechnicalDecision, string? DecisionReason, string? Outcome, string? HumanApproval,
-    int? V1ToolCalls, int? V2ToolCalls, bool CloudWritesEnabled, DateTimeOffset AcceptedAt, DateTimeOffset? CompletedAt);
+    int? V1ToolCalls, int? V2ToolCalls, bool CloudWritesEnabled, DateTimeOffset AcceptedAt, DateTimeOffset? CompletedAt,
+    string? ModelStatus, string? Model, bool? ModelFallbackUsed, string? ModelExplanation,
+    int? ModelInputTokens, int? ModelOutputTokens, IReadOnlyList<string>? ModelAttempts);
 
 public enum DelegationResultKind { Accepted, Replayed, Conflict, Busy }
 
@@ -198,7 +200,9 @@ public sealed class CopilotDelegationService : IDisposable
             var r = Report;
             return new MissionView(MissionId, TraceId, "LOCAL_SYNTHETIC", Scenario, Status,
                 r?.TechnicalDecision, r?.DecisionReason, r?.Outcome, r?.HumanApproval,
-                r?.V1.ToolCalls, r?.V2.ToolCalls, false, AcceptedAt, CompletedAt);
+                r?.V1.ToolCalls, r?.V2.ToolCalls, false, AcceptedAt, CompletedAt,
+                r?.Foundry.Status, r?.Foundry.Model, r?.Foundry.FallbackUsed, r?.Foundry.Explanation,
+                r?.Foundry.InputTokens, r?.Foundry.OutputTokens, r?.Foundry.Attempts);
         }
     }
 }

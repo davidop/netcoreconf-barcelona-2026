@@ -1,12 +1,14 @@
 openapi: 3.0.3
 info:
   title: MerlinOps Delegation Contract (NOT DEPLOYED)
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Authenticated REST fallback for Copilot Studio (docs/copilot-studio-integration-design.md).
     IMPLEMENTED LOCALLY in src/MerlinOps.Api/CopilotDelegation.cs, DISABLED BY DEFAULT
     (MerlinOps:CopilotDelegation:Enabled) and NOT DEPLOYED or connected to any tenant.
-    Missions run the local MAF workflow on synthetic evidence only.
+    Missions run the local MAF workflow on synthetic evidence only. When MerlinOps:Foundry is enabled,
+    a Foundry model (primary, then fallback) adds an advisory explanation AFTER the deterministic
+    decision; it never changes the decision, the outcome or the approval state.
     A2A is preferred when an authenticated agent card and remote endpoint are validated.
     Do not point a custom connector at the developer-only /api/incident/compare endpoint.
 servers:
@@ -64,7 +66,11 @@ paths:
             type: string
       responses:
         '200':
-          description: Mission status and allowed summary (provenance LOCAL_SYNTHETIC)
+          description: >-
+            Mission status and allowed summary (provenance LOCAL_SYNTHETIC). Since 0.3.0 also
+            modelStatus (NOT_CONNECTED | LIVE_MODEL_RESPONSE | MODEL_UNAVAILABLE), model,
+            modelFallbackUsed, modelExplanation (advisory, at most 1000 characters),
+            modelInputTokens, modelOutputTokens and modelAttempts (deployment:reason codes).
         '401':
           description: Missing or invalid Entra token
         '403':

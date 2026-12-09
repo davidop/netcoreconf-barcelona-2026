@@ -16,6 +16,17 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 // Copilot Studio delegation (docs/copilot-studio-integration-design.md): off unless configured.
 var delegation = builder.Configuration.GetSection(CopilotDelegationOptions.Section).Get<CopilotDelegationOptions>() ?? new();
+
+// Foundry explainer (docs/foundry-adapter.md): off unless configured; only used by delegated missions.
+var foundry = builder.Configuration.GetSection(FoundryOptions.Section).Get<FoundryOptions>() ?? new();
+if (foundry.Enabled)
+{
+    if (!delegation.Enabled)
+        throw new InvalidOperationException($"{FoundryOptions.Section}:Enabled requires {CopilotDelegationOptions.Section}:Enabled (Foundry only explains delegated missions).");
+    var foundryErrors = FoundryOptions.Validate(foundry);
+    if (foundryErrors.Count > 0)
+        throw new InvalidOperationException($"{FoundryOptions.Section}: " + string.Join(" ", foundryErrors));
+}
 if (delegation.Enabled)
 {
     if (string.IsNullOrWhiteSpace(delegation.Authority) || string.IsNullOrWhiteSpace(delegation.Audience))
@@ -23,7 +34,16 @@ if (delegation.Enabled)
             $"{CopilotDelegationOptions.Section}:Enabled requires Authority and Audience (tenant-specific Entra settings, never committed).");
 
     builder.Services.Configure<CopilotDelegationOptions>(builder.Configuration.GetSection(CopilotDelegationOptions.Section));
-    builder.Services.AddSingleton<IIncidentEvaluator, LocalIncidentEvaluator>();
+    builder.Services.AddSingleton<LocalIncidentEvaluator>();
+    if (foundry.Enabled)
+    {
+        // The real client is built lazily, on first mission, so startup never contacts Azure.
+        builder.Services.AddSingleton<IModelExplainer>(sp => new FoundryModelExplainer(
+            foundry, FoundryChatClients.Create(foundry), sp.GetRequiredService<ILogger<FoundryModelExplainer>>()));
+        builder.Services.AddSingleton<IIncidentEvaluator, FoundryIncidentEvaluator>();
+    }
+    else
+        builder.Services.AddSingleton<IIncidentEvaluator>(sp => sp.GetRequiredService<LocalIncidentEvaluator>());
     builder.Services.AddSingleton<CopilotDelegationService>();
     builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, DelegationCallerHandler>();
     builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)

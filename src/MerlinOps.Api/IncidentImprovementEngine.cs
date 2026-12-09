@@ -192,8 +192,10 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
 
 public sealed record IncidentWorkflowVersion(string Version, int ToolCalls, double ObservedLocalDurationMs,
     string DurationProvenance, double QualityScore, int MafGuardiansCompleted, IReadOnlyList<string> ToolTrace);
+/// <summary>CostUsd stays null: cost is never estimated or invented. Explanation is advisory model text, never a decision.</summary>
 public sealed record ModelInferenceEvidence(string Provider, string PlannedProject, string Status, string? Model,
-    int? InputTokens, int? OutputTokens, decimal? CostUsd, string UsageProvenance);
+    int? InputTokens, int? OutputTokens, decimal? CostUsd, string UsageProvenance,
+    string? Explanation = null, double? LatencyMs = null, bool FallbackUsed = false, IReadOnlyList<string>? Attempts = null);
 public sealed record IncidentAuditEvent(int Sequence, DateTimeOffset OccurredAt, string Kind,
     string Message, string Gate, string Provenance, string TraceId);
 public sealed record IncidentImprovementReport(
