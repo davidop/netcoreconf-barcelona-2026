@@ -39,7 +39,7 @@ Copilot Studio is a separate Power Platform ALM control plane. Keep its agent sp
 |---|---|---|
 | G0 | Real local MAF workflow on incident scenario, benchmark and tests | Implemented in PR; CI confirmation required for latest revision |
 | G1 | Foundry primary inference; approved endpoint identity and primary/fallback model; capture actual token counts and observed local/network latency | **NOT CONNECTED** |
-| G2 | Copilot Studio authenticated A2A connection to .NET MAF, or tested protected REST fallback | **NOT CONNECTED** |
+| G2 | Copilot Studio authenticated A2A connection to .NET MAF, or tested protected REST fallback | **REST fallback connected 2026-12-09**, verified from the agent's test pane with one presenter's connection ([runbook](../copilot-studio/live-connection.md)); A2A not built; the channel call and Érika's connection are pending |
 | G3 | Genuine incremental event stream while MAF and Foundry run, plus isolated authenticated presenter controls in Slidev | **NOT IMPLEMENTED** |
 | G4 | One end-to-end authorized live rehearsal of improvement, DENY and local rollback; full eval report and offline fallback | **NOT VERIFIED** |
 
