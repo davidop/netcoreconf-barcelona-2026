@@ -8,7 +8,29 @@ The logos in this directory are for *technology identification* in a community c
   - `microsoft-copilot-studio.svg` ← `CopilotStudio_scalable.svg` from the [Microsoft Power Platform icons](https://learn.microsoft.com/en-us/power-platform/guidance/icons) pack (SHA-256 prefix `c614fa6b9b7d3304`).
   - `microsoft-foundry.svg` ← `Icons/ai + machine learning/035746832-icon-service-AI-Foundry.svg` from the [Azure architecture icons](https://learn.microsoft.com/en-us/azure/architecture/icons/) pack V25 (SHA-256 prefix `fab039a771f72780`).
   - **Terms:** Microsoft permits these icons in architectural diagrams, training materials or documentation only. Don't crop, flip, rotate, distort or recolour them; always show the full product name next to the icon; never use them to represent MerlinOps or any non-Microsoft product. Microsoft reserves all other rights.
-- **Microsoft Agent Framework** has no published official icon and stays as a name only.
+- **Microsoft Agent Framework**: Microsoft published an official logo on 2026-06-09 in [`microsoft/agent-framework` `docs/assets/SVG/`](https://github.com/microsoft/agent-framework/tree/main/docs/assets/SVG) (commit `dbfacbfc4a`; the files are named *Microsoft Foundry Agent Framework*). The repository's MIT licence covers its code, not the mark. The slides still show the name only; the architecture diagram below uses the unmodified color SVG.
+
+## Icons embedded in the architecture diagram
+
+[`assets/diagrams/merlinops-stack.html`](../diagrams/merlinops-stack.html) and its PNG renders embed these icons as data URIs; the icon files themselves are not stored in this repository. All were downloaded on 2026-12-09 and used unmodified. The diagram was built with the [stack-diagram](https://github.com/caru-ini/stack-diagram) skill.
+
+| Icon | Source file | SHA-256 prefix | Terms |
+| --- | --- | --- | --- |
+| Microsoft Agent Framework | `docs/assets/SVG/Microsoft Foundry Agent Framework - Color.svg` from [microsoft/agent-framework](https://github.com/microsoft/agent-framework) | `3f78eaa2e1fd3c49` | Microsoft trademark; identification only |
+| Microsoft Entra ID | `Microsoft Entra ID color icon.svg` from the [Microsoft Entra architecture icons](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons) pack (Oct 2023) | `efd9f54562bfb78b` | Microsoft icon terms (below) |
+| Microsoft Power Automate | `Power Platform/PowerAutomate_scalable.svg` from the [Microsoft Power Platform icons](https://learn.microsoft.com/en-us/power-platform/guidance/icons) pack | `2025db7bb3feec49` | Microsoft icon terms (below) |
+| Azure Container Apps | `Icons/other/02989-icon-service-Container-Apps-Environments.svg` from the [Azure architecture icons](https://learn.microsoft.com/en-us/azure/architecture/icons/) pack V25 | `3cf4ba9242e31496` | Microsoft icon terms (below) |
+| Azure Container Registry | `Icons/containers/10105-icon-service-Container-Registries.svg`, same pack | `c134b0a442f203a7` | Microsoft icon terms (below) |
+| Application Insights | `Icons/devops/00012-icon-service-Application-Insights.svg`, same pack | `36c73dea8b1598fb` | Microsoft icon terms (below) |
+| Slidev | `logos/slidev.svg` from [gilbarbara/logos](https://github.com/gilbarbara/logos) | `6813bce3f9e07e98` | Mark owned by its holder |
+| SQLite | `sqlite.svg` from [svgl](https://svgl.app) | `f58b28cbded13fcc` | Mark owned by its holder |
+| GitHub Actions | `icons/githubactions/githubactions-original.svg` from [Devicon](https://github.com/devicons/devicon) | `3a2524052ccf301d` | Mark owned by its holder |
+
+The diagram also reuses the repository's own `azure.svg`, `dotnet.svg`, `github.svg`, `terraform.svg`, `microsoft-mark.svg`, the Copilot Studio and Foundry icons above and the MerlinOps mascot. Generic pictograms (replay file, incident, connector, policy, outcomes, laptop, globe) come from [Lucide](https://lucide.dev) (ISC licence).
+
+**Microsoft icon terms:** the Entra, Power Platform and Azure packs permit these icons in architectural diagrams, training materials or documentation only. Don't crop, flip, rotate, distort or recolour them; always show the full product name next to the icon; never use them to represent MerlinOps or any non-Microsoft product. Microsoft reserves all other rights.
+
+**Not available as official icons:** Microsoft Teams (the [Microsoft 365 icon pack](https://learn.microsoft.com/microsoft-365/solutions/architecture-icons-templates) has generic content icons only, not the Teams product logo), GitHub Pages (no mark distinct from GitHub's) and YAML (a format with no official mark). They appear as text or Lucide pictograms.
 
 ## Conference artwork, speaker portraits and MVP badge
 

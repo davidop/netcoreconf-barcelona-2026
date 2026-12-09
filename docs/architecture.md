@@ -10,35 +10,44 @@ flowchart TD
     G -->|No| DENY[Stop and audit]
     G -->|Yes| HITL[Human approval needed]
     HITL -. future .-> TEAMS[Entra + Teams / Power Automate]
-    API -. adapter not wired .-> MAF[Microsoft Agent Framework]
-    MAF -. future LIVE .-> FOUND[Foundry + Copilot Studio]
+    API -->|local graph, 4 deterministic Guardians| MAF[Microsoft Agent Framework]
+    MAF -. explains only, live locally, hosted app lacks role .-> FOUND[Microsoft Foundry]
+    CS[Copilot Studio custom connector] -->|Entra OAuth, delegation route| API
     HITL -. Azure writes not authorized .-> TF[Terraform deployment]
 ~~~
+
+## Stack diagram — state on 2026-12-09
+
+![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the Copilot Studio custom connector reaches the API, but the agent does not use it yet; Foundry answers only locally because the hosted app lacks the role; human approval is not implemented](../assets/diagrams/merlinops-stack.png)
+
+Solid lines work today; dashed lines are labelled PREPARADO · NO CONECTADO or SOLO EN LOCAL · ALOJADA SIN ROL; the dotted line is NO IMPLEMENTADO. Diagram labels are in Spanish. The [HTML source](../assets/diagrams/merlinops-stack.html) includes a full text description; there is also a [dark version](../assets/diagrams/merlinops-stack-dark.png). Icon provenance and terms: [brand README](../assets/brand/README.md#icons-embedded-in-the-architecture-diagram). The diagram follows [`status.md`](status.md) as of 2026-12-09; where the table below disagrees, `status.md` wins.
 
 ## Implementation truth
 
 | Capability | Current state |
 |---|---|
-| .NET 10 deterministic three-scenario API | Implemented, build verification pending |
+| .NET 10 deterministic three-scenario API | Implemented and CI-validated |
 | Local YAML fail-closed policy checks | Implemented |
 | SQLite stored run snapshots | Implemented |
-| Read-only SSE event stream | Implemented for SIMULATED, not LIVE |
-| Slidev Mission Control + MerlinOps procedural 3D | Implemented, browser verification pending |
+| Read-only SSE event stream | Implemented for SIMULATED (post-run playback), not LIVE |
+| Slidev Mission Control + MerlinOps procedural 3D | Implemented; Slidev tests, build and browser E2E pass ([status](status.md)) |
 | Replay files | Synthetic fixtures only, not authentic captured Azure traces |
-| Microsoft Agent Framework integration | Separate SDK smoke adapter pending build verification |
-| Real specialist AI agents, model routing | Not wired |
-| Foundry consumption and billing | Not wired |
-| Copilot Studio GitHub Copilot Harness + M365 Agents SDK | Compatibility unverified |
-| Entra + backend RBAC + Teams human approvals | Not implemented |
-| OpenTelemetry Azure integration | Not implemented; event trace IDs are illustrative |
+| Microsoft Agent Framework | Real local graph execution with four deterministic Guardian executors; no model takes the decision |
+| Foundry explanation adapter | Live `gpt-5-mini` answers locally with a presenter's role; disabled in the hosted app until its identity gets the role (needs Owner). The model explains, never decides ([adapter](foundry-adapter.md)) |
+| Specialist AI agents, model routing | Not wired; only a primary and a fallback deployment for explanations |
+| Foundry consumption and billing | Not wired; token counts come only from model responses and cost is never estimated |
+| Copilot Studio → MerlinOps delegation | Custom connector imported and David's connection works against the hosted API (contract 0.3.1); the agent's tools and Érika's connection are pending ([runbook](../copilot-studio/live-connection.md)) |
+| Entra authentication on the hosted API | Token validation, `incident.evaluate` scope and user allow-list; verified with a real presenter token ([hosting](live-hosting.md)) |
+| Backend RBAC beyond the allow-list, Teams/Power Automate human approval | Not implemented |
+| OpenTelemetry Azure integration | Deployed: hosted missions appear in Application Insights by `traceId`, without user or correlation data; SIMULATED event trace IDs remain illustrative |
 | Azure Table/Blob persistence | Future adapter |
-| Terraform | Optional resources, never applied |
+| Terraform | Applied on 2026-12-08 in the owner's development subscription; the Container App itself is created and updated with Azure CLI ([hosting](live-hosting.md)) |
 | Real automatic rollback | Not implemented; scenario is SIMULATED |
-| Azure infrastructure | No provisioning authorized |
+| Azure infrastructure | Development resources only; the hosted API exposes `/health` and the delegation route. Every further cloud change needs the owner's confirmation |
 
 ## Trust model
 
-The public slides consume versioned fixtures or local synthetic SSE. LIVE execution requires Entra-backed authentication and backend authorization; these controls are not in place and no LIVE endpoints exist. Data from any real trace must be reviewed and sanitized before publication. Critical policy failures must prevent approval and deployment; demo approvals never authorize real action.
+The public slides consume versioned fixtures or local synthetic SSE. The only hosted endpoints are `/health` and the delegation route, which requires an Entra token with the `incident.evaluate` scope from an allow-listed user. Delegated missions evaluate synthetic data (`LOCAL_SYNTHETIC`) and cannot write to the cloud; a technical PASS waits for human review and is never an approval. Data from any real trace must be reviewed and sanitized before publication. Critical policy failures must prevent approval and deployment; demo approvals never authorize real action.
 
 ## Replay contract
 
