@@ -50,6 +50,26 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 
 Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura **#5**, tres actos **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, métricas **#11**, conclusión/limitaciones **#12** y gracias **#13**.
 
+## Frases de Érika: estado
+
+Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el guion y están **pendientes de que Érika las revise y las haga suyas**. Son orientativas: puede cambiarlas siempre que no afirme nada que no esté demostrado (ahorros, conexión Copilot Studio→MAF, cifras de Foundry).
+
+## Apertura (0–11 min) · #1–#6
+
+**Érika, apertura en #3 (borrador, 30–45 s):**
+
+> «Llevo tiempo ayudando a empresas a adoptar Microsoft 365 Copilot y a crear agentes en Copilot Studio. Y siempre llega la misma pregunta: el agente funciona, pero ¿cómo sé que lo que cambia, lo cambia a mejor? Hoy vengo como aprendiz: no de Copilot Studio, sino del motor que hay detrás. Y mi maestro es muy exigente».
+
+**David:** se presenta como Merlín y explica las reglas de la magia.
+
+**Érika, Copilot Studio y delegación en #4–#6 (borrador, 30–45 s):**
+
+> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Lo que quiero ahora es delegar: que una incidencia pase a un motor que la resuelva con menos pasos. Pero pongo tres condiciones: que no pierda calidad, que no toque datos que no debe y que me explique qué ha hecho».
+
+**Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado: la conexión entre los dos todavía no está lista».
+
+**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL.
+
 ## Acto 1 — ¿mejora realmente? (11–24 min) · `incident-improvement`
 
 **Érika, voz de negocio (30–45 s):**
@@ -58,9 +78,13 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Érika:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**.
 
+**Érika, al pulsar ▶ (borrador):** «Misma incidencia, mismas pruebas. Lanzo la versión actual y la mejorada, y que hablen los datos».
+
 **David:** lee la evidencia y enseña la correlación y la calidad con el mismo incidente `INC-2042`.
 
 **Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; Foundry no conectado. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
+
+**Érika, ante el resultado (borrador):** «Cuatro pasos en lugar de nueve en este caso de prueba, y la misma calidad. Eso sí lo puedo defender ante negocio».
 
 **Érika pregunta:** «¿Y si le pido una mejora que parece buena, pero que es insegura?».
 
@@ -70,7 +94,11 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Érika:** escoge **02 · Merlín bloquea un riesgo** y ejecuta el mismo panel #8.
 
+**Érika, al pulsar ▶ (borrador):** «Lo lanzo. Si es tan buena idea, que pase las reglas».
+
 **David:** revela el bloqueo. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
+
+**Érika, ante el DENY (borrador):** «Y no lo ha bloqueado otro agente opinando: lo ha bloqueado una regla. Eso es lo que le explicaría a un responsable de seguridad».
 
 **Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
 
@@ -80,9 +108,27 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Érika:** escoge **03 · Regresión y rollback local** y ejecuta.
 
+**Érika, al pulsar ▶ (borrador):** «Lanzo el caso en el que v2 sale mal. Quiero ver qué pasa cuando una mejora falla».
+
 **David:** comprueba el resultado. Demuestra degradación **sintética** del caso y restauración auténtica del archivo/manifiesto local v2→v1, hash **SHA-256** comprobado. No es rollback de Azure ni de un servicio empresarial real.
 
+**Érika, ante la restauración (borrador):** «Ha vuelto a v1 y la huella coincide con la original. Esa es la diferencia entre decir “rollback” y demostrarlo».
+
 **Cuarto escenario opcional**, solo para preguntas o ampliación: `incident-missing-evidence` → `DENY` por falta de traza.
+
+## Valor y cierre (37–45 min) · #11–#13
+
+**Érika, valor para la organización en #11 (borrador, 30–45 s):**
+
+> «¿Qué gana una organización con esto? Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás. Y qué no es aceptable: que el agente apruebe sus propios cambios o que nos enseñe ahorros que nadie ha medido».
+
+**David:** evidencias y limitaciones; costes de Foundry N/D sin inferencia verificada.
+
+**Érika, cierre en #12 (borrador, 20–30 s):**
+
+> «Mi recomendación es un camino: usar, delegar, construir, automatizar y gobernar. Hoy hemos visto los dos últimos pasos, los que convierten una demo en algo que una empresa puede adoptar. Merlín, ¿la última lección?».
+
+**David:** «Un `PASS` técnico no autoriza ningún cambio»; QR al repositorio y gracias (#13).
 
 ## Minutaje y turnos
 
