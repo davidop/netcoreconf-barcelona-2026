@@ -149,7 +149,7 @@ onBeforeUnmount(() => request?.abort())
 
     <div v-else class="intro">
       <strong>¿Puede MerlinOps mejorar su propia forma de resolver incidencias?</strong>
-      <p>Érika, especialista en M365 Copilot, define la misión y los criterios de aceptación. David opera la ejecución: v1 repite diagnósticos, v2 reutiliza evidencias con una versión predefinida del workflow. Merlín comprueba calidad, políticas y trazabilidad.</p>
+      <p>Érika ejecuta la misión: como especialista en M365 Copilot, define los criterios de aceptación y lanza cada caso. v1 repite diagnósticos; v2 reutiliza evidencias con una versión predefinida del workflow. Érika no aprueba su propia propuesta: Merlín (David) comprueba calidad, políticas y trazabilidad.</p>
       <div class="baseline">v1 · 9 herramientas <span aria-hidden="true">→</span><span class="nc-sr-only">frente a</span> v2 · 4 herramientas</div>
       <p class="hint">{{localhost ? 'Ejecuta el workflow local .NET + MAF para obtener evidencias.' : 'Vista pública de respaldo: la ejecución requiere Slidev y API locales.'}}</p>
     </div>

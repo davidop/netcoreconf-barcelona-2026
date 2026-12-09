@@ -13,7 +13,9 @@
 
 **Érika es experta en Copilot Studio, no principiante en su especialidad.** Interpreta a «la aprendiz» de la *ingeniería interna* de MerlinOps: plantea el caso de uso y la experiencia Copilot, define qué se debe delegar, qué evidencia funcional es útil, cómo evitar filtraciones y cuándo una mejora es aceptable para una empresa.
 
-**David interpreta a Merlín y es el operador único**: controles en Slidev, .NET 10/MAF, cuatro Guardianes, instrumentación, Quality Gates, política y rollback. Érika no tiene que memorizar o ejecutar comandos de Terraform o SDK. La conversación escénica es entre dos especialistas complementarios, no «maestro técnico frente a novata».
+**Érika ejecuta la demo en Slidev**: propone cada mejora y pulsa ▶ en el panel #8 en los tres actos, sin aprobar nunca su propia propuesta. Son clics en la presentación: no tiene que memorizar ni ejecutar comandos de Terraform, .NET o SDK.
+
+**David interpreta a Merlín**: prepara el entorno (API y preflight), lee la evidencia, explica .NET 10/MAF, los cuatro Guardianes, la instrumentación, los Quality Gates, la política y el rollback, revela el `DENY` y toma el control solo para pasar a Replay. La conversación escénica es entre dos especialistas complementarios, no «maestro técnico frente a novata».
 
 ## Las diez decisiones más recientes del propietario
 
@@ -27,7 +29,7 @@
 | 6 | **A** | Érika inicia la incidencia desde Copilot Studio únicamente con un agente probado; no fingir delegación a MAF. |
 | 7 | **A** | Tres actos: v1/v2, DENY, rollback local. |
 | 8 | **C** | Mostrar métricas de Foundry solo con inferencia auténtica y medida; en local, tokens y coste no disponibles. |
-| 9 | **B** | David opera la demo; Érika interactúa desde la narrativa y plantea desafíos. |
+| 9 | **B → revisada** | **Revisada por el propietario el 9/12/2026:** Érika propone y ejecuta cada acto en Slidev; David (Merlín) prepara el entorno, lee la evidencia y revela el `DENY`. La opción B original («David opera la demo») queda sustituida. |
 | 10 | **C** | FULL LIVE Copilot → MAF → Foundry es prioridad, pero requiere pruebas reales y revisión específica de identidad/costes. |
 
 Estas decisiones del **escenario** son posteriores a las diez decisiones de arquitectura del 21/11. **No autorizan** inferencias de pago, cambios en agentes Power Platform, altas Azure, endpoints públicos ni aprobación automatizada.
@@ -36,7 +38,7 @@ Estas decisiones del **escenario** son posteriores a las diez decisiones de arqu
 
 La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es resolverla mejor, con la misma evidencia y sin disminuir calidad o gobernanza.
 
-| Momento | Pregunta de Érika (negocio + Copilot) | Acción de David (MAF + .NET) | Evidencia actual |
+| Momento | Pregunta de Érika (negocio + Copilot) | Caso que Érika lanza en Slidev | Evidencia actual (la lee David) |
 |---|---|---|---|
 | Acto 1 — ¿ha aprendido? | «Quiero menos pasos, la misma calidad y una justificación comprensible». | En Slidev #8: `incident-improvement`. | 9→4 llamadas **locales** (55,6 % de ese fixture), duraciones observadas localmente, 4/4 Guardianes, hashes y estado de revisión. **No autogeneración real**. |
 | Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #8: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
@@ -63,9 +65,9 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 |---|---|---|---|
 | 0–5 | #1, #2, #3 | Problema empresarial y UX de Copilot | Personajes, metáfora de Merlín |
 | 5–11 | #4–#6 | Qué pediría al agente, delegación, datos y confianza | Explica cuatro Guardianes, MAF y arquitectura objetivo |
-| 11–24 | #8, acto 1 | Expone criterios de éxito, pregunta qué ha mejorado | Opera v1/v2; distingue medición local de coste cloud |
-| 24–31 | #8 + #9, acto 2 | Desafía con ocho reintentos | Opera DENY y explica Policy-as-Code |
-| 31–37 | #8 + #10, acto 3 | Pide recuperación ante degradación | Opera rollback local y demuestra SHA-256 |
+| 11–24 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
+| 24–31 | #8 + #9, acto 2 | Propone ocho reintentos y lanza el caso | Revela el DENY y explica Policy-as-Code |
+| 31–37 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
 | 37–42 | #11, #7 solo si fallback | Interpreta impacto para adopción y seguridad | Muestra pruebas, estado de conexiones |
 | 42–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
 

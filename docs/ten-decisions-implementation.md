@@ -81,9 +81,10 @@ curl http://localhost:5080/api/integrations/preflight
 Las diez opciones **posteriores** del propietario gobiernan la **puesta en escena**; no sustituyen los contratos de seguridad ni autorizan conexiones cloud. Se conserva el título actual. Respuestas **1A, 2A, 3B, 4C, 5B, 6A, 7A, 8C, 9B, 10C**.
 
 - **Érika** domina M365 Copilot/Copilot Studio y representa a la aprendiz de la *ingeniería interna* de MerlinOps, no de su producto. Define misión, UX, valor, datos, privacidad, calidad y plantea desafíos.
-- **David** es Merlín y único operador de Slidev/MAF. Hace clic, demuestra telemetría y Quality Gates, explica rollback y gobernanza.
+- **Érika** propone y ejecuta cada acto en Slidev (pulsa ▶ en el panel #8) y nunca aprueba su propia propuesta.
+- **David** es Merlín: prepara el entorno, lee la evidencia, demuestra telemetría y Quality Gates, explica rollback y gobernanza, revela el `DENY` y toma el control solo para pasar a Replay.
 - **4C/10C**: el objetivo LIVE incluye que el agente proponga, genere y modifique el workflow. **No es una capacidad existente**: v2 está predefinido y lo ejecuta MAF local. Para implementarlo se necesitan validación de cambios, pruebas, Policy-as-Code y revisión humana autenticada. Sin aprobación expresa no hay cambios cloud ni inferencias pagadas.
 - **5B/6A**: si falla la integración, Copilot Studio real por separado y MAF local después. La primera petición solo se presenta como delegación real cuando exista evidencia E2E autenticada.
 - **8C**: tokens, coste y latencia Foundry únicamente si proceden de uso real verificable; no extrapolar desde fixture sintético.
 
-Reparto, minutaje, controles, plan de ensayo y gates: [Conference Mode](conference-mode.md) y [Runbook](demo-runbook.md). Esta decisión reciente prevalece sobre textos anteriores que asignaran a Érika los clics sobre la demo .NET.
+Reparto, minutaje, controles, plan de ensayo y gates: [Conference Mode](conference-mode.md) y [Runbook](demo-runbook.md). **9B revisada el 9/12/2026:** el propietario devuelve a Érika los clics de la demo en Slidev, en línea con la decisión del 1/12; prevalece sobre la redacción anterior que hacía a David único operador.

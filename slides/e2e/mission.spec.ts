@@ -25,7 +25,7 @@ test('Erika incident improvement stage states actual and pending integrations', 
   await expect(panel.getByText('REAL · LOCAL')).toBeVisible()
   await expect(panel.getByText('NO CONECTADO')).toBeVisible()
   await expect(panel.getByText('¿Puede MerlinOps mejorar su propia forma de resolver incidencias?')).toBeVisible()
-  await expect(panel.getByText('David opera la ejecución:', { exact: false })).toBeVisible()
+  await expect(panel.getByText('Érika ejecuta la misión:', { exact: false })).toBeVisible()
   await expect(panel.getByText('v1').first()).toBeVisible()
   await expect(panel.getByText('v2').first()).toBeVisible()
   await panel.getByLabel('MISIÓN').selectOption('incident-policy-block')
@@ -59,7 +59,7 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
 })
 
 
-test('Érika is the Copilot specialist and David operates the engineering demo', async ({ page }) => {
+test('Érika is the Copilot specialist who runs the demo and David checks it', async ({ page }) => {
   await page.goto('/3')
   await expect(page.getByText('¿Qué necesita un buen agente de Copilot?')).toBeVisible()
   await expect(page.getByText('Érika, especialista M365 Copilot:', { exact: false })).toBeVisible()

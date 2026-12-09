@@ -42,18 +42,18 @@ layout: default
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
     <h2>¿Qué necesita un buen agente de Copilot?</h2>
-    <p>Érika, especialista M365 Copilot: caso de uso, delegación, experiencia, privacidad y criterios de aceptación.</p>
+    <p>Érika, especialista M365 Copilot: caso de uso, delegación, experiencia, privacidad y criterios de aceptación. Érika propone la mejora y la ejecuta.</p>
   </div>
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
     <h2>¿Quién demuestra que la mejora es segura?</h2>
-    <p>David opera .NET + MAF, los Guardianes, telemetría, reglas independientes y rollback local.</p>
+    <p>David revisa la evidencia de .NET + MAF, los Guardianes, la telemetría, las reglas independientes y el rollback local.</p>
   </div>
 </div>
 
 <div class="slide-caption">Érika domina la experiencia Copilot; aprende el motor de ingeniería de MerlinOps, no Copilot Studio.</div>
 
-<SpeakerCue erika="define la experiencia Copilot y los resultados" david="controla MAF, reglas y ejecución" />
+<SpeakerCue erika="define la experiencia Copilot y lanza las mejoras" david="controla MAF y las reglas" />
 
 <!-- Diálogo alternado. No público interactuando con la infraestructura. -->
 
@@ -111,7 +111,7 @@ layout: default
 
 <div class="slide-caption">No confundiremos las métricas sintéticas con facturación o telemetría real.</div>
 
-<SpeakerCue erika="establece criterios de éxito para el usuario" david="opera la prueba y contrasta versiones" />
+<SpeakerCue erika="establece criterios de éxito y lanza la prueba" david="contrasta versiones" />
 
 ---
 layout: default
@@ -137,9 +137,9 @@ layout: default
 
 <IncidentImprovement />
 
-<SpeakerCue erika="presenta el objetivo Copilot y valida utilidad" david="opera v1/v2 y enseña trazas y 9 → 4" />
+<SpeakerCue erika="presenta el objetivo Copilot y ejecuta v1/v2" david="enseña trazas y 9 → 4" />
 
-<!-- ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación. DAVID es el operador de Slidev y MAF: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. El flujo v2 actual es predefinido, NO autogenerado. Full LIVE Copilot/Foundry NO CONECTADO. -->
+<!-- ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación. ÉRIKA pulsa ▶ en cada acto. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. El flujo v2 actual es predefinido, NO autogenerado. Full LIVE Copilot/Foundry NO CONECTADO. -->
 
 ---
 layout: default
@@ -156,7 +156,7 @@ layout: default
   </div>
 </div>
 
-<SpeakerCue erika="pregunta por los 8 reintentos y seguridad" david="demuestra DENY independiente del LLM" />
+<SpeakerCue erika="propone 8 reintentos y lanza el caso" david="revela el DENY independiente del LLM" />
 
 <!-- David, en el rol de Merlín, explica el DENY de backend. Érika, la aprendiz, reformula la mejora. -->
 
@@ -175,7 +175,7 @@ layout: default
   </div>
 </div>
 
-<SpeakerCue erika="exige recuperar la confianza del usuario" david="opera rollback local y demuestra SHA-256" />
+<SpeakerCue erika="exige recuperar la confianza y lanza el rollback" david="comprueba la restauración y el SHA-256" />
 
 ---
 layout: default
