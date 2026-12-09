@@ -2,14 +2,14 @@
 
 [← Copilot Studio integration design](copilot-studio-integration-design.md) · [Foundry adapter](foundry-adapter.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
 
-**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, called through the Power Platform custom connector and by the Copilot Studio agent from its test pane ([runbook](../copilot-studio/live-connection.md)). Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called (deployed with `-SkipFoundry`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
+**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, called through the Power Platform custom connector and by the published Copilot Studio agent from its test pane, Microsoft 365 Copilot and Teams ([runbook](../copilot-studio/live-connection.md)). Since 17:39 UTC the hosted app also calls Foundry with its managed identity, and the agent shows the model's explanation ([Foundry enabled](#foundry-enabled-in-the-hosted-app-2026-12-09)). The decision itself is still made by the local deterministic policy on synthetic data (`provenance: LOCAL_SYNTHETIC`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
 
 ## What runs where
 
 | Piece | How it is created | Notes |
 | --- | --- | --- |
 | Resource group, Log Analytics, App Insights, Container Apps environment, ACR (Basic) | `infra/` Terraform with `deploy_enabled`, `enable_observability`, `enable_containerapps_hosting` | Local, git-ignored `terraform.tfvars` and state. |
-| Foundry account (Entra-only, `disableLocalAuth=true`), project and model deployments | `infra/` Terraform with `foundry_mode = "create"` | Not yet called by the hosted API. Calling it needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the account for the caller's identity, which a subscription Owner must grant. |
+| Foundry account (Entra-only, `disableLocalAuth=true`), project and model deployments | `infra/` Terraform with `foundry_mode = "create"` | Called by the hosted API since 2026-12-09 (managed identity). Calling it needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the account for the caller's identity, which a subscription Owner must grant. |
 | Container App running `src/MerlinOps.Api/Dockerfile` | `az containerapp create` | Max 1 replica, HTTPS only. Created with scale to zero; kept at one replica for the talk since 2026-12-09 ([always on](#always-on-for-the-talk-2026-12-09)). |
 | Entra app registration (scope `incident.evaluate`, app role `MerlinOps.Operator`, v2 tokens) | `az ad app create` + Graph patch | The API validates issuer, audience, lifetime and signature. |
 
@@ -52,7 +52,7 @@ An allow-listed presenter signed in with Azure CLI (device code) and consented t
 
 What this proves: Entra validation, the scope and allow-list gate, the strict contract, idempotency and the PASS/DENY semantics work in the hosted app. What it does **not** prove: Foundry inference (not wired in the hosted app; needs **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer**), a Copilot Studio call (design step 3, separate approval) or any human approval (a technical PASS is not approval).
 
-Still to verify: the Copilot Studio connection, and hosted Foundry inference once the app identity holds an inference role (the adapter exists; see [Foundry adapter](foundry-adapter.md)).
+Both were verified later the same day: the Copilot Studio connection ([runbook](../copilot-studio/live-connection.md), step 9) and hosted Foundry inference ([below](#foundry-enabled-in-the-hosted-app-2026-12-09)).
 
 ## Deployed with telemetry (2026-12-09)
 
@@ -111,6 +111,26 @@ Redeploying with `tools/deploy-merlinops-api.ps1` does not change the scale sett
 ```bash
 az containerapp update -n <app> -g <rg> --min-replicas 0
 ```
+
+## Foundry enabled in the hosted app (2026-12-09)
+
+With the owner's confirmation for each action:
+
+1. **Role.** The tenant Global Administrator briefly turned on *Access management for Azure resources* (Entra → Properties), because the deploying account is only Contributor and the subscription Owner is another presenter. The Container App's system-assigned identity was granted **Foundry User**, scoped to the Foundry account only, at 17:33 UTC. The elevation was turned off straight away and a check confirmed no role was left at the root scope.
+2. **Redeploy.** `tools/deploy-merlinops-api.ps1 ... -Apply` without `-SkipFoundry` was run from `main` at `f94d3b1`. The read-only plan detected the role before applying.
+
+| Check | Result |
+| --- | --- |
+| Image and revision | `merlinops-api:20261209-f94d3b1`; the new revision is healthy and takes all traffic; scale unchanged (min 1 / max 1) |
+| Foundry settings | `Enabled=true`, `Credential=ManagedIdentity`, primary `gpt-5-mini`, fallback `gpt-5-nano` |
+| Smoke test | `/health` 200, `/api/config` 404 |
+| PASS mission from Microsoft 365 Copilot, 17:41 UTC | PASS → `AWAITING_HUMAN_REVIEW`, `NOT_REQUESTED`; `modelStatus: LIVE_MODEL_RESPONSE`, `gpt-5-mini:OK`, no fallback; 315 tokens in / 239 out; model latency 11.5 s (first call, including the first managed-identity token) |
+| DENY mission from Microsoft 365 Copilot, 17:49 UTC | DENY → `BLOCKED`, `INCIDENT_RETRY_LIMIT`; `LIVE_MODEL_RESPONSE`, `gpt-5-mini:OK`; 298 in / 210 out; 2.5 s |
+| Application Insights | `merlinops.model.explain` spans with the status, model, attempts, tokens and latency; `gen_ai` chat spans for `gpt-5-mini`; `ManagedIdentityCredential.GetToken`; `POST /openai/v1/chat/completions` succeeded. Prompts and model text are not recorded. |
+
+The role took effect in about 8 minutes this time (24 minutes for a user account in the morning). The decision fields did not change: the model only explains a decision that was already made ([Foundry adapter](foundry-adapter.md)). Both explanations said that the decision came from the deterministic policy and that the data is synthetic; the PASS one said that a PASS is not a final approval.
+
+What this does **not** prove: model cost (`costUsd` is always null), quality evaluations, live event streaming or any human approval. The 55.6% fewer tool calls that the PASS explanation repeats comes from the synthetic fixture (9 vs 4 local calls), not from a measured saving.
 
 ## Deploying a new image, Foundry and telemetry
 

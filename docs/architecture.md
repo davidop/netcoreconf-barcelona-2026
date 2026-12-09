@@ -11,17 +11,17 @@ flowchart TD
     G -->|Yes| HITL[Human approval needed]
     HITL -. future .-> TEAMS[Entra + Teams / Power Automate]
     API -->|local graph, 4 deterministic Guardians| MAF[Microsoft Agent Framework]
-    MAF -. explains only, live locally, hosted app lacks role .-> FOUND[Microsoft Foundry]
-    AG[Copilot Studio agent] -->|connector tools, test pane only| CS[Copilot Studio custom connector]
+    MAF -->|explains only, never decides| FOUND[Microsoft Foundry]
+    AG[Copilot Studio agent in Teams / M365 Copilot] -->|connector tools| CS[Copilot Studio custom connector]
     CS -->|Entra OAuth, delegation route| API
     HITL -. Azure writes not authorized .-> TF[Terraform deployment]
 ~~~
 
 ## Stack diagram — state on 2026-12-09
 
-![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector, verified only from its test pane; Foundry answers only locally because the hosted app lacks the role; human approval is not implemented](../assets/diagrams/merlinops-stack.png)
+![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; human approval is not implemented](../assets/diagrams/merlinops-stack.png)
 
-Solid lines work today; the dashed line is labelled SOLO EN LOCAL · ALOJADA SIN ROL; the dotted line is NO IMPLEMENTADO. Diagram labels are in Spanish. The [HTML source](../assets/diagrams/merlinops-stack.html) includes a full text description; there is also a [dark version](../assets/diagrams/merlinops-stack-dark.png). Icon provenance and terms: [brand README](../assets/brand/README.md#icons-embedded-in-the-architecture-diagram). The diagram follows [`status.md`](status.md) as of 2026-12-09; where the table below disagrees, `status.md` wins.
+Solid lines work today; the dotted line is NO IMPLEMENTADO. Diagram labels are in Spanish. The [HTML source](../assets/diagrams/merlinops-stack.html) includes a full text description; there is also a [dark version](../assets/diagrams/merlinops-stack-dark.png). Icon provenance and terms: [brand README](../assets/brand/README.md#icons-embedded-in-the-architecture-diagram). The diagram follows [`status.md`](status.md) as of 2026-12-09; where the table below disagrees, `status.md` wins.
 
 ## Implementation truth
 
@@ -34,10 +34,10 @@ Solid lines work today; the dashed line is labelled SOLO EN LOCAL · ALOJADA SIN
 | Slidev Mission Control + MerlinOps procedural 3D | Implemented; Slidev tests, build and browser E2E pass ([status](status.md)) |
 | Replay files | Synthetic fixtures only, not authentic captured Azure traces |
 | Microsoft Agent Framework | Real local graph execution with four deterministic Guardian executors; no model takes the decision |
-| Foundry explanation adapter | Live `gpt-5-mini` answers locally with a presenter's role; disabled in the hosted app until its identity gets the role (needs Owner). The model explains, never decides ([adapter](foundry-adapter.md)) |
+| Foundry explanation adapter | Live `gpt-5-mini` answers locally and, since 2026-12-09, in the hosted app with its managed identity (Foundry User). The model explains, never decides ([adapter](foundry-adapter.md), [evidence](live-hosting.md#foundry-enabled-in-the-hosted-app-2026-12-09)) |
 | Specialist AI agents, model routing | Not wired; only a primary and a fallback deployment for explanations |
 | Foundry consumption and billing | Not wired; token counts come only from model responses and cost is never estimated |
-| Copilot Studio → MerlinOps delegation | The published agent calls the hosted API (contract 0.3.1) with the connector's `SubmitMission` and `GetMission` tools and David's connection, verified only from its test pane (one PASS, one DENY). Érika's connection, a call from Teams or Microsoft 365 Copilot and the 403 check are pending ([runbook](../copilot-studio/live-connection.md)) |
+| Copilot Studio → MerlinOps delegation | The published agent calls the hosted API (contract 0.3.1) with the connector's `SubmitMission` and `GetMission` tools and David's connection, verified from its test pane, Microsoft 365 Copilot and Teams (PASS and DENY). Érika's connection and the 403 check are pending ([runbook](../copilot-studio/live-connection.md)) |
 | Entra authentication on the hosted API | Token validation, `incident.evaluate` scope and user allow-list; verified with a real presenter token ([hosting](live-hosting.md)) |
 | Backend RBAC beyond the allow-list, Teams/Power Automate human approval | Not implemented |
 | OpenTelemetry Azure integration | Deployed: hosted missions appear in Application Insights by `traceId`, without user or correlation data; SIMULATED event trace IDs remain illustrative |

@@ -34,7 +34,7 @@ The organiser requires the **original conference cover AND sponsor slide** in th
 
 **Diez decisiones escénicas confirmadas (7 de diciembre de 2026).** Érika es Microsoft MVP especialista en M365 Copilot y Copilot Studio: describe el problema de negocio, delegación, experiencia de agente, criterios de calidad, privacidad y adopción. Su papel de **aprendiz** se refiere a descubrir la ingeniería de MerlinOps, **no** a desconocer Copilot Studio. En escena, Érika ejecuta cada acto en Slidev. David es **Merlín**: prepara el entorno .NET/MAF, explica los cuatro Guardianes, Policy-as-Code, pruebas de seguridad y reversión, y revela el DENY.
 
-La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 llamadas **locales**, **DENY** y rollback **local** verificado. El objetivo elegido de autogeneración del workflow y FULL LIVE Copilot Studio→MAF→Foundry permanece **pendiente de implementación y verificación**. Nada de ello autoriza inferencia de pago ni cambios cloud.
+La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 llamadas **locales**, **DENY** y rollback **local** verificado. El objetivo elegido de autogeneración del workflow y FULL LIVE Copilot Studio→MAF→Foundry permanece **pendiente de implementación y verificación**. Desde el 9/12/2026 hay un tramo LIVE parcial en el tenant de desarrollo: el agente de Copilot Studio envía la incidencia sintética a la API desplegada y un modelo de Foundry explica la decisión, sin tomarla. Nada de ello autoriza inferencia de pago ni cambios cloud.
 
 - [**Conference Mode**: perfil, las diez decisiones, reparto, 45 min y criterios GO/NO-GO](docs/conference-mode.md)
 - [**Runbook**: frases y clics de Érika, comprobaciones de David, 3 actos y fallbacks A/B/C/D](docs/demo-runbook.md)
@@ -47,7 +47,7 @@ La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 
 La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (MAF)**: delegación paralela a cuatro ejecutores deterministas locales y evaluación de Quality Gates mediante código. Los datos son **sintéticos** y las integraciones cloud están deshabilitadas.
 
 > [!IMPORTANT]
-> **Community sample — not an official Microsoft repository.** This project does **not** deploy to Azure, call Foundry models, integrate live with Copilot Studio, authorize real Teams approvals, or perform real rollbacks. Public demo data is explicitly **SIMULATED** or **REPLAY**. Azure creation and modification remain prohibited without separate explicit authorization.
+> **Community sample — not an official Microsoft repository.** Out of the box, this project does **not** deploy to Azure, call Foundry models or connect to Copilot Studio; the owner's partial LIVE setup in a development tenant is described below and in [docs/status.md](docs/status.md). It never authorizes real Teams approvals or performs real rollbacks. Public demo data is explicitly **SIMULATED** or **REPLAY**. Azure creation and modification remain prohibited without separate explicit authorization.
 
 ### Technology at a glance
 
@@ -91,7 +91,7 @@ The primary incident workflow now runs **real local MAF orchestration** with fou
 
 **Public site:** GitHub Pages serves static Slidev and synthetic Replay fixtures; it does **not** access a privileged API.
 
-**LIVE in the development tenant:** the MerlinOps API runs on Azure Container Apps behind Entra, and a Copilot Studio agent calls it through a custom connector; evaluation stays local and synthetic. **Not connected:** Foundry inference in the hosted app, verified human approval and Teams approval flows. Current evidence is in [docs/status.md](docs/status.md). Explore [six architecture diagrams](docs/diagrams/README.md) and [security boundaries](docs/security.md).
+**LIVE in the development tenant:** the MerlinOps API runs on Azure Container Apps behind Entra, a Copilot Studio agent published to Teams and Microsoft 365 Copilot calls it through a custom connector, and a Foundry model (`gpt-5-mini`) explains each decision. The decision itself stays deterministic, local to the API and based on synthetic data. **Not connected:** model cost measurement, live event streaming, verified human approval and Teams approval flows. Current evidence is in [docs/status.md](docs/status.md). Explore [six architecture diagrams](docs/diagrams/README.md) and [security boundaries](docs/security.md).
 
 ## 🏗️ Infrastructure as code — Terraform, not manual Azure setup
 
@@ -152,7 +152,7 @@ dotnet test tests/MerlinOps.Tests/MerlinOps.Tests.csproj
 |---|---|---|---|
 | **REPLAY** | Synthetic, version-controlled JSON | ✅ Public web | Reproducible narrative; **not real Azure evidence** |
 | **SIMULATED** | Local .NET/MAF workflow + SSE | ✅ Localhost | Real workflow mechanics; **fictional data and approval** |
-| **LIVE** | Identity-protected Foundry, Copilot Studio and Azure | ❌ Not implemented or authorized | Future integration after separate approval and verification |
+| **LIVE (partial)** | Copilot Studio agent → hosted API behind Entra → deterministic decision on synthetic data, explained by a Foundry model | ⚠️ Owner's development tenant only (2026-12-09) | Real identity, delegation and model explanation; **no** live event stream, cost metrics or human approval |
 
 > [!CAUTION]
 > A fictional approval never authorizes a deployment. Default policy denies cloud writes. GitHub Actions does **not** run Terraform apply.
