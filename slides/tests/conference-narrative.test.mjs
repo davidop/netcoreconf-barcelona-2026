@@ -23,6 +23,24 @@ test('La narrativa respeta las diez decisiones y el perfil público de Érika', 
   assert.match(report, /NO CONECTADO/)
 })
 
+// Pins the slide count: inserting a slide would renumber /7, /8, /9 and /13.
+const LAYOUT_SEPARATORS_BEFORE_CHANGE = 26
+
+test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
+  const slides = load('../slides.md')
+  assert.match(slides, /# El ciclo/)
+  assert.match(slides, /¿Razonar o workflow\?/)
+  assert.match(slides, /<CaptureFrame id="evaluate-compare"/)
+  assert.match(slides, /<CaptureFrame id="appinsights-deny"/)
+  assert.match(slides, /<CaptureFrame id="mission-pass-review"/)
+  assert.match(slides, /<CaptureFrame id="publish-history"/)
+  assert.match(slides, /En vuestra empresa: aprobación en Teams o Power Automate con Entra\. Aquí no está construido\./)
+  assert.match(slides, /# Qué hacer el lunes/)
+  assert.doesNotMatch(slides, /GitHub Policy-as-Code/)
+  assert.doesNotMatch(slides, /REST protegido \(PENDIENTE\)/)
+  assert.equal((slides.match(/^---$/gm) || []).length, LAYOUT_SEPARATORS_BEFORE_CHANGE)
+})
+
 test('El runbook cubre mejora, DENY, reversión local y el Replay de contingencia', () => {
   const script = load('../../docs/demo-runbook.md')
   for (const id of ['incident-improvement','incident-policy-block','incident-regression']) {

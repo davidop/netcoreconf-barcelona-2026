@@ -139,3 +139,15 @@ test('Landscape phones and the projector keep the 16:9 stage', async ({ browser 
     await context.close()
   }
 })
+
+test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ page }) => {
+  const captureLabel = /CAPTURA PENDIENTE|Captura real · entorno de desarrollo · datos sintéticos/
+  await page.goto('/6')
+  await expect(page.getByRole('heading', { name: 'El ciclo' })).toBeVisible()
+  await expect(page.getByText(captureLabel).first()).toBeVisible()
+  await page.goto('/11')
+  await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.')).toBeVisible()
+  await expect(page.getByText(captureLabel).first()).toBeVisible()
+  await page.goto('/12')
+  await expect(page.getByRole('heading', { name: 'Qué hacer el lunes' })).toBeVisible()
+})
