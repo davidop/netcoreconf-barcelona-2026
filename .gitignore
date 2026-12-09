@@ -32,3 +32,6 @@ apm_modules/
 .impeccable/hook.cache.json
 .impeccable/config.local.json
 .impeccable/audit/
+
+# Claude Code: local git worktrees
+.claude/worktrees/
