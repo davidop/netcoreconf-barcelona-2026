@@ -1,5 +1,7 @@
 # Implementation status — evidence-oriented
 
+> **Actualización 2026-12-09:** misión probada contra la API desplegada con un **token real de Entra** de un ponente autorizado ([evidencia](live-hosting.md#verified-with-a-real-entra-token-2026-12-09)): 202 al aceptar, repetición idempotente con el mismo `missionId`, PASS → `AWAITING_HUMAN_REVIEW`, DENY → `BLOCKED` y 409 al reutilizar la correlación con otro payload. La evaluación sigue siendo **local y sintética** (`LOCAL_SYNTHETIC`): no llama a Foundry ni hay aprobación humana. Pendiente: rol «Azure AI User» (requiere Owner), adaptador Foundry y conexión desde Copilot Studio.
+
 > **Actualización 2026-12-08 (tarde):** recursos de la demo real creados en la suscripción de desarrollo del propietario con Terraform (`infra/`) y desplegada la API en Azure Container Apps con la delegación protegida por Entra y solo `/health` + delegación expuestos ([hosting](live-hosting.md)). Verificado desde fuera: 401 sin token o con token falso, 404 en todos los endpoints de desarrollo. Pendiente: misión con token real de Entra, rol «Azure AI User» para llamar a Foundry (requiere Owner) y conexión desde Copilot Studio.
 
 > **Actualización 2026-12-08:** primer paso del [diseño Copilot Studio → MerlinOps](copilot-studio-integration-design.md): núcleo de delegación y endpoint REST del [contrato](../contracts/copilot-delegation.openapi.yaml) implementados **en local, desactivados por defecto y sin conectar a ningún tenant**. Validación Entra (JwtBearer) + permiso `incident.evaluate` + lista de usuarios; contrato estricto; idempotencia por usuario y correlación (409 si cambia el payload); una misión a la vez (429); tiempo máximo; solo MAF local con datos sintéticos, sin Foundry ni escrituras cloud. Evidencia: 21 pruebas nuevas (51/51 .NET). Pendiente: skill A2A sobre el mismo núcleo, preflight de solo lectura del entorno y, con aprobación, la conexión OAuth.
@@ -28,7 +30,7 @@ As of 2026-11-28, an Azure subscription was identified in the same Entra tenant 
 
 ## Core priority correction: Copilot Studio + MAF + Foundry
 
-[The original three-product architecture](demo-core-architecture.md) is now the implementation priority. No Container App exists or needs creating. Synthetic Container Apps data is a reproducible case study; the read-only Azure script is optional. Real Copilot Studio and Foundry inference are not yet connected and must not be described as working.
+[The original three-product architecture](demo-core-architecture.md) is now the implementation priority. No Container App needed creating for the case study (the hosting Container App added on 2026-12-08 only runs the MerlinOps API; see [live hosting](live-hosting.md)). Synthetic Container Apps data is a reproducible case study; the read-only Azure script is optional. Real Copilot Studio and Foundry inference are not yet connected and must not be described as working.
 
 ## New Érika-first vertical slice (draft PR; verify latest CI)
 
