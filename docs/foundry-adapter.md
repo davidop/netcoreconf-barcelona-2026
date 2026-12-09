@@ -2,7 +2,7 @@
 
 [← Live hosting](live-hosting.md) · [Copilot Studio integration design](copilot-studio-integration-design.md) · [Security](security.md)
 
-**Status (2026-12-09): implemented and exercised locally against the real Foundry resource with live model answers (`LIVE_MODEL_RESPONSE` from `gpt-5-mini`); not yet enabled in the hosted app.** The first attempts were rejected with `401 PermissionDenied` because the presenter account only held Contributor, which has no data actions. A subscription Owner must grant **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account; both include the `Microsoft.CognitiveServices/accounts/OpenAI/*` data actions. Assign the role to the **user** (or, when hosted, to the Container App's identity); a grant to the Foundry account's own managed identity does not let anyone call the models. Without the role, every mission reports `modelStatus: MODEL_UNAVAILABLE` and its deterministic decision is unchanged.
+**Status (2026-12-09): implemented, exercised locally against the real Foundry resource, and enabled in the hosted app with its managed identity since 17:39 UTC. Missions sent from the published Copilot Studio agent return live explanations (`LIVE_MODEL_RESPONSE` from `gpt-5-mini`; [evidence](live-hosting.md#foundry-enabled-in-the-hosted-app-2026-12-09)).** The first attempts were rejected with `401 PermissionDenied` because the presenter account only held Contributor, which has no data actions. A subscription Owner must grant **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account; both include the `Microsoft.CognitiveServices/accounts/OpenAI/*` data actions. Assign the role to the **user** (or, when hosted, to the Container App's identity); a grant to the Foundry account's own managed identity does not let anyone call the models. Without the role, every mission reports `modelStatus: MODEL_UNAVAILABLE` and its deterministic decision is unchanged.
 
 ## What it does
 
@@ -72,7 +72,7 @@ The model text is an explanation, not evidence: in one PASS answer the model mis
 ## Next
 
 1. ~~An Owner grants **Foundry User** (formerly *Azure AI User*) or **Azure AI Developer** on the Foundry account to the presenters.~~ Done for one presenter on 2026-12-09 (see above); propagation took about 24 minutes.
-2. Hosted: give the Container App a managed identity (**done 2026-12-09**, see [live hosting](live-hosting.md#deployed-with-telemetry-2026-12-09)), have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`. [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) plans this read-only and applies it only with `-Apply`, after the owner confirms. See [live hosting](live-hosting.md#deploying-a-new-image-foundry-and-telemetry).
+2. ~~Hosted: give the Container App a managed identity, have an Owner grant that identity the same role, and set `Credential=ManagedIdentity`.~~ Done on 2026-12-09: **Foundry User** on the Foundry account for the app's identity, then a redeploy without `-SkipFoundry`; the role took effect in about 8 minutes ([evidence](live-hosting.md#foundry-enabled-in-the-hosted-app-2026-12-09)). [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) plans this read-only and applies it only with `-Apply`, after the owner confirms.
 
 ## Telemetry
 

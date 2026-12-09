@@ -158,7 +158,6 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 /* WCAG AA: the template muted/accent tokens measure 4.2-4.45:1 on paper; darken them in the light theme only */
 :root:not([data-theme="dark"]) { --color-muted: oklch(52% 0.013 255); --color-accent: oklch(52% 0.20 256); --color-accent-soft: oklch(52% 0.20 256 / .45); }
 [data-theme="dark"] { --color-warn: oklch(80% 0.11 65); }
-.norole { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:10 3 2 3; }
 .noimpl { stroke: var(--color-muted); stroke-width:1.8; fill:none; stroke-dasharray:0.5 5; stroke-linecap:round; }
 .el.w { fill: var(--color-warn); font-weight:600; }
 .el.m { fill: var(--color-muted); font-weight:600; }
@@ -222,7 +221,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <!-- Copilot Studio path: the agent calls the connector, verified only from its test pane -->
       <path class="e" d="M1354 150 H1251" marker-end="url(#ar)"/>
       <text class="el a" x="1302" y="129" text-anchor="middle">herramientas</text>
-      <text class="el a" x="1302" y="142" text-anchor="middle">panel de prueba</text>
+      <text class="el a" x="1302" y="142" text-anchor="middle">Teams · M365</text>
       <path class="e" d="M1160 244 V346" marker-end="url(#ar)"/>
       <text class="el a" x="1170" y="284">OAuth · conexión probada</text>
       <!-- hosted API: works today -->
@@ -235,10 +234,10 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <!-- telemetry: deployed and verified -->
       <path class="n" d="M1196 400 H1250 V550 H1464" marker-end="url(#ar)"/>
       <text class="el" x="1357" y="542" text-anchor="middle">telemetría</text>
-      <!-- Foundry: live answers locally; the hosted identity has no inference role -->
-      <path class="norole" d="M636 400 H810 V550 H964" marker-end="url(#ar)"/>
-      <text class="el w" x="885" y="528" text-anchor="middle">SOLO EN LOCAL</text>
-      <text class="el w" x="885" y="541" text-anchor="middle">ALOJADA SIN ROL</text>
+      <!-- Foundry: live in the hosted app (managed identity); the model only explains -->
+      <path class="e" d="M636 400 H810 V550 H964" marker-end="url(#ar)"/>
+      <text class="el a" x="885" y="528" text-anchor="middle">explica</text>
+      <text class="el a" x="885" y="541" text-anchor="middle">no decide</text>
       <!-- decision core -->
       <path class="n" d="M476 380 H564" marker-end="url(#ar)"/>
       <text class="el" x="520" y="372" text-anchor="middle">SYNTHETIC</text>
@@ -347,7 +346,6 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
   <div class="legend">
     <span><svg width="34" height="6" aria-hidden="true"><path class="e" d="M1 3 H33"/></svg>flujo de misión · funciona hoy</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="n" d="M1 3 H33"/></svg>interno / despliegue · funciona hoy</span>
-    <span><svg width="34" height="6" aria-hidden="true"><path class="norole" d="M1 3 H33"/></svg>SOLO EN LOCAL · ALOJADA SIN ROL</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="noimpl" d="M1 3 H33"/></svg>NO IMPLEMENTADO</span>
   </div>
 
@@ -358,8 +356,8 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <li>Núcleo de decisión (.NET 10, mismo código en local y en Azure): Microsoft Agent Framework ejecuta 4 Guardian deterministas sobre un incidente SYNTHETIC; las políticas YAML fail-closed deciden; el resultado se guarda en SQLite. DENY termina en BLOCKED; PASS termina en AWAITING_HUMAN_REVIEW, que no es una aprobación.</li>
       <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.3.1) con imagen de Azure Container Registry y solo expone /health y la delegación; Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
       <li>Conector personalizado: importado en el entorno de la demo; la conexión de David con OAuth de Entra envía y consulta misiones contra la API.</li>
-      <li>Funciona hoy, solo desde el panel de prueba: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; una misión PASS quedó en AWAITING_HUMAN_REVIEW y una DENY en BLOCKED, sin aprobación humana. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika, una llamada desde Teams o Microsoft 365 Copilot y la prueba del 403.</li>
-      <li>Solo en local: Microsoft Agent Framework → Microsoft Foundry (gpt-5-mini, respaldo gpt-5-nano) ya devuelve respuestas reales con el rol de un ponente. En la app alojada sigue desactivado hasta que su identidad tenga el rol. El modelo solo explica la decisión; nunca la aprueba ni cambia un DENY.</li>
+      <li>Funciona hoy, desde el panel de prueba, Microsoft 365 Copilot y Teams: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; las misiones PASS quedan en AWAITING_HUMAN_REVIEW y las DENY en BLOCKED, sin aprobación humana. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika y la prueba del 403.</li>
+      <li>Funciona hoy, en local y en Azure: Microsoft Agent Framework → Microsoft Foundry (gpt-5-mini, respaldo gpt-5-nano). La app alojada llama al modelo con su identidad administrada (rol Foundry User). El modelo solo explica la decisión ya tomada; nunca la aprueba ni cambia un DENY. No se mide el coste.</li>
       <li>No implementado: aprobación humana con Microsoft Power Automate y Teams.</li>
       <li>GitHub Actions ejecuta la CI y publica en GitHub Pages una copia estática de Slidev (modo REPLAY).</li>
     </ul>

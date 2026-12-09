@@ -2,7 +2,7 @@
 
 [← Copilot Studio](README.md) · [Integration design](../docs/copilot-studio-integration-design.md) · [Live hosting](../docs/live-hosting.md) · [Foundry adapter](../docs/foundry-adapter.md)
 
-**Status (2026-12-09): steps 1–7 done, with the owner's confirmation for each step.** The migrated agent calls the hosted API with David's connection: a PASS mission and a DENY mission from the Copilot Studio test pane reached the API and appear in Application Insights (step 9). Still open: Érika's own connection, a call from the Teams or Microsoft 365 Copilot channel, and the 403 check for a non-allow-listed account. Each step marked **🔒** is a cloud change that needs the owner's explicit confirmation for that specific action, in the designated development tenant and Copilot Studio environment only.
+**Status (2026-12-09): steps 1–7 done, with the owner's confirmation for each step.** The published agent calls the hosted API with David's connection from the Copilot Studio test pane, Microsoft 365 Copilot and Teams. PASS and DENY missions reached the API, appear in Application Insights, and since Foundry was enabled in the hosted app they come back with the model's explanation (step 9). Still open: Érika's own connection and the 403 check for a non-allow-listed account. Each step marked **🔒** is a cloud change that needs the owner's explicit confirmation for that specific action, in the designated development tenant and Copilot Studio environment only.
 
 This is design step 3, using the **REST fallback**. A2A stays the preferred long-term option and reuses the same delegation core.
 
@@ -28,6 +28,7 @@ Each presenter signs in to the connection as themselves; the action must use **e
 ## Steps
 
 1. **🔒 Create the connector client app.** Single tenant. Add the delegated permission `api://<merlinops-api-app-id>/incident.evaluate` and grant consent for the presenters.
+   - **Consent (checked 2026-12-09, read-only):** an admin consent for the whole tenant already exists (`oauth2PermissionGrant` with `consentType: AllPrincipals`, scope `incident.evaluate`, connector → API). Each presenter still signs in to create their own connection, but sees no consent screen.
 2. **🔒 Import the connector** in the designated environment with `pac connector create --api-definition-file … --api-properties-file …` (Power Platform CLI, profile pointed at the demo environment) from a local copy that holds the real values, or with Power Apps → Custom connectors → *Import an OpenAPI file*.
    - **General:** set *Host* to the Container App FQDN.
    - **Security:** OAuth 2.0, Microsoft Entra ID, the client app ID, tenant ID = designated tenant, resource URL `api://<merlinops-api-app-id>`, authentication = **managed identity**.
@@ -51,9 +52,12 @@ Each presenter signs in to the connection as themselves; the action must use **e
    - **Channel:** Teams + Microsoft 365 (*Microsoft 365 Copilot and Microsoft Teams*). The short and long descriptions state that it is a demo, that the data is synthetic and that it does not approve changes.
    - **Sharing:** *Can use* for Érika's two accounts; the owner is David. **Org-wide sharing is off**, and no notification email was sent.
    - Before first use, each user enables the agent in *Agent management*, as Copilot Studio states when sharing.
+   - **Opening it:** an agent shared with named people but not approved for the organisation does **not** appear in the Teams app search. Open it from the link the owner shares, or from Copilot Studio → *Channels* → *Teams + Microsoft 365* → *Use and share* → *See in Teams* / *See in Microsoft 365 Copilot*. The browser or Teams client must be signed in with the presenter's account in the demo tenant; a client signed in to another tenant opens that tenant instead. Once opened, it stays in the Teams chat list.
+   - **Greeting:** Teams shows the greeting «LIVE · Datos sintéticos · Conectado a la API de MerlinOps»; Microsoft 365 Copilot did not show it on 2026-12-09. The agent's answers still state that the data is synthetic.
 8. **Stage flow, matching [docs/demo-runbook.md](../docs/demo-runbook.md).**
    - **Érika** asks the agent to evaluate the improvement. The agent calls `SubmitMission` and answers with the mission ID and "pendiente de evaluación; no es una aprobación".
    - **Érika** then asks for the result. The agent calls `GetMission` and shows `technicalDecision`, `outcome` and `humanApproval` (always `NOT_REQUESTED`). If `modelStatus` is `LIVE_MODEL_RESPONSE`, it shows `modelExplanation` labelled «explicación generada por el modelo».
+   - With Foundry on, the explanation adds a few seconds (2.5–11.5 s on 2026-12-09). The mission stays `RUNNING` until the explanation arrives. If the agent says it is still running, Érika simply asks for the result again.
    - **David (Merlín)** reads those fields on screen and explains them, and reveals the DENY case. There is no operator console yet: the `MerlinOps.Operator` role allows reading any mission by ID, but no tool in the repo uses it on stage.
    - The stage version of this flow is the **partial A mode** in [docs/demo-runbook.md](../docs/demo-runbook.md).
 9. **Verify and record** in `docs/status.md`.
@@ -63,8 +67,9 @@ Each presenter signs in to the connection as themselves; the action must use **e
    | PASS mission from Copilot Studio | **Done** in the test pane with David's connection. «Envía la mejora de INC-2042 a evaluación» → `SubmitMission` 202 `PENDING_EVALUATION`, described as "no es una aprobación". Reading it → PASS, `POLICY_PASSED_APPROVAL_REQUIRED`, `AWAITING_HUMAN_REVIEW`, `NOT_REQUESTED`; the agent said the change is not approved and waits for an authorised person. |
    | DENY mission from Copilot Studio | **Done** in the same conversation. «Ahora evalúa la propuesta de los ocho reintentos» → a new mission with `incident-policy-block`, then DENY, `INCIDENT_RETRY_LIMIT`, `BLOCKED`, `NOT_REQUESTED`; the agent said the backend control took the decision. |
    | Same `traceId` in Application Insights | **Done.** Both submissions and both reads appear as requests (202, 202, 200, 200). Each submission's `merlinops.mission.evaluate` span carries the scenario, decision, outcome, `human_approval = NOT_REQUESTED`, `data_provenance = LOCAL_SYNTHETIC`, `model.status = NOT_CONNECTED` and `cloud_writes_enabled = False`. |
-   | Model explanation | Not shown: the hosted app still has Foundry disabled (`NOT_CONNECTED`). The agent said so instead of inventing one. |
-   | Call from the Teams or Microsoft 365 Copilot channel | Pending. |
+   | Model explanation | **Done** after Foundry was enabled in the hosted app at 17:39 UTC ([evidence](../docs/live-hosting.md#foundry-enabled-in-the-hosted-app-2026-12-09)). Before that, the agent said there was no explanation (`NOT_CONNECTED`) instead of inventing one. After it, PASS and DENY came back with `LIVE_MODEL_RESPONSE` from `gpt-5-mini`, and the agent labelled the text «explicación generada por el modelo» and said it does not change the decision. |
+   | Call from Microsoft 365 Copilot | **Done**, with David's account and no consent screen: PASS → `AWAITING_HUMAN_REVIEW` and DENY → `BLOCKED` at 17:23–17:25 UTC (before Foundry), then again with the model's explanation at 17:41 and 17:49 UTC. All four submissions appear in Application Insights. |
+   | Call from Teams | **Done** by David in the Teams desktop client (before Foundry was enabled): greeting shown, PASS → `AWAITING_HUMAN_REVIEW`, `NOT_REQUESTED` at 17:29 UTC; Application Insights also recorded a DENY → `BLOCKED` evaluation at 17:32 UTC from the same session. |
    | Érika's connection | Pending. |
    | 403 for a non-allow-listed account | Pending. |
    | No maker credentials in use | Both tools use end-user credentials; the connection in use is the signed-in presenter's own. |
