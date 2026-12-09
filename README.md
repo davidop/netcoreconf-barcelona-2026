@@ -30,19 +30,19 @@ The organiser requires the **original conference cover AND sponsor slide** in th
 
 [Speaker briefing, deadlines and private/public boundaries](docs/speaker-briefing-barcelona-2026.md) · [Exact-template PDF assembler](tools/assemble_speaker_deck.py) · [Official deck packaging checks](tests/test_speaker_deck.py)
 
-## 🎭 Conference Mode: Érika lidera Copilot, David opera MerlinOps
+## 🎭 Conference Mode: Érika propone y ejecuta, David (Merlín) comprueba
 
-**Diez decisiones escénicas confirmadas (7 de diciembre de 2026).** Érika es Microsoft MVP especialista en M365 Copilot y Copilot Studio: describe el problema de negocio, delegación, experiencia de agente, criterios de calidad, privacidad y adopción. Su papel de **aprendiz** se refiere a descubrir la ingeniería de MerlinOps, **no** a desconocer Copilot Studio. David es **Merlín**: operador de Slidev/.NET/MAF, cuatro Guardianes, Policy-as-Code, pruebas de seguridad y reversión.
+**Diez decisiones escénicas confirmadas (7 de diciembre de 2026).** Érika es Microsoft MVP especialista en M365 Copilot y Copilot Studio: describe el problema de negocio, delegación, experiencia de agente, criterios de calidad, privacidad y adopción. Su papel de **aprendiz** se refiere a descubrir la ingeniería de MerlinOps, **no** a desconocer Copilot Studio. En escena, Érika ejecuta cada acto en Slidev. David es **Merlín**: prepara el entorno .NET/MAF, explica los cuatro Guardianes, Policy-as-Code, pruebas de seguridad y reversión, y revela el DENY.
 
 La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 llamadas **locales**, **DENY** y rollback **local** verificado. El objetivo elegido de autogeneración del workflow y FULL LIVE Copilot Studio→MAF→Foundry permanece **pendiente de implementación y verificación**. Nada de ello autoriza inferencia de pago ni cambios cloud.
 
 - [**Conference Mode**: perfil, las diez decisiones, reparto, 45 min y criterios GO/NO-GO](docs/conference-mode.md)
-- [**Runbook**: frases de Érika, clics de David, 3 actos y fallbacks A/B/C/D](docs/demo-runbook.md)
+- [**Runbook**: frases y clics de Érika, comprobaciones de David, 3 actos y fallbacks A/B/C/D](docs/demo-runbook.md)
 - [**Preflight PowerShell** de assets y ejecución local segura](tools/conference-preflight.ps1): `./tools/conference-preflight.ps1` (sin API) o `-ExerciseLocal` (con API).
 
 ## 🪄 What is MerlinOps?
 
-**El aprendiz de agente** es una demo de ingeniería de agentes: **Érika** interpreta a la aprendiz y propone la optimización; **David** interpreta a Merlín y guía arquitectura, evidencias y gobernanza. **MerlinOps** coordina cuatro Guardianes —Telemetría, FinOps, Calidad y Gobernanza— y demuestra que **una recomendación de IA no equivale a autorización para ejecutar cambios**.
+**El aprendiz de agente** es una demo de ingeniería de agentes: **Érika** interpreta a la aprendiz y propone y ejecuta la optimización; **David** interpreta a Merlín y guía arquitectura, evidencias y gobernanza. **MerlinOps** coordina cuatro Guardianes —Telemetría, FinOps, Calidad y Gobernanza— y demuestra que **una recomendación de IA no equivale a autorización para ejecutar cambios**.
 
 La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (MAF)**: delegación paralela a cuatro ejecutores deterministas locales y evaluación de Quality Gates mediante código. Los datos son **sintéticos** y las integraciones cloud están deshabilitadas.
 

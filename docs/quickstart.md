@@ -81,7 +81,7 @@ Con la API local ya arrancada en otra terminal, ejecuta las tres misiones sinté
 ./tools/conference-preflight.ps1 -ExerciseLocal
 ~~~
 
-Érika describe el resultado esperado desde la experiencia Copilot; David opera los controles y valida MAF. **Esto no prueba una conexión cloud**. Para preparar el guion, los cuatro modos de escenario y los ensayos, sigue [Conference Mode](conference-mode.md).
+Érika describe el resultado esperado desde la experiencia Copilot y lanza cada caso; David prepara el entorno y valida MAF. **Esto no prueba una conexión cloud**. Para preparar el guion, los cuatro modos de escenario y los ensayos, sigue [Conference Mode](conference-mode.md).
 
 ## 5. Verify safety and behavior
 

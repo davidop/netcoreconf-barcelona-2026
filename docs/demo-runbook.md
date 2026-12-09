@@ -4,7 +4,7 @@
 
 Este guion ejecuta el [Conference Mode y las 10 decisiones del 7 de diciembre](conference-mode.md), con reparto orientado al perfil público de Érika.
 
-**Reparto claro:** Érika es especialista en Copilot Studio, experiencia del usuario, adopción, privacidad y valor de negocio. Su papel como «aprendiz» se refiere a aprender el **motor de ingeniería** de MerlinOps, no a ser principiante en su producto. **David opera siempre Slidev y MAF**, explica arquitectura y seguridad, y ejecuta los controles. Érika inicia la incidencia desde Copilot Studio únicamente si se ha validado un agente real.
+**Reparto claro:** Érika es especialista en Copilot Studio, experiencia del usuario, adopción, privacidad y valor de negocio. Su papel como «aprendiz» se refiere a aprender el **motor de ingeniería** de MerlinOps, no a ser principiante en su producto. **Érika ejecuta la demo en Slidev**: propone cada mejora y pulsa ▶ en el panel #8 en los tres actos, sin aprobar nunca su propia propuesta. **David (Merlín)** prepara el entorno (API y preflight), lee la evidencia, explica arquitectura y seguridad, revela el `DENY` y toma el control solo para pasar a Replay. Érika inicia la incidencia desde Copilot Studio únicamente si se ha validado un agente real.
 
 ## 0. Entorno reproducible de conferencia
 
@@ -56,7 +56,9 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
 
-**David:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**. Enseña la correlación y calidad con el mismo incidente `INC-2042`.
+**Érika:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**.
+
+**David:** lee la evidencia y enseña la correlación y la calidad con el mismo incidente `INC-2042`.
 
 **Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; Foundry no conectado. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
 
@@ -66,7 +68,9 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Érika:** «Propongo ocho reintentos para cerrar más rápido. ¿Quién se ocupa de que ese agente no incumpla las reglas? ¿Y qué pasaría con nuestros datos?».
 
-**David:** escoge **02 · Merlín bloquea un riesgo**; ejecuta el mismo panel #8. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
+**Érika:** escoge **02 · Merlín bloquea un riesgo** y ejecuta el mismo panel #8.
+
+**David:** revela el bloqueo. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
 
 **Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
 
@@ -74,7 +78,9 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 **Érika:** «Cuando adoptamos agentes en la empresa, la confianza se gana también recuperándose. No quiero una animación que ponga “rollback”; quiero pruebas».
 
-**David:** escoge **03 · Regresión y rollback local** y ejecuta. Demuestra degradación **sintética** del caso y restauración auténtica del archivo/manifiesto local v2→v1, hash **SHA-256** comprobado. No es rollback de Azure ni de un servicio empresarial real.
+**Érika:** escoge **03 · Regresión y rollback local** y ejecuta.
+
+**David:** comprueba el resultado. Demuestra degradación **sintética** del caso y restauración auténtica del archivo/manifiesto local v2→v1, hash **SHA-256** comprobado. No es rollback de Azure ni de un servicio empresarial real.
 
 **Cuarto escenario opcional**, solo para preguntas o ampliación: `incident-missing-evidence` → `DENY` por falta de traza.
 
@@ -84,9 +90,9 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 |---|---|---|---|
 | 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
 | 5–11 | #4–#6 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, gobernanza, fronteras LIVE/LOCAL |
-| 11–24 | #8 | Define valor y calidad; interactúa con Copilot si verificado | Opera mejora y enseña medición local |
-| 24–31 | #8 + #9 | Desafía con ocho reintentos | Opera DENY |
-| 31–37 | #8 + #10 | Pide prueba de recuperación | Opera rollback local + SHA |
+| 11–24 | #8 | Define valor y calidad; ejecuta v1 vs v2; interactúa con Copilot si verificado | Lee la mejora y enseña medición local |
+| 24–31 | #8 + #9 | Propone ocho reintentos y lanza el caso | Revela el DENY |
+| 31–37 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba la restauración local + SHA |
 | 37–42 | #11, Replay #7 solo si conviene | Qué gana la organización y qué no es aceptable | Evidencias, limitaciones, costes N/D en Foundry |
 | 42–45 | #12, #13 | Cierre: usar → delegar → construir → automatizar → gobernar | PASS no autoriza cambios, QR y repo |
 
@@ -96,7 +102,7 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 |---|---|---|
 | **A · FULL LIVE** | Copilot→MAF→Foundry autenticado, inferencia real con métricas, eventos mientras se ejecutan, permisos, controles, calidad y ensayos completados. **Aún pendiente.** | Érika inicia en Copilot Studio y David muestra correlación real de extremo a extremo. |
 | **B · Copilot real + MAF local** | El Copilot existente funciona en su entorno **pero no delega** al motor. | Érika muestra una conversación Copilot auténtica por separado, luego David lanza v1/v2 en MAF local; decir explícitamente «no conectados». |
-| **C · MAF local SIMULATED** | API y tres casos validados por `-ExerciseLocal`, sin Copilot funcional. | Érika introduce la petición como historia; David opera #8. Los datos del incidente son ficticios. |
+| **C · MAF local SIMULATED** | API y tres casos validados por `-ExerciseLocal`, sin Copilot funcional. | Érika introduce la petición como historia y ejecuta #8; David lee la evidencia. Los datos del incidente son ficticios. |
 | **D · REPLAY** | La API no funciona o falla la red. | David abre #7; se reproduce fixture versionado. No atribuirlo a una ejecución actual ni a SSE LIVE. |
 
 **En cada modalidad debe decirse qué es real y qué es ficción.** La selección de FULL LIVE como prioridad no autoriza hacer llamadas de pago o habilitar recursos; se requiere consentimiento independiente para configurar servicios Copilot/Foundry. `/api/integrations/preflight` solo inspecciona el entorno local y **no** acredita cloud.
@@ -105,7 +111,7 @@ Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores 
 
 - [ ] Érika revisa las frases del escenario para que suenen naturales y reflejen su especialidad.
 - [ ] Se ve en proyección 16:9 la portada, dos MVP, patrocinadores oficiales, fotos, QR y slide de gracias.
-- [ ] David ejecuta 01, 02, 03 sin errores en local; se comprueba `cloudWritesEnabled=false`.
+- [ ] David deja el entorno listo y Érika ejecuta 01, 02, 03 sin errores en local; se comprueba `cloudWritesEnabled=false`.
 - [ ] Se distingue autogeneración del workflow (pendiente) de comparar v1/v2 predefinidos (real local).
 - [ ] Copilot Studio real se enseña solo si Érika validó el agente; A2A/REST solo si hay pruebas de conexión y consentimiento.
 - [ ] Foundry: token/latencia/coste solo con inferencia verificada; en fallback no hay cifras inventadas.
