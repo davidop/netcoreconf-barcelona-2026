@@ -27,7 +27,7 @@ jobs:
       TF_VAR_enable_containerapps_hosting: "false"
       TF_VAR_enable_observability: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -47,7 +47,7 @@ jobs:
           done
 
       - name: Sign in with workload identity federation — never a client secret
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
