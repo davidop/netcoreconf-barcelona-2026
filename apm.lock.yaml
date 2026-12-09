@@ -59,7 +59,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+  content_hash: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
 - kind: project-relative
   target: codex
   value: .agents/skills/agent-engineering
@@ -113,7 +113,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+  content_hash: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
 - kind: project-relative
   target: copilot
   value: .github/instructions/accessibility.instructions.md
@@ -131,7 +131,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:7ef5ca14d20874fe86acfbba83a0b405bb8b98df8363a71582b0ac923c0b89a2
+  content_hash: sha256:104da4f87edb492206d963bc81b9a02563cf49a5aeb1e86fcabf0b790d011cee
 mcp_servers:
 - azure
 - copilot-studio
@@ -197,9 +197,9 @@ local_deployed_files:
 local_deployed_file_hashes:
   .agents/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
   .agents/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
-  .agents/skills/presenter-ux/SKILL.md: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+  .agents/skills/presenter-ux/SKILL.md: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
   .claude/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
   .claude/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
-  .claude/skills/presenter-ux/SKILL.md: sha256:73b3606f52245e0b8f180f0a81acaf2a6c0a60b25672b06db29d99e712b5a030
+  .claude/skills/presenter-ux/SKILL.md: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
   .github/instructions/accessibility.instructions.md: sha256:952d58223ccc3e42e5c24a889ed36a14c3003928686b517b1577341a7048d7b8
-  .github/instructions/project.instructions.md: sha256:7ef5ca14d20874fe86acfbba83a0b405bb8b98df8363a71582b0ac923c0b89a2
+  .github/instructions/project.instructions.md: sha256:104da4f87edb492206d963bc81b9a02563cf49a5aeb1e86fcabf0b790d011cee
