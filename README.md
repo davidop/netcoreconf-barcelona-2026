@@ -91,7 +91,7 @@ The primary incident workflow now runs **real local MAF orchestration** with fou
 
 **Public site:** GitHub Pages serves static Slidev and synthetic Replay fixtures; it does **not** access a privileged API.
 
-**Future LIVE:** Entra authorization, verified human approval, Foundry/Copilot Studio/Teams connectors and Azure deployments. These are **not connected**. Explore [six architecture diagrams](docs/diagrams/README.md) and [security boundaries](docs/security.md).
+**LIVE in the development tenant:** the MerlinOps API runs on Azure Container Apps behind Entra, and a Copilot Studio agent calls it through a custom connector; evaluation stays local and synthetic. **Not connected:** Foundry inference in the hosted app, verified human approval and Teams approval flows. Current evidence is in [docs/status.md](docs/status.md). Explore [six architecture diagrams](docs/diagrams/README.md) and [security boundaries](docs/security.md).
 
 ## 🏗️ Infrastructure as code — Terraform, not manual Azure setup
 

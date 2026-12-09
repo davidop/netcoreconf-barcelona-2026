@@ -3,6 +3,8 @@
 **Staging level:** B · *Copilot real + MAF local* from [`docs/demo-runbook.md`](../docs/demo-runbook.md).
 **Status:** authored as a draft in the owner's dedicated Copilot Studio **sandbox** environment (not the tenant default, not production). **Unpublished. No channels. Not connected to the MerlinOps engine.**
 
+> **2026-12-09:** this classic agent is unchanged. Its migrated copy, "MerlinOps Aprendiz (Upgraded)", keeps the same skills, has the delegation tools and is published to the presenters; see the [connection runbook](live-connection.md). Everything below describes the classic agent only.
+
 Environment, tenant and agent identifiers are deliberately not recorded here (see [`README.md`](README.md) and `AGENTS.md`).
 
 ## What this agent is

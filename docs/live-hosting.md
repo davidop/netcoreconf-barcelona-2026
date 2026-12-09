@@ -2,7 +2,7 @@
 
 [← Copilot Studio integration design](copilot-studio-integration-design.md) · [Foundry adapter](foundry-adapter.md) · [Infrastructure](../infra/README.md) · [Security](security.md)
 
-**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, called through the Power Platform custom connector (test tab) but not yet by the Copilot Studio agent. Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called (deployed with `-SkipFoundry`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
+**Status (2026-12-09): deployed in the owner's development subscription, delegation route live behind Entra and exercised with a real presenter token, telemetry flowing to Application Insights, called through the Power Platform custom connector and by the Copilot Studio agent from its test pane ([runbook](../copilot-studio/live-connection.md)). Evaluation is still local and synthetic (`provenance: LOCAL_SYNTHETIC`); Foundry is not called (deployed with `-SkipFoundry`).** Tenant, subscription, host names and app IDs are deliberately not recorded here.
 
 ## What runs where
 
@@ -86,6 +86,15 @@ With the owner's confirmation for this run, `tools/deploy-merlinops-api.ps1 ... 
 | Smoke test | `/health` 200, `/api/config` 404 |
 | DENY mission with a real presenter token | `COMPLETED`, `DENY`, `BLOCKED`, `humanApproval: NOT_REQUESTED`, `modelStatus: NOT_CONNECTED` |
 | `GetMission` body | **No `null` values.** The properties that do not apply without a model (`model`, `modelExplanation`, `modelInputTokens`, `modelOutputTokens`, `modelAttempts`) are absent. |
+
+## Presenter access (2026-12-09)
+
+With the owner's confirmation:
+
+- **Allow-list:** the Container App now has three `AllowedUsers` entries: David (`__0`) and both of Érika's accounts in the tenant, her member account (`__1`) and her guest account (`__2`). Changing the environment variables created a new revision; the image is unchanged. Object IDs are not recorded here.
+- **Operator role:** David's account was assigned the API app role `MerlinOps.Operator`, which lets `GetMission` return any mission by ID instead of only the caller's own. The `roles` claim appears only in tokens issued after the assignment; it has not yet been checked in a token.
+
+The agent's calls through the connector are recorded in the [connector runbook](../copilot-studio/live-connection.md) (step 9): two missions from the Copilot Studio test pane, PASS and DENY, visible in Application Insights.
 
 ## Deploying a new image, Foundry and telemetry
 
