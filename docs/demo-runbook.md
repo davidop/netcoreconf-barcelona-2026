@@ -158,7 +158,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, en #11 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
 
-**David:** primero busca en Application Insights, por su `traceId`, la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura del historial de publicación: la puerta real de Copilot Studio antes de que un cambio llegue a los usuarios.
+**David:** primero busca en Application Insights, por su `traceId`, la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 

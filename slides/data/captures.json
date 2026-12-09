@@ -23,8 +23,8 @@
   {
     "id": "publish-history",
     "file": "captures/publish-history.png",
-    "alt": "Copilot Studio: historial de publicación del agente de la demo, la puerta real antes de que un cambio llegue a los usuarios",
-    "status": "pending",
+    "alt": "Copilot Studio: cabecera del agente de la demo con la etiqueta Published y su detalle: Último guardado: 19:40, 9/12/26 y Última publicación: 17:25, 9/12/26. Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones publicadas",
+    "status": "captured",
     "owner": "david"
   }
 ]

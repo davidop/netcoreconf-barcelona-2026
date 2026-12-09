@@ -49,3 +49,11 @@ test('Application Insights y la misión PASS son capturas reales y lo dicen', ()
   assert.match(pass.alt, /NOT_REQUESTED/)
   assert.match(pass.alt, /generada por el modelo/)
 })
+
+test('La puerta de publicación es una captura real y no presume de historial', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'publish-history')
+  assert.equal(c.status, 'captured')
+  assert.match(c.alt, /Última publicación: 17:25/)
+  assert.match(c.alt, /Último guardado: 19:40/)
+  assert.match(c.alt, /no muestra una lista de versiones/)
+})
