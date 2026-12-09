@@ -8,6 +8,7 @@ builder.Services.AddSingleton<SimulationEngine>();
 builder.Services.AddSingleton<MafSimulationEngine>();
 builder.Services.AddSingleton<ErikaOptimizationEngine>();
 builder.Services.AddSingleton<IncidentImprovementEngine>();
+builder.Services.AddSingleton<LiveRunFeed>();
 builder.Services.AddSingleton(new SqliteRunStore(
     Environment.GetEnvironmentVariable("MERLINOPS_DB")
     ?? Path.Combine(AppContext.BaseDirectory, "merlinops.db")));
@@ -210,26 +211,41 @@ app.MapGet("/api/runs/{id}/events", async (string id, SqliteRunStore store, Canc
     var run = await store.GetAsync(id, ct);
     return run is null ? Results.NotFound() : Results.Ok(new { run.Mode, run.Scenario, run.Events });
 });
-app.MapGet("/api/runs/{id}/stream", async (string id, SqliteRunStore store, HttpContext context) =>
+// Starts a local MAF run and returns at once, so Mission Control subscribes while the workflow runs.
+// Events are published as MAF raises them; they remain SIMULATED and SYNTHETIC.
+app.MapPost("/api/runs/maf-stream", (StartRun request, LiveRunFeed feed) =>
 {
-    var run = await store.GetAsync(id, context.RequestAborted);
-    if (run is null)
-    {
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        return;
-    }
+    if (request.Scenario is null || !SimulationEngine.Scenarios.Any(s => s.Id == request.Scenario))
+        return Results.BadRequest(new { error = "Unknown scenario" });
+    var live = feed.Start(request.Scenario);
+    if (live is null)
+        return Results.Json(new { error = "TOO_MANY_RUNS_IN_FLIGHT" }, statusCode: StatusCodes.Status429TooManyRequests);
+    return Results.Accepted($"/api/runs/{live.Id}/stream", new { live.Id, live.Scenario, live.Mode, status = live.Status });
+});
 
-    context.Response.ContentType = "text/event-stream";
-    context.Response.Headers["X-Accel-Buffering"] = "no";
-    foreach (var missionEvent in run.Events)
+// SSE: in-flight runs from the live feed, finished runs from SQLite. id = event sequence, so a reconnecting
+// EventSource (Last-Event-ID) resumes without repeating events. Pacing is presentational, not workflow latency.
+var streamPacing = TimeSpan.FromMilliseconds(Math.Max(0, builder.Configuration.GetValue("MerlinOps:StreamPacingMs", 300)));
+app.MapGet("/api/runs/{id}/stream", async (string id, HttpContext context, LiveRunFeed feed, SqliteRunStore store) =>
+{
+    var ct = context.RequestAborted;
+    var after = MissionStream.ParseLastEventId(context.Request.Headers["Last-Event-ID"]);
+    IAsyncEnumerable<MissionEvent> events;
+    string mode;
+    if (feed.Find(id) is { } live)
     {
-        var payload = JsonSerializer.Serialize(new { mode = run.Mode, missionEvent },
-            new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        await context.Response.WriteAsync($"event: mission\ndata: {payload}\n\n", context.RequestAborted);
-        await context.Response.Body.FlushAsync(context.RequestAborted);
-        await Task.Delay(300, context.RequestAborted);
+        events = live.ReadAsync(after, ct);
+        mode = live.Mode;
     }
-    await context.Response.WriteAsync("event: complete\ndata: {}\n\n", context.RequestAborted);
+    else
+    {
+        var run = await store.GetAsync(id, ct);
+        if (run is null) return Results.NotFound();
+        events = MissionStream.After(run.Events, after);
+        mode = run.Mode;
+    }
+    context.Response.Headers["X-Accel-Buffering"] = "no";
+    return TypedResults.ServerSentEvents(MissionStream.FramesAsync(mode, events, streamPacing, ct));
 });
 
 app.Run();
