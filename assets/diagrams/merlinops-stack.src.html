@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<!-- Source of assets/diagrams/merlinops-stack.html. %%ICON_*%% and %%FONT_*%% are placeholders that the
+     stack-diagram build step replaces with data URIs; this file does not render on its own.
+     Rebuild steps: docs/diagrams/README.md#stack-diagram-source. Icon provenance: assets/brand/README.md. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura de MerlinOps: camino LIVE previsto y estado real (9 dic 2026)</title>
+<style>
+/* engineered-paper theme (cool near-white, one accent, mono labels)
+ * All colors/fonts flow through the :root tokens — tweak tokens, not scattered values. */
+:root {
+  color-scheme: light;
+  --color-paper:   oklch(98.5% 0.004 250);
+  --color-paper-2: oklch(96.5% 0.005 252);
+  --color-rule:    oklch(93% 0.007 255);    /* graph-paper grid */
+  --color-rule-2:  oklch(83% 0.011 255);    /* hairline borders */
+  --color-muted:   oklch(56% 0.013 255);
+  --color-neutral: oklch(46% 0.015 255);    /* neutral edges */
+  --color-ink-2:   oklch(34% 0.018 257);
+  --color-ink:     oklch(24% 0.020 258);
+  --color-accent:  oklch(58% 0.20 256);     /* primary-flow edges, one signal color */
+  --color-graphite:oklch(24% 0.018 260);    /* dark tile for white/light logos */
+  /* group palette A — warm vendor (e.g. Cloudflare/AWS orange). Retune hue per vendor. */
+  --color-g1:      oklch(68% 0.15 55);
+  --color-g1-soft: oklch(78% 0.12 55);
+  --color-g1-ink:  oklch(52% 0.14 50);
+  --color-g1-tint: oklch(96.5% 0.015 60 / .5);
+  /* group palette B — accent-family (repo/tooling groups) */
+  --color-accent-soft: oklch(58% 0.20 256 / .45);
+  --color-accent-tint: oklch(97% 0.012 256 / .5);
+  /* JP glyphs: name JP faces explicitly — bare sans-serif fallback on Linux picks Chinese-variant CJK */
+  --font-display: "Geist", "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --radius-card: 10px; --radius-tile: 12px;
+  /* translucent veil behind node label text: matches paper on plain canvas, blends into
+     group tints instead of punching an off-color rectangle through them */
+  --color-veil: oklch(98.5% 0.004 250 / .78);
+}
+/* Dark variant: set data-theme="dark" on <html>. Tiles stay white — brand logos are drawn
+   for light grounds. Everything (arrowheads via context-stroke, legend via border-color)
+   follows the tokens, so toggling the attribute is all it takes. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper:   oklch(18% 0.012 255);
+  --color-paper-2: oklch(22% 0.014 255);
+  --color-rule:    oklch(24% 0.013 255);
+  --color-rule-2:  oklch(38% 0.018 255);
+  --color-muted:   oklch(65% 0.014 255);
+  --color-neutral: oklch(72% 0.012 255);
+  --color-ink-2:   oklch(85% 0.010 255);
+  --color-ink:     oklch(94% 0.008 255);
+  --color-accent:  oklch(70% 0.16 256);
+  --color-graphite:oklch(31% 0.020 260);
+  --color-g1:      oklch(70% 0.14 55);
+  --color-g1-soft: oklch(58% 0.11 55);
+  --color-g1-ink:  oklch(78% 0.12 55);
+  --color-g1-tint: oklch(26% 0.030 60 / .40);
+  --color-accent-soft: oklch(70% 0.16 256 / .5);
+  --color-accent-tint: oklch(28% 0.045 256 / .35);
+  --color-veil: oklch(18% 0.012 255 / .78);
+}
+@font-face { font-family:"Geist"; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(data:font/woff2;base64,%%FONT_DISPLAY%%) format("woff2"); }
+@font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url(data:font/woff2;base64,%%FONT_JBM%%) format("woff2"); }
+/* JetBrains Mono reads cramped at 9.5–11px; open every mono label slightly */
+.kicker, .node .role, .el, .legend, .foot { letter-spacing: 0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { overflow-x: clip; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); padding: var(--space-xl) var(--space-lg) var(--space-2xl); }
+.page { width: fit-content; max-width: 100%; margin: 0 auto; }
+
+.head { display:grid; grid-template-columns: 1fr auto; gap: var(--space-lg); align-items:end;
+  padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-rule-2); margin-bottom: var(--space-lg); }
+.kicker { font-family: var(--font-mono); font-size: 11px;
+  color: var(--color-accent); margin-bottom: var(--space-sm); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 4vw, 30px);
+  letter-spacing: -0.005em; line-height: 1.2; }
+.lede { max-width: 300px; font-size: 12px; line-height: 1.7; color: var(--color-neutral); padding-bottom: 2px; }
+@media (max-width: 680px) { .head { grid-template-columns: 1fr; align-items:start; } .lede { max-width:none; } }
+
+.scroller { overflow-x: auto; border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); }
+/* CANVAS SIZE: set width/height here AND on svg.edges AND its viewBox — keep the three in sync */
+.canvas { position: relative; width: 1630px; height: 880px; background: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px; }
+
+.group { position:absolute; border-radius: var(--radius-tile); }
+/* group labels are names like node names (display font), written in the brand's own case.
+   They sit inside the top-left corner, so the border stays unbroken and needs no mask */
+.g-label { position:absolute; top:12px; left:12px; display:flex; align-items:center; gap:6px;
+  font-family: var(--font-display); font-size: 12px; font-weight: 600;
+  color: var(--color-neutral); white-space: nowrap; }
+.g-label img { width: 14px; height: 14px; }
+/* group labels sit on the group's tint, not on a white tile: in the dark theme swap in the brand's own
+   dark-theme logo (lt/dk pair), or give a mark with black parts a white plate */
+.g-label img.dk, .tile img.dk { display:none; }
+[data-theme="dark"] .g-label img.lt, [data-theme="dark"] .tile img.lt { display:none; }
+[data-theme="dark"] .g-label img.dk, [data-theme="dark"] .tile img.dk { display:block; }
+[data-theme="dark"] .g-label img.plate { background:#fff; border-radius:3px; padding:2px; width:18px; height:18px; }
+.group.ga { border:1.5px solid var(--color-g1); background: var(--color-g1-tint); }
+.group.ga-nested { border:1.5px dashed var(--color-g1-soft); }
+.group.gb { border:1.5px solid var(--color-accent-soft); background: var(--color-accent-tint); }
+.group.ga > .g-label, .group.ga-nested > .g-label { color: var(--color-g1-ink); }
+.group.gb > .g-label { color: var(--color-accent); }
+.group.azure { border:1.5px solid #0078D4; border-radius:6px; }
+.group.azure > .g-label { gap:8px; color: var(--color-ink); }
+.group.azure > .g-label img { width:20px; height:20px; }
+
+.node { position:absolute; width:132px; text-align:center; }
+.tile { width:60px; height:60px; margin:0 auto; border-radius: var(--radius-tile);
+  background:#fff; border:1px solid var(--color-rule-2); display:grid; place-items:center;
+  box-shadow: 0 1px 2px oklch(24% 0.02 258 / 0.05); transition: border-color .15s cubic-bezier(0.16,1,0.3,1); }
+.node:hover .tile { border-color: var(--color-accent); }
+.tile img { width:34px; height:34px; object-fit:contain; }
+.tile.wide img { width:44px; }                       /* wide-aspect logos */
+.tile.dark { background: var(--color-graphite); border-color: var(--color-graphite); }  /* white/light logos */
+.tile.bare { background:none; border:none; box-shadow:none; }
+.tile.bare img { width:60px; height:60px; }
+.tile.bare.res img { width:44px; height:44px; }
+.node .name { font-family: var(--font-display); font-weight:600; font-size:13px; margin-top: var(--space-sm); letter-spacing:0; }
+.node .role { font-family: var(--font-mono); font-size:11px; color: var(--color-muted); margin-top:2px; }
+/* veil behind label spans: crossing edges/grid fade behind text; translucent so it
+   blends into group tints (a solid paper rectangle looks pasted-on inside tinted groups) */
+.node .name span, .node .role span { background: var(--color-veil); backdrop-filter: blur(1.5px);
+  padding: 0 var(--space-xs); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-events:none; }
+.e  { stroke: var(--color-accent); stroke-width:1.6; fill:none; }   /* primary flow */
+.n  { stroke: var(--color-neutral); stroke-width:1.4; fill:none; }  /* internal */
+.dash { stroke-dasharray:4 5; }                                     /* dev / deploy */
+.el { font-family: var(--font-mono); font-size:11px; fill: var(--color-neutral);
+  paint-order: stroke; stroke: var(--color-paper); stroke-width:4px; stroke-linejoin:round; }  /* halo */
+.el.a { fill: var(--color-accent); }
+
+.legend { display:flex; gap: var(--space-lg); align-items:center; margin-top: var(--space-md);
+  font-family: var(--font-mono); font-size:11px; color: var(--color-muted); flex-wrap:wrap; }
+.legend .sw { display:inline-block; width:30px; vertical-align:middle; margin-right:6px;
+  border-top:1.6px solid var(--color-accent); }
+.legend .sw.n { border-color: var(--color-neutral); border-top-width:1.4px; }
+.legend .sw.dash { border-top-style: dashed; }
+
+.foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-rule-2);
+  display:flex; justify-content:space-between; gap: var(--space-md); flex-wrap:wrap;
+  font-family: var(--font-mono); font-size:11px; color: var(--color-muted); }
+.foot a { color: inherit; text-decoration-color: var(--color-rule-2); text-underline-offset: 2px; }
+.foot a:hover { color: var(--color-accent); }
+
+/* MerlinOps additions: state colors for edges that are not working today.
+   State is never conveyed by color alone: each state also has its own dash pattern and a text label. */
+:root { --color-warn: oklch(47% 0.13 50); }
+/* WCAG AA: the template muted/accent tokens measure 4.2-4.45:1 on paper; darken them in the light theme only */
+:root:not([data-theme="dark"]) { --color-muted: oklch(52% 0.013 255); --color-accent: oklch(52% 0.20 256); --color-accent-soft: oklch(52% 0.20 256 / .45); }
+[data-theme="dark"] { --color-warn: oklch(80% 0.11 65); }
+.prep   { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:7 4; }
+.norole { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:10 3 2 3; }
+.noimpl { stroke: var(--color-muted); stroke-width:1.8; fill:none; stroke-dasharray:0.5 5; stroke-linecap:round; }
+.el.w { fill: var(--color-warn); font-weight:600; }
+.el.m { fill: var(--color-muted); font-weight:600; }
+.group.plain { border:1.5px solid var(--color-rule-2); background: var(--color-paper-2); }
+.group.plain > .g-label { color: var(--color-ink-2); }
+.node.w152 { width:152px; } .node.w170 { width:170px; }
+.tile.fill { overflow:hidden; } .tile.fill img { width:58px; height:58px; }
+.tile.pending { border:1.5px dashed var(--color-muted); }
+.legend svg { vertical-align:middle; margin-right:6px; }
+.desc { margin-top: var(--space-lg); font-size:12px; line-height:1.7; color: var(--color-ink-2); max-width: 900px; }
+.desc summary { cursor:pointer; font-family: var(--font-display); font-weight:600; color: var(--color-ink); }
+.desc summary:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; border-radius:3px; }
+.desc ul { margin: var(--space-sm) 0 0 var(--space-lg); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div>
+      <div class="kicker">MerlinOps · NetCoreConf Barcelona 2026 · estado a 9 dic 2026 · tarde</div>
+      <h1>Camino LIVE previsto y qué es real hoy</h1>
+    </div>
+    <p class="lede">Las líneas continuas funcionan hoy. La decisión es determinista y local; el modelo solo la explica. Incidente y Replay son datos SYNTHETIC.</p>
+  </header>
+
+  <div class="scroller">
+  <div class="canvas">
+
+    <!-- GROUPS -->
+    <div class="group gb" style="left:170px; top:60px; width:520px; height:210px;">
+      <div class="g-label"><img class="plate" src="%%ICON_laptop%%" alt="">Portátil del ponente · local</div>
+    </div>
+    <div class="group plain" style="left:1051px; top:60px; width:439px; height:210px;">
+      <div class="g-label"><img src="%%ICON_msmark%%" alt="">Microsoft 365 · entorno de desarrollo</div>
+    </div>
+    <div class="group plain" style="left:30px; top:290px; width:180px; height:380px;">
+      <div class="g-label"><img class="plate" src="%%ICON_github%%" alt="">GitHub</div>
+    </div>
+    <div class="group gb" style="left:350px; top:290px; width:520px; height:560px;">
+      <div class="g-label"><img class="plate" src="%%ICON_dotnet%%" alt="">Núcleo de decisión · .NET 10</div>
+    </div>
+    <div class="group azure" style="left:900px; top:290px; width:700px; height:380px;">
+      <div class="g-label"><img src="%%ICON_azure%%" alt="">Azure · suscripción de desarrollo</div>
+    </div>
+
+    <!-- EDGES -->
+    <svg class="edges" viewBox="0 0 1630 880" aria-hidden="true">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+      <!-- local stage -->
+      <path class="n" d="M296 150 H404" marker-end="url(#ar)"/>
+      <text class="el" x="350" y="142" text-anchor="middle">REPLAY</text>
+      <path class="e" d="M476 150 H564" marker-end="url(#ar)"/>
+      <text class="el a" x="520" y="142" text-anchor="middle">SIMULATED</text>
+      <path class="e" d="M600 226 V346" marker-end="url(#ar)"/>
+      <text class="el a" x="610" y="284">misión local</text>
+      <!-- Copilot Studio path: prepared, not connected -->
+      <path class="prep" d="M1354 150 H1251" marker-end="url(#ar)"/>
+      <text class="el w" x="1302" y="129" text-anchor="middle">PREPARADO</text>
+      <text class="el w" x="1302" y="142" text-anchor="middle">NO CONECTADO</text>
+      <path class="e" d="M1160 244 V346" marker-end="url(#ar)"/>
+      <text class="el a" x="1170" y="284">OAuth · conexión probada</text>
+      <!-- hosted API: works today -->
+      <path class="e" d="M1304 380 H1196" marker-end="url(#ar)"/>
+      <text class="el a" x="1250" y="372" text-anchor="middle">token JWT</text>
+      <path class="n" d="M1500 346 V330 H1184 V346" marker-end="url(#ar)"/>
+      <text class="el" x="1420" y="322" text-anchor="middle">imagen</text>
+      <path class="e" d="M1124 380 H636" marker-end="url(#ar)"/>
+      <text class="el a" x="800" y="372" text-anchor="middle">delegación · LOCAL_SYNTHETIC</text>
+      <!-- telemetry: deployed and verified -->
+      <path class="n" d="M1196 400 H1250 V550 H1464" marker-end="url(#ar)"/>
+      <text class="el" x="1357" y="542" text-anchor="middle">telemetría</text>
+      <!-- Foundry: live answers locally; the hosted identity has no inference role -->
+      <path class="norole" d="M636 400 H810 V550 H964" marker-end="url(#ar)"/>
+      <text class="el w" x="885" y="528" text-anchor="middle">SOLO EN LOCAL</text>
+      <text class="el w" x="885" y="541" text-anchor="middle">ALOJADA SIN ROL</text>
+      <!-- decision core -->
+      <path class="n" d="M476 380 H564" marker-end="url(#ar)"/>
+      <text class="el" x="520" y="372" text-anchor="middle">SYNTHETIC</text>
+      <path class="n" d="M600 474 V516" marker-end="url(#ar)"/>
+      <path class="n" d="M564 550 H476" marker-end="url(#ar)"/>
+      <text class="el" x="520" y="542" text-anchor="middle">snapshot</text>
+      <path class="e" d="M590 626 V660 H440 V696" marker-end="url(#ar)"/>
+      <text class="el a" x="515" y="654" text-anchor="middle">DENY</text>
+      <path class="e" d="M610 626 V660 H760 V696" marker-end="url(#ar)"/>
+      <text class="el a" x="685" y="654" text-anchor="middle">PASS</text>
+      <!-- human approval: not implemented -->
+      <path class="noimpl" d="M796 730 H964" marker-end="url(#ar)"/>
+      <text class="el m" x="880" y="722" text-anchor="middle">NO IMPLEMENTADO</text>
+      <!-- deploy and CI -->
+      <path class="n" d="M1500 696 V626" marker-end="url(#ar)"/>
+      <text class="el" x="1510" y="690">provisiona</text>
+      <path class="n" d="M120 516 V456" marker-end="url(#ar)"/>
+      <text class="el" x="130" y="490">publica</text>
+    </svg>
+
+    <!-- NODES -->
+    <div class="node" style="left:194px;top:120px">
+      <div class="tile"><img src="%%ICON_replay%%" alt=""></div>
+      <div class="name"><span>Replay JSON</span></div><div class="role"><span>fixtures · SYNTHETIC</span></div>
+    </div>
+    <div class="node w170" style="left:355px;top:120px">
+      <div class="tile"><img src="%%ICON_slidev%%" alt=""></div>
+      <div class="name"><span>Slidev Mission Control</span></div><div class="role"><span>Vue · REPLAY / SIMULATED / LIVE</span></div>
+    </div>
+    <div class="node" style="left:534px;top:120px">
+      <div class="tile fill"><img src="%%ICON_merlin%%" alt=""></div>
+      <div class="name"><span>API MerlinOps</span></div><div class="role"><span>local · .NET 10</span></div>
+    </div>
+    <div class="node w170" style="left:1075px;top:120px">
+      <div class="tile"><img src="%%ICON_connector%%" alt=""></div>
+      <div class="name"><span>Conector personalizado</span></div><div class="role"><span>importado · OAuth de Entra</span></div>
+    </div>
+    <div class="node w152" style="left:1314px;top:120px">
+      <div class="tile"><img src="%%ICON_copilot%%" alt=""></div>
+      <div class="name"><span>Microsoft Copilot Studio</span></div><div class="role"><span>agente · entorno dev</span></div>
+    </div>
+    <div class="node" style="left:54px;top:350px">
+      <div class="tile"><img src="%%ICON_pages%%" alt=""></div>
+      <div class="name"><span>GitHub Pages</span></div><div class="role"><span>Slidev · REPLAY</span></div>
+    </div>
+    <div class="node" style="left:54px;top:520px">
+      <div class="tile"><img src="%%ICON_ghactions%%" alt=""></div>
+      <div class="name"><span>GitHub Actions</span></div><div class="role"><span>CI · pruebas y build</span></div>
+    </div>
+    <div class="node" style="left:374px;top:350px">
+      <div class="tile"><img src="%%ICON_incident%%" alt=""></div>
+      <div class="name"><span>Incidente</span></div><div class="role"><span>v1 / v2 · SYNTHETIC</span></div>
+    </div>
+    <div class="node w170" style="left:515px;top:350px">
+      <div class="tile"><img src="%%ICON_maf%%" alt=""></div>
+      <div class="name"><span>Microsoft Agent Framework</span></div><div class="role"><span>4 Guardian deterministas</span></div>
+    </div>
+    <div class="node" style="left:374px;top:520px">
+      <div class="tile"><img src="%%ICON_sqlite%%" alt=""></div>
+      <div class="name"><span>SQLite</span></div><div class="role"><span>snapshots de runs</span></div>
+    </div>
+    <div class="node" style="left:534px;top:520px">
+      <div class="tile"><img src="%%ICON_policy%%" alt=""></div>
+      <div class="name"><span>Políticas YAML</span></div><div class="role"><span>fail-closed</span></div>
+    </div>
+    <div class="node w170" style="left:355px;top:700px">
+      <div class="tile"><img src="%%ICON_blocked%%" alt=""></div>
+      <div class="name"><span>BLOCKED</span></div><div class="role"><span>DENY · se detiene y audita</span></div>
+    </div>
+    <div class="node w170" style="left:675px;top:700px">
+      <div class="tile"><img src="%%ICON_awaiting%%" alt=""></div>
+      <div class="name"><span>AWAITING_HUMAN_REVIEW</span></div><div class="role"><span>PASS técnico ≠ aprobación</span></div>
+    </div>
+    <div class="node w152" style="left:1084px;top:350px">
+      <div class="tile"><img src="%%ICON_aca%%" alt=""></div>
+      <div class="name"><span>Azure Container Apps</span></div><div class="role"><span>API MerlinOps · /health + delegación</span></div>
+    </div>
+    <div class="node w152" style="left:1264px;top:350px">
+      <div class="tile"><img src="%%ICON_entra%%" alt=""></div>
+      <div class="name"><span>Microsoft Entra ID</span></div><div class="role"><span>JwtBearer · incident.evaluate</span></div>
+    </div>
+    <div class="node w152" style="left:1424px;top:350px">
+      <div class="tile"><img src="%%ICON_acr%%" alt=""></div>
+      <div class="name"><span>Azure Container Registry</span></div><div class="role"><span>imagen de la API</span></div>
+    </div>
+    <div class="node w152" style="left:924px;top:520px">
+      <div class="tile"><img src="%%ICON_foundry%%" alt=""></div>
+      <div class="name"><span>Microsoft Foundry</span></div><div class="role"><span>gpt-5-mini · respaldo gpt-5-nano · solo explica</span></div>
+    </div>
+    <div class="node w152" style="left:1424px;top:520px">
+      <div class="tile"><img src="%%ICON_appi%%" alt=""></div>
+      <div class="name"><span>Application Insights</span></div><div class="role"><span>telemetría OTel</span></div>
+    </div>
+    <div class="node w152" style="left:924px;top:700px">
+      <div class="tile pending"><img src="%%ICON_pautomate%%" alt=""></div>
+      <div class="name"><span>Microsoft Power Automate</span></div><div class="role"><span>aprobación humana · Teams</span></div>
+    </div>
+    <div class="node" style="left:1434px;top:700px">
+      <div class="tile"><img src="%%ICON_terraform%%" alt=""></div>
+      <div class="name"><span>Terraform</span></div><div class="role"><span>infra/</span></div>
+    </div>
+
+  </div>
+  </div>
+
+  <div class="legend">
+    <span><svg width="34" height="6" aria-hidden="true"><path class="e" d="M1 3 H33"/></svg>flujo de misión · funciona hoy</span>
+    <span><svg width="34" height="6" aria-hidden="true"><path class="n" d="M1 3 H33"/></svg>interno / despliegue · funciona hoy</span>
+    <span><svg width="34" height="6" aria-hidden="true"><path class="prep" d="M1 3 H33"/></svg>PREPARADO · NO CONECTADO</span>
+    <span><svg width="34" height="6" aria-hidden="true"><path class="norole" d="M1 3 H33"/></svg>SOLO EN LOCAL · ALOJADA SIN ROL</span>
+    <span><svg width="34" height="6" aria-hidden="true"><path class="noimpl" d="M1 3 H33"/></svg>NO IMPLEMENTADO</span>
+  </div>
+
+  <details class="desc">
+    <summary>Descripción textual del diagrama</summary>
+    <ul>
+      <li>Funciona hoy, en local: Slidev Mission Control lanza misiones SIMULATED contra la API MerlinOps en el portátil del ponente y reproduce fixtures Replay SYNTHETIC.</li>
+      <li>Núcleo de decisión (.NET 10, mismo código en local y en Azure): Microsoft Agent Framework ejecuta 4 Guardian deterministas sobre un incidente SYNTHETIC; las políticas YAML fail-closed deciden; el resultado se guarda en SQLite. DENY termina en BLOCKED; PASS termina en AWAITING_HUMAN_REVIEW, que no es una aprobación.</li>
+      <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.3.1) con imagen de Azure Container Registry y solo expone /health y la delegación; Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
+      <li>Conector personalizado: importado en el entorno de la demo; la conexión de David con OAuth de Entra ya envía y consulta misiones contra la API.</li>
+      <li>Preparado, no conectado: el agente de Microsoft Copilot Studio todavía no usa el conector (faltan sus herramientas y la conexión de Érika).</li>
+      <li>Solo en local: Microsoft Agent Framework → Microsoft Foundry (gpt-5-mini, respaldo gpt-5-nano) ya devuelve respuestas reales con el rol de un ponente. En la app alojada sigue desactivado hasta que su identidad tenga el rol. El modelo solo explica la decisión; nunca la aprueba ni cambia un DENY.</li>
+      <li>No implementado: aprobación humana con Microsoft Power Automate y Teams.</li>
+      <li>GitHub Actions ejecuta la CI y publica en GitHub Pages una copia estática de Slidev (modo REPLAY).</li>
+    </ul>
+  </details>
+
+  <div class="foot">
+    <span>Fuente: docs/status.md · sin IDs, endpoints ni nombres de recursos · marcas de sus titulares</span>
+    <span>iconos: logos del repositorio (Devicon, iconos oficiales de Microsoft) / Azure Public Service Icons / Microsoft Entra architecture icons / Power Platform icons / logo de Microsoft Agent Framework (microsoft/agent-framework) / svgl / gilbarbara/logos / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
+  </div>
+
+</div>
+</body>
+</html>

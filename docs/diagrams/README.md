@@ -17,6 +17,32 @@
 | Three scenarios | [scenarios.mmd](scenarios.mmd) | Savings, policy-block, rollback |
 | C4 context | [c4-context.mmd](c4-context.mmd) | Bounded context model (Mermaid C4 syntax) |
 
+## Stack diagram source
+
+[`merlinops-stack.html`](../../assets/diagrams/merlinops-stack.html) and its PNG renders are built from [`merlinops-stack.src.html`](../../assets/diagrams/merlinops-stack.src.html) with the [stack-diagram](https://github.com/caru-ini/stack-diagram) skill (`npx skills add caru-ini/stack-diagram`). The source holds the nodes, groups, edges and text description; its `%%ICON_*%%` and `%%FONT_*%%` placeholders are replaced with data URIs at build time. Icon files are not stored in this repository, so a rebuild first gathers them into a folder **outside** the repository. `SKILL` below is the skill's folder (for example `~/.agents/skills/stack-diagram`) and `ICONS` is that icon folder.
+
+1. Fetch the icons the skill can resolve:
+
+   ```bash
+   python "$SKILL/scripts/fetch_icons.py" "$ICONS" "aca:azure/container-apps" "acr:azure/container-registries" \
+     "appi:azure/application-insights" slidev sqlite "ghactions:githubactions" \
+     "replay:lucide/file-json" "incident:lucide/triangle-alert" "connector:lucide/plug" "blocked:lucide/octagon-x" \
+     "awaiting:lucide/hourglass" "policy:lucide/file-check" "laptop:lucide/laptop" "pages:lucide/globe" \
+     "maf=https://raw.githubusercontent.com/microsoft/agent-framework/main/docs/assets/SVG/Microsoft%20Foundry%20Agent%20Framework%20-%20Color.svg"
+   ```
+
+2. Copy the repository's own files: `assets/brand/{azure,dotnet,github,terraform}.svg` under the same names, `assets/brand/microsoft-mark.svg` as `msmark.svg`, `slides/public/brand/microsoft-copilot-studio.svg` as `copilot.svg`, `slides/public/brand/microsoft-foundry.svg` as `foundry.svg` and `assets/mascot/merlinops.svg` as `merlin.svg`.
+3. From Microsoft's official packs, extract *Microsoft Entra ID color icon.svg* ([Entra architecture icons](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons)) as `entra.svg` and *Power Platform/PowerAutomate_scalable.svg* ([Power Platform icons](https://learn.microsoft.com/en-us/power-platform/guidance/icons)) as `pautomate.svg`.
+4. Check every icon against the SHA-256 prefixes in the [brand README](../../assets/brand/README.md#icons-embedded-in-the-architecture-diagram). A different hash means the upstream file changed: review it before use.
+5. Build, then render both themes:
+
+   ```bash
+   python "$SKILL/scripts/build.py" assets/diagrams/merlinops-stack.src.html "$ICONS" assets/diagrams/merlinops-stack.html --fonts "$SKILL/assets/fonts"
+   uv run --with playwright python "$SKILL/scripts/render_png.py" assets/diagrams/merlinops-stack.html assets/diagrams/merlinops-stack.png --scale 2
+   ```
+
+6. Look at both PNGs before committing: no arrow through text, every icon visible in the dark theme. Update the date in the diagram and in `docs/architecture.md`, and keep every state label in line with [`status.md`](../status.md). Never use the skill's public-gallery share step for this diagram.
+
 ## Sequence (rendered)
 
 ```mermaid
