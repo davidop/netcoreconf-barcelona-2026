@@ -30,7 +30,7 @@ Solid lines work today; the dotted line is NO IMPLEMENTADO. Diagram labels are i
 | .NET 10 deterministic three-scenario API | Implemented and CI-validated |
 | Local YAML fail-closed policy checks | Implemented |
 | SQLite stored run snapshots | Implemented |
-| Read-only SSE event stream | Implemented for SIMULATED (post-run playback), not LIVE |
+| Read-only SSE event stream | Implemented for SIMULATED: events published as the MAF streaming run raises them (`/api/runs/maf-stream`), SSE `id` = sequence with `Last-Event-ID` resume. Not LIVE: deterministic Guardians, presentational pacing |
 | Slidev Mission Control + MerlinOps procedural 3D | Implemented; Slidev tests, build and browser E2E pass ([status](status.md)) |
 | Replay files | Synthetic fixtures only, not authentic captured Azure traces |
 | Microsoft Agent Framework | Real local graph execution with four deterministic Guardian executors; no model takes the decision |
@@ -40,7 +40,7 @@ Solid lines work today; the dotted line is NO IMPLEMENTADO. Diagram labels are i
 | Copilot Studio → MerlinOps delegation | The published agent calls the hosted API (contract 0.3.1) with the connector's `SubmitMission` and `GetMission` tools and David's connection, verified from its test pane, Microsoft 365 Copilot and Teams (PASS and DENY). Érika's connection and the 403 check are pending ([runbook](../copilot-studio/live-connection.md)) |
 | Entra authentication on the hosted API | Token validation, `incident.evaluate` scope and user allow-list; verified with a real presenter token ([hosting](live-hosting.md)) |
 | Backend RBAC beyond the allow-list, Teams/Power Automate human approval | Not implemented |
-| OpenTelemetry Azure integration | Deployed: hosted missions appear in Application Insights by `traceId`, without user or correlation data; SIMULATED event trace IDs remain illustrative |
+| OpenTelemetry Azure integration | Deployed: hosted missions appear in Application Insights by `traceId`, without user or correlation data; SIMULATED event trace IDs remain illustrative. Since 2026-12-09 the code also emits MAF workflow spans (`invoke_workflow`, `executor.process`, source `MerlinOps.Workflows`) and an `invoke_agent MerlinExplainer` span, without payloads or model text; not yet redeployed to the hosted app |
 | Azure Table/Blob persistence | Future adapter |
 | Terraform | Applied on 2026-12-08 in the owner's development subscription; the Container App itself is created and updated with Azure CLI ([hosting](live-hosting.md)) |
 | Real automatic rollback | Not implemented; scenario is SIMULATED |

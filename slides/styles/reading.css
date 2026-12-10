@@ -91,7 +91,7 @@
   #slide-content .slidev-layout h2 { line-height: 1.25; text-wrap: balance; }
 
   /* One column for every grid on the content slides. */
-  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .split-flow, .arch-reason, .loop-captures) {
+  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .guardian-grid, .split-flow, .arch-reason, .loop-captures) {
     grid-template-columns: 1fr;
     gap: .75rem;
     margin-top: 0;

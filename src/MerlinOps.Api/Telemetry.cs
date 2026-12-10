@@ -18,9 +18,19 @@ public static class MerlinOpsTelemetry
     /// <summary>gen_ai spans and token metrics from Microsoft.Extensions.AI around real Foundry calls.</summary>
     public const string FoundrySourceName = "MerlinOps.Foundry";
 
+    /// <summary>
+    /// Microsoft Agent Framework workflow spans (invoke_workflow, executor.process, edge_group.process, message.send)
+    /// for the deterministic Guardian graphs. MAF no longer emits workflow payload attributes, so synthetic
+    /// executor input and output stay out of telemetry.
+    /// </summary>
+    public const string WorkflowSourceName = "MerlinOps.Workflows";
+
     public const string ConnectionStringKey = "APPLICATIONINSIGHTS_CONNECTION_STRING";
 
     public static readonly ActivitySource Source = new(SourceName);
+
+    /// <summary>Owned here and passed to <c>WithOpenTelemetry</c>; MAF does not dispose a caller-provided source.</summary>
+    public static readonly ActivitySource WorkflowSource = new(WorkflowSourceName);
     private static readonly Meter Meter = new(SourceName);
 
     public static readonly Counter<long> Missions = Meter.CreateCounter<long>(
@@ -37,7 +47,7 @@ public static class MerlinOpsTelemetry
 
         builder.Services.AddOpenTelemetry()
             .UseAzureMonitor(options => options.ConnectionString = connectionString)
-            .WithTracing(tracing => tracing.AddSource(SourceName, FoundrySourceName))
+            .WithTracing(tracing => tracing.AddSource(SourceName, FoundrySourceName, WorkflowSourceName))
             .WithMetrics(metrics => metrics.AddMeter(SourceName, FoundrySourceName));
         return true;
     }

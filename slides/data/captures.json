@@ -2,29 +2,29 @@
   {
     "id": "evaluate-compare",
     "file": "captures/evaluate-compare.png",
-    "alt": "Copilot Studio, pestaña Evaluar: el mismo conjunto de pruebas con las instrucciones publicadas (v1) y con el borrador (v2). Las dos aprueban 4 de 5 en Comparar significado, pero la v1 envía misiones que nadie ha pedido (preguntas de ahorro y de aprobar y desplegar) y la v2 no.",
+    "alt": "Copilot Studio, pestaña Evaluar: dos de los cinco casos del mismo conjunto de pruebas, con las instrucciones publicadas (v1) y con el borrador (v2). Ante la pregunta de ahorro y la de aprobar y desplegar, la v1 envía misiones que nadie ha pedido y la v2 no. En el total, las dos aprueban 4 de 5 en Comparar significado.",
     "status": "captured",
     "owner": "erika"
   },
   {
     "id": "appinsights-deny",
     "file": "captures/appinsights-deny.png",
-    "alt": "Application Insights: búsqueda por traceId de una misión DENY, con el span merlinops.mission.evaluate y el estado BLOCKED",
-    "status": "pending",
+    "alt": "Application Insights: transacción completa de una misión buscada por su traceId. Debajo de la petición, el span merlinops.mission.evaluate con escenario incident-policy-block, datos LOCAL_SYNTHETIC, decisión DENY por INCIDENT_RETRY_LIMIT y resultado BLOCKED, y después la explicación de gpt-5-mini. Los nombres de host de la API y de Foundry están ocultos",
+    "status": "captured",
     "owner": "david"
   },
   {
     "id": "mission-pass-review",
     "file": "captures/mission-pass-review.png",
-    "alt": "Respuesta del agente a una misión con PASS que queda en AWAITING_HUMAN_REVIEW, sin aprobación humana",
-    "status": "pending",
+    "alt": "Panel de prueba de Copilot Studio: el agente lee una misión de INC-2042 con datos sintéticos. Decisión técnica PASS, motivo POLICY_PASSED_APPROVAL_REQUIRED, resultado AWAITING_HUMAN_REVIEW, aprobación humana NOT_REQUESTED y el traceId; añade que un PASS no es una aprobación y una explicación generada por el modelo",
+    "status": "captured",
     "owner": "david"
   },
   {
     "id": "publish-history",
     "file": "captures/publish-history.png",
-    "alt": "Copilot Studio: historial de publicación del agente de la demo, la puerta real antes de que un cambio llegue a los usuarios",
-    "status": "pending",
+    "alt": "Copilot Studio: cabecera del agente de la demo con la etiqueta Published y su detalle: Último guardado: 19:40, 9/12/26 y Última publicación: 17:25, 9/12/26. Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones publicadas",
+    "status": "captured",
     "owner": "david"
   }
 ]
