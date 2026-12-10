@@ -233,7 +233,13 @@ Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de 
 
 **Clics en #15:** → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa.
 
-**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «La aprobación ya está construida: en Teams, con Entra, y la API no deja que nadie apruebe su propia propuesta. Hoy no la enseñamos en directo: falta probarla con dos cuentas». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
+**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Después, **la revisión con cuatro ojos en directo** (1–1,5 min; solo existe si la prueba conjunta salió bien con las dos cuentas, porque si no esta parte del runbook no se habría fusionado):
+
+1. **Érika, en su Teams (borrador):** «Mi propuesta ha pasado las reglas. ¿La apruebo yo? Vamos a probarlo: aprueba mi misión». Se espera un 403, que Copilot Studio envuelve en «You don't have permission to use this tool». Érika no tiene el rol de revisora; y aunque lo tuviera, la API rechaza aprobar lo propio (`SELF_REVIEW_FORBIDDEN`).
+2. **David, en su Teams:** «Aprueba la misión de Érika». El agente repite misión y decisión y pregunta «¿Lo confirmas?». David contesta «Sí» y la API responde `APPROVED_NO_DEPLOYMENT`.
+3. **David:** «Aprobar no ha desplegado nada. Es una decisión de una persona, con su identidad, y queda en la traza».
+
+**Preparación:** la misión PASS la crea Érika **al terminar el acto 2**, cuando la del acto 2 ya ha respondido (la API acepta una misión a la vez). Pide «Evalúa la mejora propuesta para INC-2042»; si la prueba conjunta mostró que A2A lleva la identidad de David, añade «con SubmitMission». La revisión caduca a los 30 minutos, así que no sirve una misión creada antes de la charla. **No redesplegar** la API el día de la charla: las misiones pendientes viven en memoria. **Si falla algo o vamos tarde:** David dice «Quien propone no aprueba, y aprobar no despliega nada», como dice la pantalla, y sigue sin reintentar. Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 
@@ -355,11 +361,12 @@ Apuntad el resultado en la PR o en el issue de preparación ([#24](https://githu
 
 **Si sobra contenido, recortar en este orden:**
 
-1. El dashboard de Aspire del acto 1: se quita entero. Si hace falta, la captura `aspire-trace` en diez segundos.
-2. El detalle de arquitectura de #7: una frase («el modelo explica, la regla decide») y pasar.
-3. #8: leer solo las filas ② y ③.
-4. #9: treinta segundos, sin nombrar cada salto.
-5. #16: leer solo la columna «Resultado».
+1. La revisión con cuatro ojos en directo de #15: basta con la frase de la pantalla.
+2. El dashboard de Aspire del acto 1: se quita entero. Si hace falta, la captura `aspire-trace` en diez segundos.
+3. El detalle de arquitectura de #7: una frase («el modelo explica, la regla decide») y pasar.
+4. #8: leer solo las filas ② y ③.
+5. #9: treinta segundos, sin nombrar cada salto.
+6. #16: leer solo la columna «Resultado».
 
 No se recortan nunca: el `DENY` del backend, la huella SHA-256 de la vuelta atrás, «PASS no es aprobación» y las etiquetas de datos sintéticos.
 
