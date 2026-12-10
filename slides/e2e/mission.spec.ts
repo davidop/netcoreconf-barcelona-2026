@@ -194,7 +194,7 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   const publishGate = page.getByRole('img', { name: /Última publicación/ })
   await expect(publishGate).toBeVisible()
   await expect.poll(() => naturalWidth(publishGate)).toBeGreaterThan(0)
-  await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.')).toBeVisible()
+  await expect(page.getByText('Aprobación en Teams con Entra: construida; la API impide aprobar lo propio. Falta probarla con dos cuentas.')).toBeVisible()
   await expect(page.getByText(captureLabel).first()).toBeVisible()
   await page.goto('/17')
   await expect(page.getByRole('heading', { name: 'Qué hacer el lunes' })).toBeVisible()

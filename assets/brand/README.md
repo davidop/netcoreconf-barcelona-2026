@@ -14,7 +14,7 @@ The logos in this directory are for *technology identification* in a community c
   - `microsoft-entra-id.svg` ← `Microsoft Entra ID color icon.svg`, Microsoft Entra architecture icons, Oct 2023 (`efd9f54562bfb78b`).
   - `azure-container-apps.svg` ← `Icons/other/02989-icon-service-Container-Apps-Environments.svg`, Azure architecture icons V25 (`3cf4ba9242e31496`).
   - `application-insights.svg` ← `Icons/devops/00012-icon-service-Application-Insights.svg`, same pack (`36c73dea8b1598fb`).
-  - `microsoft-power-automate.svg` ← `Power Platform/PowerAutomate_scalable.svg`, Microsoft Power Platform icons (`2025db7bb3feec49`). On the slides it appears only as **not implemented** (dashed).
+  - `microsoft-power-automate.svg` ← `Power Platform/PowerAutomate_scalable.svg`, Microsoft Power Platform icons (`2025db7bb3feec49`). It was drawn on the slides as a **not implemented** approval step until 2026-12-10; the review is now built in the Copilot Studio agent, and the icon is not currently used on the slides.
   - Same terms as the other Microsoft icons: unmodified, full product name next to the icon, never for MerlinOps or a non-Microsoft product. Microsoft Teams and Microsoft 365 Copilot have no official architecture icon, so the slides name them in text.
 
 ## Icons embedded in the architecture diagram

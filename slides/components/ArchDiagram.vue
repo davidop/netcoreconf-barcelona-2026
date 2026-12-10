@@ -12,7 +12,7 @@
       delega la misión con un token de Microsoft Entra ID. Orquestación en .NET 10: la API de MerlinOps
       en Azure Container Apps ejecuta cuatro Guardianes deterministas con Microsoft Agent Framework.
       Gobernanza: una política YAML fail-closed decide; DENY termina en BLOCKED y PASS queda en espera de
-      revisión humana. La aprobación humana con Microsoft Power Automate no está implementada.
+      revisión humana. Una persona con el rol de revisor la aprueba o rechaza desde el agente de Microsoft Copilot Studio en Teams, y la API decide si la revisión cuenta: nadie puede aprobar su propia propuesta.
       Modelos: Microsoft Foundry, con gpt-5-mini, explica la decisión pero no la toma.
       Observabilidad: Application Insights recibe la traza de cada misión por su traceId.
       En el portátil, Slidev Mission Control lee eventos de la API local o un Replay sintético,
@@ -54,8 +54,8 @@
             <span class="ad-chip ad-chip--deny">✕ DENY → BLOCKED</span>
             <span class="ad-chip ad-chip--pass">✓ PASS → espera revisión</span>
           </div>
-          <span class="ad-inline-arrow ad-inline-arrow--future">⇢</span>
-          <div class="ad-node ad-node--future"><span class="ad-tile"><ProductIcon name="microsoft-power-automate" :size="24" /></span><span><b>Microsoft Power Automate</b><small>aprobación · NO IMPLEMENTADO</small></span></div>
+          <span class="ad-inline-arrow">→</span>
+          <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-copilot-studio" :size="24" /></span><span><b>Microsoft Copilot Studio</b><small>revisión en Teams · la API decide</small></span></div>
         </div>
       </section>
 
@@ -121,9 +121,6 @@
 .ad-chip--deny { background: #5e2534; color: #ffb1bb; }
 .ad-chip--pass { background: #675424; color: #ffe4a8; }
 /* Not implemented: dashed and muted, never drawn as a working flow. */
-.ad-node--future { padding: .3rem .45rem; border: 1.5px dashed var(--nc-muted); border-radius: 10px; }
-.ad-node--future .ad-tile { opacity: .75; }
-.ad-inline-arrow--future { color: var(--nc-muted); }
 
 /* Orthogonal connectors with their verb above the line. */
 .ad-link { position: relative; align-self: center; height: 1px; margin: 0 4px; background: var(--nc-warm); }

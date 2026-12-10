@@ -25,7 +25,7 @@ test('#7 draws the layered architecture with official icons and a text alternati
   const slide = page.locator('.slidev-page-7')
   await expect(slide.getByRole('heading', { level: 1 })).toHaveText('La arquitectura detrás del hechizo')
   const figure = slide.locator('figure.ad')
-  await expect(figure.locator('figcaption')).toContainText('no está implementada')
+  await expect(figure.locator('figcaption')).toContainText('nadie puede aprobar su propia propuesta')
   await expect(figure.locator('img.nc-product-icon')).toHaveCount(7)
   await expect.poll(() => brokenIcons(page, 7)).toEqual([])
   // The "reason or workflow?" box stays on the architecture slide.
