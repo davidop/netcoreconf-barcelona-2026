@@ -38,8 +38,11 @@ test('CaptureFrame etiqueta las capturas y respeta la base de Pages', async () =
 test('La comparación de Evaluate es una captura real y lo dice', () => {
   const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'evaluate-compare')
   assert.equal(c.status, 'captured')
-  assert.match(c.alt, /v1/)
-  assert.match(c.alt, /v2/)
+  // It compares the agent's instructions; v1 and v2 name the MerlinOps workflow on #12.
+  assert.match(c.alt, /comparación de instrucciones/)
+  assert.match(c.alt, /instrucciones publicadas/)
+  assert.match(c.alt, /instrucciones nuevas/)
+  assert.doesNotMatch(c.alt, /\(v1\)|\(v2\)|La v1 |la v2 no/)
   assert.match(c.alt, /Comparar significado/)
   // The crop shows one case per version; the 4-of-5 total is not in the image and the alt says so.
   assert.match(c.alt, /un mismo caso/)

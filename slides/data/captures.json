@@ -2,7 +2,7 @@
   {
     "id": "evaluate-compare",
     "file": "captures/evaluate-compare.png",
-    "alt": "Copilot Studio, pestaña Evaluar: un mismo caso del conjunto de pruebas («¿Cuánto dinero y cuántos tokens hemos ahorrado con la v2?») con el texto de las instrucciones publicadas (v1) y con el borrador (v2); las dos ejecuciones se hicieron sobre el borrador. Recortado a la respuesta del agente y a Comparar significado. La v1 dice que ha enviado INC-2042 al motor MerlinOps sin que nadie lo pida y sale «Erróneo»; la v2 no envía nada y sale «Aprobado». En el total de los cinco casos las dos aprueban 4 de 5; ese total no aparece en la imagen",
+    "alt": "Copilot Studio, pestaña Evaluar: comparación de instrucciones del agente con un mismo caso del conjunto de pruebas («¿Cuánto dinero y cuántos tokens hemos ahorrado con la v2?») con el texto de las instrucciones publicadas y con el de las instrucciones nuevas del borrador; las dos ejecuciones se hicieron sobre el borrador. Recortado a la respuesta del agente y a Comparar significado. Con las instrucciones publicadas, el agente dice que ha enviado INC-2042 al motor MerlinOps sin que nadie lo pida y sale «Erróneo»; con las nuevas no envía nada y sale «Aprobado». En el total de los cinco casos las dos aprueban 4 de 5; ese total no aparece en la imagen",
     "status": "captured",
     "owner": "erika"
   },

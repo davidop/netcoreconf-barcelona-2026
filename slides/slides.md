@@ -181,6 +181,7 @@ layout: default
 
 ---
 layout: default
+clicks: 3
 ---
 
 # El ciclo
@@ -197,15 +198,20 @@ layout: default
 </ol>
 
 <div class="loop-captures loop-captures--wide">
-  <div><b>Evaluar en Copilot Studio</b><CaptureFrame id="evaluate-compare" /></div>
+  <div><b>Comparar instrucciones · Evaluate en Copilot Studio</b><CaptureFrame id="evaluate-compare" /></div>
   <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
 </div>
 
 <div class="slide-caption">Mejora supervisada inspirada en self-learning · datos sintéticos</div>
 
-<SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
+<EvidenceZoom :items="[
+  { id: 'evaluate-compare', label: 'Comparar instrucciones · Evaluate en Copilot Studio' },
+  { id: 'appinsights-deny', label: 'Medir en Application Insights · la misión DENY por su traceId' },
+]" />
 
-<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Érika presenta la captura de Evaluate: el texto de las instrucciones publicadas (v1) frente al borrador (v2); las dos ejecuciones se hicieron sobre el borrador y no se publicó nada. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
+<SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, instrucciones publicadas frente a las nuevas" david="enseña de dónde sale la evidencia" />
+
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Clics: → amplía Evaluate, → amplía Application Insights, → vuelve a la diapositiva completa. Érika presenta la captura de Evaluate: es una comparación de INSTRUCCIONES del agente (el texto publicado frente al de las instrucciones nuevas); v1 y v2 quedan para el workflow de MerlinOps de #12, que es otra comparación. Las dos ejecuciones se hicieron sobre el borrador y no se publicó nada. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: con las instrucciones publicadas, el agente envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default
@@ -225,15 +231,15 @@ layout: default
 layout: default
 ---
 
-# Merlín: ¿de verdad ha aprendido MerlinOps?
+# Merlín: ¿de verdad ha mejorado MerlinOps?
 
-<div class="demo-context">MerlinOps mejora su PROPIO workflow de resolución de incidencias. Cuatro Guardianes en MAF, evidencias iguales para v1/v2, telemetría de la ejecución local y políticas fuera del LLM.</div>
+<div class="demo-context"><b>Comparar el workflow</b>, no las instrucciones: MerlinOps prueba v1 y v2 de su PROPIO workflow de incidencias. Cuatro Guardianes en MAF, las mismas evidencias para las dos versiones, telemetría de la ejecución local y políticas fuera del LLM.</div>
 
 <IncidentImprovement />
 
-<SpeakerCue erika="presenta el objetivo Copilot y ejecuta v1/v2" david="enseña trazas y 9 → 4" />
+<SpeakerCue erika="presenta el objetivo y ejecuta el workflow v1 frente a v2" david="enseña trazas y 9 → 4" />
 
-<!-- ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación, y pulsa ▶ en los actos 1 y 3 (en el 2 solo si falla el agente). Nunca aprueba su propia propuesta. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. Este panel usa la API local: aquí no intervienen Copilot Studio ni Foundry. El flujo v2 es predefinido, no autogenerado. -->
+<!-- Comparación del WORKFLOW (v1 y v2 de MerlinOps), no de instrucciones: la de instrucciones es la captura de Evaluate en #10. ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación, y pulsa ▶ en los actos 1 y 3 (en el 2 solo si falla el agente). Nunca aprueba su propia propuesta. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. Este panel usa la API local: aquí no intervienen Copilot Studio ni Foundry. El flujo v2 es predefinido, no autogenerado. -->
 
 ---
 layout: default
@@ -275,6 +281,7 @@ layout: default
 
 ---
 layout: default
+clicks: 3
 ---
 
 # Vuelta al ciclo
@@ -290,9 +297,14 @@ layout: default
   </div>
 </div>
 
+<EvidenceZoom :items="[
+  { id: 'mission-pass-review', label: 'PASS no es aprobación · la misión espera revisión humana' },
+  { id: 'publish-history', label: 'La puerta real: publicar · último guardado frente a última publicación' },
+]" />
+
 <SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
 
-<!-- David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #12, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
+<!-- Clics: → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa. David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #12, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
 
 ---
 layout: default

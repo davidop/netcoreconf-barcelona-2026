@@ -96,6 +96,41 @@ test('El hilo de la charla: problema → solución → demo → cada caso → de
   assert.doesNotMatch(load('../slides.md'), /# Anexo · /)
 })
 
+test('Dos comparaciones distintas: instrucciones en #10, workflow en #12; «¿ha mejorado?», no «¿ha aprendido?»', () => {
+  const slides = load('../slides.md')
+  const pages = pagesOf(slides)
+  const report = load('../components/IncidentImprovement.vue')
+  const onScreen = (page) => page.replace(/<!--[\s\S]*?-->/g, '')
+  // #10: Evaluate compares the agent's instructions (published text vs new draft).
+  assert.match(onScreen(pages[9]), /Comparar instrucciones · Evaluate en Copilot Studio/)
+  assert.doesNotMatch(onScreen(pages[9]), /v1|v2/)
+  // #12: the MerlinOps workflow, v1 against v2.
+  assert.match(onScreen(pages[11]), /# Merlín: ¿de verdad ha mejorado MerlinOps\?/)
+  assert.match(onScreen(pages[11]), /<b>Comparar el workflow<\/b>, no las instrucciones/)
+  assert.match(report, /COMPARAR EL WORKFLOW · INC-2042/)
+  // The agent learns nothing on its own: the question is whether the new version is better.
+  for (const doc of [slides, load('../../docs/demo-runbook.md'), load('../../docs/conference-mode.md'),
+    load('../../docs/storytelling-borrador.md'), load('../../docs/erika-first-slice.md')]) {
+    assert.doesNotMatch(doc, /ha aprendido/i)
+  }
+})
+
+test('Las capturas que se leen en proyección se amplían con un clic, sincronizado con el presentador', () => {
+  const pages = pagesOf(load('../slides.md'))
+  const zoom = load('../components/EvidenceZoom.vue')
+  // One click per capture plus one to return: the last click shows the slide as designed.
+  for (const [page, ids] of [[9, ['evaluate-compare', 'appinsights-deny']], [14, ['mission-pass-review', 'publish-history']]]) {
+    assert.match(pages[page], /<EvidenceZoom :items="\[/)
+    for (const id of ids) assert.match(pages[page], new RegExp(`id: '${id}'`))
+  }
+  const frontmatter = load('../slides.md').match(/^---\r?\n(?:[\w-]+:.*\r?\n)+---\r?$/gm)
+  assert.equal(frontmatter.filter(f => /clicks: 3/.test(f)).length, 2)
+  // Slidev's own clicks drive it, so presenter view and projector agree; print and overview never enlarge.
+  assert.match(zoom, /useSlideContext/)
+  assert.match(zoom, /\['slide', 'presenter', 'previewNext'\]\.includes\(\$renderContext\.value\)/)
+  assert.match(zoom, /<CaptureFrame :id="current\.id" \/>/)
+})
+
 test('Los casos de Érika son borrador hasta que ella los valide y cada uno tiene respuesta', () => {
   const pages = pagesOf(load('../slides.md'))
   const onScreen = (page) => page.replace(/<!--[\s\S]*?-->/g, '')

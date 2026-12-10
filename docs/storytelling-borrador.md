@@ -79,7 +79,7 @@ Los casos 1–4 comparten tres carencias. Esta diapositiva cierra el bloque del 
 | Apertura | ambos | Portada · Patrocinadores | 1 min |
 | **1. El problema** | Érika cuenta y David pregunta | Casos 0–4 (1–2 diapositivas) · Lo que tienen en común | ~6 min |
 | **2. La solución** | David explica y Érika lo aterriza | La aprendiz propone, Merlín comprueba · Presentamos a MerlinOps · Arquitectura · El modelo explica, la política decide · El ciclo | ~7 min |
-| **3. La demo** | Érika ejecuta y David lee la evidencia | Mission Control · ¿De verdad ha aprendido? · El escudo · El hechizo que salió mal · Vuelta al ciclo | ~25 min |
+| **3. La demo** | Érika ejecuta y David lee la evidencia | Mission Control · ¿De verdad ha mejorado? · El escudo · El hechizo que salió mal · Vuelta al ciclo | ~25 min |
 | **4. Cierre** | ambos | Qué hacer el lunes (cada caso → su pieza) · Gracias | ~4 min |
 
 Los roles no cambian: Érika propone y ejecuta, y nunca aprueba su propia propuesta. David pide la evidencia y revela el DENY.
@@ -95,4 +95,4 @@ Los roles no cambian: Érika propone y ejecuta, y nunca aprueba su propia propue
 ## Pendiente de Érika
 
 - Validar o sustituir los casos de #4. Si cambia alguno, hay que cambiar también su fila en #16.
-- Escribir con sus palabras las frases marcadas como borrador en el runbook.
+- Escribir con sus palabras las frases marcadas como borrador en el runbook. Para escena le bastan sus [tarjetas](tarjetas-erika.md): tres frases por acto.

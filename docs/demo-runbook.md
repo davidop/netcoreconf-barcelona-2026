@@ -98,6 +98,8 @@ Abrir Slidev en `http://localhost:3030`. La charla sigue un hilo: **problema →
 
 ## Frases de Érika: estado
 
+Para escena, Érika tiene sus [tarjetas](tarjetas-erika.md): tres frases por acto, sin necesidad de memorizar este runbook.
+
 Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el guion y están **pendientes de que Érika las revise y las haga suyas**. Son orientativas: puede cambiarlas siempre que no afirme nada que no esté demostrado (ahorros, cifras de Foundry, una explicación del modelo). Desde el 9/12/2026 sí está demostrado que su agente de Copilot Studio envía la incidencia a la API de MerlinOps y lee el resultado, con datos sintéticos, y que un modelo de Foundry explica esa decisión sin poder cambiarla; las frases del modo A parcial se apoyan en eso. Sigue sin estar demostrado ningún ahorro real ni ningún coste de Foundry.
 
 ## Apertura (0–3 min) · #1–#3
@@ -122,7 +124,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 > «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Aquí propongo delegar una incidencia y comprobarla con las mismas evidencias: comparar versiones, bloquear lo que supera la política y demostrar cómo volver a la versión local anterior».
 
-**Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps por A2A. Los datos son sintéticos, y quien decide no es mi agente». Decir «con mi identidad» solo si la [comprobación de identidad](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10) confirma que A2A lleva la de Érika.
+**Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps. Los datos son sintéticos, y quien decide no es mi agente». Decir «con mi identidad» solo si la [comprobación de identidad](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10) confirma que A2A lleva la de Érika.
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
@@ -136,11 +138,17 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, presentación de los tres actos en #10 (borrador):** «Primero comparamos v1 y v2 con las mismas evidencias; después bloqueamos la propuesta que supera el límite de reintentos; y, si la versión nueva falla, demostramos la restauración local».
 
-**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas con las instrucciones publicadas y con las del borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
+**Dos comparaciones, dos nombres.** En #10 se comparan **instrucciones** del agente (Evaluate en Copilot Studio): el texto publicado frente al de las instrucciones nuevas. En el acto 1 (#12) se compara el **workflow** de MerlinOps: v1 frente a v2. En escena, «v1» y «v2» se dicen solo del workflow; la captura de Evaluate ya no los usa.
+
+**Clics en #10:** → amplía Evaluate, → amplía Application Insights, → vuelve a la diapositiva completa. Los clics se ven igual en la vista de presentador y en el proyector.
+
+**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas con las instrucciones publicadas y con las del borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): los dos textos aprueban 4 de 5 en «Comparar significado», pero con las instrucciones publicadas el agente envía misiones que nadie ha pedido y con las nuevas no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
 
 **David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y dónde encaja cada acto.
 
 ## Acto 1 — ¿mejora realmente? (15–22 min) · `incident-improvement`
+
+Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de #10.
 
 **Érika, voz de negocio (30–45 s):**
 
@@ -177,7 +185,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika:** «Propongo ocho reintentos para cerrar más rápido. ¿Quién se ocupa de que ese agente no incumpla las reglas? ¿Y qué pasaría con nuestros datos?».
 
-**Solo en el modo A parcial** (si no, directamente el respaldo de #12). Es un turno en el agente, que delega por **A2A** en `MerlinOps-A2A-Endpoint`, como en [el flujo del conector](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10):
+**Solo en el modo A parcial** (si no, directamente el respaldo de #12). Es un turno en el agente, que delega por **A2A** en `MerlinOps-A2A-Endpoint`. **A2A no se explica en escena**: el público ve que el agente envía la propuesta y que la política decide. Si alguien pregunta por el protocolo, David lo contesta en una frase al final, como en [el flujo del conector](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10):
 
 1. **Érika (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042. Dime también el traceId». El agente delega en `MerlinOps-A2A-Endpoint` y, en esa misma respuesta, devuelve `DENY` → `BLOCKED`, `humanApproval: NOT_REQUESTED`, el identificador de la misión y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`). La escribe **después** de que la política haya decidido y no cambia la decisión. Si ese día el modelo no responde, la decisión llega igual, sin explicación. Si la respuesta solo confirma que la misión está en curso (A2A espera hasta 20 s), Érika pide «¿Cómo ha quedado la misión?». El agente la lee entonces con `GetMission`, la vía REST de respaldo. **Pendiente antes de publicar:** comprobar con la cuenta de Érika qué identidad lleva la llamada A2A ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)). Hasta entonces no se dice en escena que va «con su conexión». No hay consola de operador.
 2. **Comprobar en el ensayo** que la respuesta muestra el `traceId`. Lo incluye la respuesta A2A desde la versión de la API que lo añade. Si no aparece, David busca en #15 por la hora y la decisión `DENY`: la API acepta una misión a la vez, así que es la única de esos minutos.
@@ -222,6 +230,8 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 ## Vuelta al ciclo (33–38 min) · #15
 
 **Érika, en #15 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
+
+**Clics en #15:** → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa.
 
 **David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
 
@@ -271,6 +281,69 @@ Se elige el nivel más alto cuya condición se haya comprobado **ese mismo día*
 | **D · REPLAY** | La API no funciona o falla la red. | David abre #11; se reproduce fixture versionado. No atribuirlo a una ejecución actual ni a SSE LIVE. |
 
 **En cada modalidad debe decirse qué es real y qué es ficción.** La selección de FULL LIVE como prioridad no autoriza hacer llamadas de pago o habilitar recursos; se requiere consentimiento independiente para configurar servicios Copilot/Foundry. `/api/integrations/preflight` solo inspecciona el entorno local y **no** acredita cloud.
+
+## Prueba conjunta (antes del ensayo)
+
+Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe sobre el recorrido que funcione con las dos cuentas. Se hace con Érika y David a la vez, cada uno con su cuenta, unos 20 minutos. Las misiones pendientes de revisión viven en memoria de la API: **no redesplegar** entre esta prueba y la charla.
+
+**A · Recorrido base (decide entre el modo A parcial y el C)**
+
+1. **David:** la API desplegada responde `/health` 200; Application Insights está abierto con la consulta guardada «MerlinOps · misión por traceId».
+2. **Érika, en Teams con su cuenta y un chat nuevo:** el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps».
+3. **Érika:** hace la petición del acto 2 tal como la dirá en escena. Se espera `DENY` → `BLOCKED` y el `traceId` en la misma respuesta.
+4. **Anotar:** si respondió en un turno, si salió el `traceId`, cuánto tardó y qué identidad llevó la llamada ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)).
+5. **David, unos cinco minutos después:** pega ese `traceId` en la consulta y encuentra la misma misión: `incident-policy-block`, `LOCAL_SYNTHETIC`, `DENY`, `INCIDENT_RETRY_LIMIT`, `BLOCKED`.
+
+**B · Revisión humana (opcional, solo si A funciona)**
+
+6. **Érika:** pide la mejora (`incident-improvement`). Se espera `PASS` con `humanApproval: REQUESTED`.
+7. **Érika:** pide la lista de misiones pendientes y que apruebe la suya. Se espera 403 en las dos: no tiene el rol de revisor.
+8. **David, con su cuenta en Teams:** ve la misión de Érika en la lista, pide aprobarla, el agente pregunta «¿Lo confirmas?» y, con un sí, la API devuelve `APPROVED_NO_DEPLOYMENT`.
+9. **David:** repite la aprobación. Se espera 409 `ALREADY_REVIEWED`.
+10. **David:** el span `merlinops.mission.review` aparece en Application Insights.
+
+**Qué se cuenta según el resultado**
+
+| Resultado | En escena |
+|---|---|
+| A y B funcionan | Acto 2 en el agente. La revisión humana puede entrar en #15, pero antes hay que cambiar #15 y `docs/status.md` en una PR aparte: hoy #15 dice «Aquí no está construido». |
+| A funciona, B no (o no da tiempo) | Modo A parcial tal como está en este runbook. #15 no cambia. |
+| A no funciona | Modo C: el acto 2 en #12 y la captura `appinsights-deny`. No se intenta reparar en la nube. |
+
+Apuntad el resultado en la PR o en el issue de preparación ([#24](https://github.com/davidop/netcoreconf-barcelona-2026/issues/24)): fecha, hora, commit, revisión de la API y lo que salió en cada paso. Sin IDs de tenant, correos ni capturas con datos de cuenta.
+
+## Del ensayo a la versión final
+
+**Acta de cada ensayo** (dos ensayos completos de 45 minutos, con los cambios de pantalla reales):
+
+| Bloque | Previsto | Real | Transición y su tiempo | Dónde nos repetimos o cuesta seguir |
+|---|---|---|---|---|
+| Apertura y problema (#1–#5) | 8 min | | | |
+| Solución (#6–#9) | 5 min | | | |
+| El ciclo (#10) | 2 min | | | |
+| Acto 1 (#12, Aspire) | 7 min | | Slidev → Aspire → Slidev | |
+| Acto 2 (agente o #12, #13) | 6 min | | Slidev → Teams → Slidev | |
+| Acto 3 (#12, #14) | 5 min | | | |
+| Vuelta al ciclo (#15) | 5 min | | Slidev → Application Insights → Slidev | |
+| Cada caso y cierre (#16–#19) | 7 min | | | |
+
+**Si sobra contenido, recortar en este orden:**
+
+1. El dashboard de Aspire del acto 1: se quita entero. Si hace falta, la captura `aspire-trace` en diez segundos.
+2. El detalle de arquitectura de #7: una frase («el modelo explica, la regla decide») y pasar.
+3. #8: leer solo las filas ② y ③.
+4. #9: treinta segundos, sin nombrar cada salto.
+5. #16: leer solo la columna «Resultado».
+
+No se recortan nunca: el `DENY` del backend, la huella SHA-256 de la vuelta atrás, «PASS no es aprobación» y las etiquetas de datos sintéticos.
+
+**Fijar la versión:**
+
+1. Corregir lo que haya salido en el primer ensayo, fusionar y publicar en GitHub Pages ([publicación](pages-publish.md)).
+2. Anotar el commit de `main` que se va a presentar y etiquetarlo (lo hace David).
+3. Probar el respaldo con ese commit: parar la API, abrir #11 (Replay) y recorrerlo entero; después, volver a arrancar la API.
+4. Hacer el segundo ensayo completo con ese commit.
+5. Después, solo se corrigen errores que afecten a la charla, cada uno en su PR.
 
 ## Ensayo final, checklist y acta
 
