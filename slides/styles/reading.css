@@ -112,6 +112,7 @@
   /* #5: the diagram stacks itself (ArchDiagram.vue); the strip becomes a card. */
   #slide-content .reason-box { grid-template-columns: 1fr; }
   #slide-content .reason-box p { font-size: .95rem; }
+  #slide-content .reason-box :is(.reason-rule, small) { grid-column: auto; grid-row: auto; text-align: left; white-space: normal; }
 
   /* Appendix: the scenario and "why" tables scroll inside the slide, never the page. */
   #slide-content .nc-table-wrap { overflow-x: auto; }

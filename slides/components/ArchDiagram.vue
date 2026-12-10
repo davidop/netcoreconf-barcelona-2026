@@ -22,7 +22,7 @@
       <section class="ad-lane ad-in">
         <h3>Entrada</h3>
         <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-copilot-studio" :size="24" /></span><span><b>Microsoft Copilot Studio</b><small>Teams · Microsoft 365 Copilot</small></span></div>
-        <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-entra-id" :size="24" /></span><span><b>Microsoft Entra ID</b><small>OAuth · incident.evaluate</small></span></div>
+        <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-entra-id" :size="24" /></span><span><b>Microsoft Entra ID</b><small>token OAuth</small></span></div>
       </section>
 
       <div class="ad-link ad-a1"><span>delega</span></div>
@@ -32,7 +32,7 @@
         <div class="ad-row">
           <div class="ad-node"><span class="ad-tile"><ProductIcon name="azure-container-apps" :size="24" /></span><span><b>Azure Container Apps</b><small>API MerlinOps</small></span></div>
           <span class="ad-inline-arrow">→</span>
-          <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-agent-framework" :size="24" /></span><span><b>Microsoft Agent Framework</b><small>4 Guardianes deterministas</small></span></div>
+          <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-agent-framework" :size="24" /></span><span><b>Microsoft Agent Framework</b><small>4 Guardianes</small></span></div>
         </div>
       </section>
 
@@ -40,7 +40,7 @@
 
       <section class="ad-lane ad-model">
         <h3>Modelos</h3>
-        <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-foundry" :size="24" /></span><span><b>Microsoft Foundry</b><small>gpt-5-mini · explica, no decide</small></span></div>
+        <div class="ad-node"><span class="ad-tile"><ProductIcon name="microsoft-foundry" :size="24" /></span><span><b>Microsoft Foundry</b><small>explica, no decide</small></span></div>
       </section>
 
       <div class="ad-down"><span>evalúa</span></div>
@@ -55,7 +55,7 @@
             <span class="ad-chip ad-chip--pass">✓ PASS → espera revisión</span>
           </div>
           <span class="ad-inline-arrow ad-inline-arrow--future">⇢</span>
-          <div class="ad-node ad-node--future"><span class="ad-tile"><ProductIcon name="microsoft-power-automate" :size="24" /></span><span><b>Microsoft Power Automate</b><small>aprobación humana · NO IMPLEMENTADO</small></span></div>
+          <div class="ad-node ad-node--future"><span class="ad-tile"><ProductIcon name="microsoft-power-automate" :size="24" /></span><span><b>Microsoft Power Automate</b><small>aprobación · NO IMPLEMENTADO</small></span></div>
         </div>
       </section>
 
@@ -63,7 +63,7 @@
 
       <section class="ad-lane ad-obs">
         <h3>Observabilidad</h3>
-        <div class="ad-node"><span class="ad-tile"><ProductIcon name="application-insights" :size="24" /></span><span><b>Application Insights</b><small>OpenTelemetry · traceId</small></span></div>
+        <div class="ad-node"><span class="ad-tile"><ProductIcon name="application-insights" :size="24" /></span><span><b>Application Insights</b><small>traza por traceId</small></span></div>
       </section>
 
       <section v-if="$slots.local" class="ad-lane ad-local">
@@ -79,7 +79,7 @@
 .ad { margin: 1.3rem 0 0; }
 .ad-grid {
   display: grid; align-items: stretch;
-  grid-template-columns: 208px 46px 1fr 46px 196px;
+  grid-template-columns: 222px 46px 1fr 46px 190px;
   grid-template-areas:
     "in   a1   orch a2 model"
     ".    .    down .  ."
@@ -99,15 +99,16 @@
 .ad-orch, .ad-gov { border-color: var(--nc-warm); }
 /* Local lane: one line, lighter, so it reads as context under the cloud path. */
 .ad-local { flex-direction: row; align-items: center; gap: .8rem; padding: .4rem .7rem; background: rgba(16, 8, 58, .35); }
-.ad-local p { margin: 0; font-size: .66rem; color: var(--nc-text-2); }
+.ad-local p { margin: 0; font-size: .72rem; color: var(--nc-text-2); }
 .ad-lane h3 {
   margin: 0; font-family: var(--nc-font-title); font-size: .66rem; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase; color: var(--nc-warm);
 }
 .ad-row { display: flex; align-items: center; gap: .55rem; }
 .ad-node { display: flex; align-items: center; gap: .5rem; min-width: 0; }
-.ad-node b { display: block; font-size: .7rem; line-height: 1.2; color: var(--nc-text); }
-.ad-node small { display: block; font-size: .6rem; line-height: 1.25; color: var(--nc-muted); }
+.ad-node b { display: block; font-size: .76rem; line-height: 1.2; color: var(--nc-text); }
+/* Secondary lines stay short so they can be projector-sized. */
+.ad-node small { display: block; font-size: .68rem; line-height: 1.25; color: var(--nc-muted); }
 /* Official icons on a light tile keep their own colours on the violet field. */
 .ad-tile {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
@@ -116,7 +117,7 @@
 .ad-tile--text { font-family: Consolas, monospace; font-size: .56rem; font-weight: 700; color: #241358; }
 .ad-inline-arrow { flex: none; color: var(--nc-warm); font-size: .9rem; }
 .ad-outcomes { display: flex; flex-direction: column; gap: .3rem; }
-.ad-chip { padding: 2px 7px; border-radius: 5px; font-size: .64rem; font-weight: 700; white-space: nowrap; }
+.ad-chip { padding: 2px 7px; border-radius: 5px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
 .ad-chip--deny { background: #5e2534; color: #ffb1bb; }
 .ad-chip--pass { background: #675424; color: #ffe4a8; }
 /* Not implemented: dashed and muted, never drawn as a working flow. */
@@ -132,14 +133,14 @@
 }
 .ad-link span {
   position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
-  font-size: .55rem; line-height: 1.1; color: var(--nc-warm); text-align: center; white-space: normal; width: 52px;
+  font-size: .6rem; line-height: 1.1; color: var(--nc-warm); text-align: center; white-space: normal; width: 56px;
 }
 .ad-down { position: relative; justify-self: center; width: 1px; height: 20px; background: var(--nc-warm); }
 .ad-down::after {
   content: ''; position: absolute; left: -4px; bottom: -1px;
   border: 4px solid transparent; border-top: 6px solid var(--nc-warm); border-bottom: 0;
 }
-.ad-down span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: .55rem; color: var(--nc-warm); }
+.ad-down span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: .6rem; color: var(--nc-warm); }
 
 /* Portrait reading mode (styles/reading.css): lanes stack in flow order. */
 @media (orientation: portrait) and (max-width: 640px) {

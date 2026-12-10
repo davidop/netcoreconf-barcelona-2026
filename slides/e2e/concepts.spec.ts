@@ -16,7 +16,7 @@ test('#5 draws the layered architecture with official icons and a text alternati
   const figure = slide.locator('figure.ad')
   await expect(figure.locator('figcaption')).toContainText('no está implementada')
   await expect(figure.locator('img.nc-product-icon')).toHaveCount(7)
-  expect(await brokenIcons(page, 5)).toEqual([])
+  await expect.poll(() => brokenIcons(page, 5)).toEqual([])
   // The "reason or workflow?" box stays on #5.
   await expect(slide.getByRole('heading', { name: '¿Razonar o workflow?' })).toBeVisible()
 })
@@ -27,7 +27,7 @@ test('Appendix slides follow the thanks slide and read in flow order', async ({ 
   await expect(flow).toHaveCount(4)
   await expect(flow.nth(0)).toContainText('Petición')
   await expect(flow.nth(3)).toContainText('Respuesta')
-  expect(await brokenIcons(page, 14)).toEqual([])
+  await expect.poll(() => brokenIcons(page, 14)).toEqual([])
 
   await page.goto('/15')
   const rows = page.locator('.slidev-page-15 table.nc-table tbody tr')
