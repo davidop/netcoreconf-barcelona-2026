@@ -6,6 +6,15 @@ This repository follows an evidence-first delivery model. Tags and version names
 
 - .NET packages to 10.0.16 for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): JwtBearer, Microsoft.Data.Sqlite and Mvc.Testing, and an explicit pin of the transitive `Microsoft.Bcl.Cryptography` 10.0.16.
 
+## Unreleased — 2026-12-10
+
+### Dev container and Codespaces
+- `.devcontainer/` with the CI toolchain (.NET 10, Node.js 22 + Playwright Chromium, Python 3.12 + APM 0.39.2, PowerShell 7, Terraform 1.10.5, Azure CLI, GitHub CLI) on a multi-arch image for Windows, macOS and Codespaces.
+- README and quickstart: "Open in GitHub Codespaces" and "Open in Dev Containers" buttons.
+- `.gitattributes` keeps `.devcontainer/**` and `*.sh` with LF line endings on Windows checkouts.
+- `.devcontainer/devcontainer-lock.json` pins the feature versions and digests.
+- E2E: the capture tests in `slides/e2e/mission.spec.ts` poll `naturalWidth` instead of reading it once, a race the slower dev-container Chromium lost every time.
+
 ## Unreleased — 2026-11-21
 
 ### Visual Microsoft-ecosystem reference makeover

@@ -13,6 +13,8 @@
 
 No Docker, Azure subscription, Entra tenant, Copilot Studio environment, Foundry deployment, or Terraform is required for the local demo.
 
+**Alternative: dev container.** Instead of installing the prerequisites, open the repository in [GitHub Codespaces](https://codespaces.new/davidop/netcoreconf-barcelona-2026?quickstart=1) or in VS Code with the Dev Containers extension and Docker. [`.devcontainer/`](../.devcontainer/devcontainer.json) installs the same versions as CI (.NET 10, Node.js 22, Playwright Chromium, Python 3.12 with APM, PowerShell 7, Terraform 1.10.5, Azure CLI) and restores dependencies, so you can skip to step 2. Ports 5080 and 3030 keep their numbers on your machine, which the API's local CORS rule needs. The container is for development and tests; present from the rehearsed host setup.
+
 ## 1. Get the sample
 
 ~~~bash

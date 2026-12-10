@@ -1,4 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+
+// toBeVisible() passes as soon as an <img> has a box (its border is enough), before the
+// file has loaded: poll the decoded width instead of reading it once. A slower browser,
+// such as Chromium in the dev container, otherwise loses the race every time.
+const naturalWidth = (img: Locator) => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)
 
 test('Slidev loads the conference cover', async ({ page }) => {
   await page.goto('/')
@@ -59,7 +64,7 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
   // The last slide asks for feedback; the repository QR moved to #18.
   const feedback = thanks.getByAltText('Código QR para valorar la sesión')
   await expect(feedback).toBeVisible()
-  expect(await feedback.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => naturalWidth(feedback)).toBeGreaterThan(0)
   await expect(thanks.getByAltText('Código QR al repositorio de MerlinOps')).toHaveCount(0)
 })
 
@@ -178,17 +183,17 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   await expect(page.getByText(captureLabel).first()).toBeVisible()
   const evaluate = page.getByRole('img', { name: /Comparar significado/ })
   await expect(evaluate).toBeVisible()
-  expect(await evaluate.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => naturalWidth(evaluate)).toBeGreaterThan(0)
   const appInsights = page.getByRole('img', { name: /INCIDENT_RETRY_LIMIT/ })
   await expect(appInsights).toBeVisible()
-  expect(await appInsights.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => naturalWidth(appInsights)).toBeGreaterThan(0)
   await page.goto('/15')
   const passReview = page.getByRole('img', { name: /AWAITING_HUMAN_REVIEW/ })
   await expect(passReview).toBeVisible()
-  expect(await passReview.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => naturalWidth(passReview)).toBeGreaterThan(0)
   const publishGate = page.getByRole('img', { name: /Última publicación/ })
   await expect(publishGate).toBeVisible()
-  expect(await publishGate.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => naturalWidth(publishGate)).toBeGreaterThan(0)
   await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.')).toBeVisible()
   await expect(page.getByText(captureLabel).first()).toBeVisible()
   await page.goto('/17')
@@ -204,6 +209,7 @@ test('Las capturas de #10 y #15 se proyectan a una escala legible', async ({ pag
     await expect(images).toHaveCount(2)
     for (const img of await images.all()) {
       await expect(img).toBeVisible()
+      await expect.poll(() => naturalWidth(img)).toBeGreaterThan(0)
       const scale = await img.evaluate((el) => {
         const image = el as HTMLImageElement
         return image.offsetWidth / image.naturalWidth

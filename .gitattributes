@@ -9,3 +9,6 @@ CLAUDE.md text eol=lf
 .claude/skills/** text eol=lf
 .codex/** text eol=lf
 .github/instructions/** text eol=lf
+# Dev container scripts run on Linux: keep LF on Windows checkouts (core.autocrlf=true)
+.devcontainer/** text eol=lf
+*.sh text eol=lf

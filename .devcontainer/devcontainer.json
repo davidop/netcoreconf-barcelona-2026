@@ -1,0 +1,63 @@
+// Development container for MerlinOps: the same Linux toolchain as GitHub Actions CI
+// on Windows, macOS (Intel and Apple Silicon) and GitHub Codespaces.
+// It is for development and tests only. Present the talk from the rehearsed host setup.
+{
+  "name": "MerlinOps · NetCoreConf Barcelona 2026",
+  // Multi-arch (amd64 + arm64) image with the .NET 10 SDK, matching global.json roll-forward.
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0-noble",
+  // Versions mirror .github/workflows/ci.yml; update both together. Python 3.12 is the
+  // image's own (Ubuntu 24.04); post-create.sh adds python3-venv and a pinned ~/.venv.
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/powershell:1": {},
+    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.10.5", "tflint": "none", "terragrunt": "none" },
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // Linux node_modules live in a volume: they never mix with the Windows or macOS
+  // native binaries (esbuild, rollup, Playwright) of a host checkout, and npm is faster.
+  "mounts": [
+    "source=merlinops-slides-node_modules-${devcontainerId},target=${containerWorkspaceFolder}/slides/node_modules,type=volume"
+  ],
+  // Host credentials are deliberately NOT mounted (no ~/.azure, no ~/.ssh): a cached
+  // session could point at the wrong tenant. For LIVE work, sign in inside the container
+  // with an explicit tenant: az login --tenant <designated-dev-tenant> --use-device-code
+  "containerEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1"
+  },
+  // post-create.sh puts pinned Python tools (apm, speaker packaging) in ~/.venv.
+  "remoteEnv": {
+    "PATH": "/home/vscode/.venv/bin:${containerEnv:PATH}"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  // The API only allows CORS from http://localhost:3030, so both ports must keep their
+  // numbers on the host. Codespaces keeps forwarded ports private unless changed by hand:
+  // never make 5080 public (see SECURITY.md).
+  "forwardPorts": [5080, 3030],
+  "portsAttributes": {
+    "5080": { "label": "MerlinOps API (local)", "onAutoForward": "silent", "requireLocalPort": true },
+    "3030": { "label": "Slidev (Mission Control)", "onAutoForward": "openBrowser", "requireLocalPort": true }
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "Vue.volar",
+        "ms-playwright.playwright",
+        "ms-vscode.powershell",
+        "hashicorp.terraform",
+        "ms-python.python",
+        "EditorConfig.EditorConfig"
+      ]
+    },
+    "codespaces": {
+      "openFiles": ["docs/quickstart.md"]
+    }
+  },
+  "remoteUser": "vscode"
+}
