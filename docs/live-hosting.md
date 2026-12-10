@@ -186,7 +186,7 @@ Two other sessions were warned first. One was testing reviews on the live API, s
 
 | Check (2026-12-10, about 11:29 UTC) | Result |
 | --- | --- |
-| Revision `--0000009`, image `20261210-5698973` | Healthy, 100 % of traffic. `--0000008` was still active at 0 % |
+| Revision `--0000009`, image `20261210-5698973` | Healthy, 100 % of traffic. `--0000008` was briefly still active at 0 %; the app is in single-revision mode, so the platform then deactivated it (checked later: inactive, stopped, 0 replicas). No manual deactivation was needed |
 | Script smoke test | `/health` 200, `/api/config` 404, A2A card 200 advertising this app, anonymous A2A call 401 |
 | From outside, without a token | `…/a2a/.well-known/agent.json` 200; `POST …/a2a`, `POST …/mission` and `GET …/missions/pending-review` 401 |
 | A2A mission from the test pane (draft agent, `MerlinOps-A2A-Endpoint`) | `incident-policy-block` returned DENY (`INCIDENT_RETRY_LIMIT`, `BLOCKED`, `humanApproval: NOT_REQUESTED`); `POST …/a2a` 200 served by `--0000009` |
