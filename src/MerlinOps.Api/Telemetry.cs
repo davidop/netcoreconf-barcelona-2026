@@ -9,7 +9,8 @@ namespace MerlinOps.Api;
 /// <summary>
 /// OpenTelemetry for delegated missions. Spans and metrics carry scenario, decision, status and model
 /// evidence only: never the caller's object ID, correlation ID, tokens, prompts or model text.
-/// Export to Application Insights happens only when a connection string is configured.
+/// Export to Application Insights happens only when a connection string is configured, and to the local Aspire
+/// dashboard only when the OTLP endpoint is loopback.
 /// </summary>
 public static class MerlinOpsTelemetry
 {
@@ -53,6 +54,48 @@ public static class MerlinOpsTelemetry
             .UseAzureMonitor(options => options.ConnectionString = connectionString)
             .WithTracing(tracing => tracing.AddSource(SourceName, FoundrySourceName, WorkflowSourceName))
             .WithMetrics(metrics => metrics.AddMeter(SourceName, FoundrySourceName));
+        return true;
+    }
+
+    /// <summary>Set by the Aspire AppHost for its local dashboard; also read by the OTLP exporter itself.</summary>
+    public const string OtlpEndpointKey = "OTEL_EXPORTER_OTLP_ENDPOINT";
+
+    private static readonly string[] SignalEndpointKeys = ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"];
+
+    /// <summary>True only for an absolute http(s) URI whose host is localhost or a loopback IP.</summary>
+    public static bool IsLoopbackOtlpEndpoint(string? endpoint)
+    {
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)) return false;
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return false;
+        return uri.IsLoopback;
+    }
+
+    /// <summary>
+    /// Local Aspire dashboard export (docs/aspire-dashboard.md). Wires OTLP traces and metrics for the same sources
+    /// as Application Insights, but only when every configured OTLP endpoint is loopback: a remote collector is
+    /// ignored (fail-closed) so this path can never ship telemetry off the machine without a security review.
+    /// Logs are not exported. Returns whether it wired the exporter.
+    /// </summary>
+    public static bool AddLocalOtlpExportIfConfigured(WebApplicationBuilder builder)
+    {
+        if (!IsLoopbackOtlpEndpoint(builder.Configuration[OtlpEndpointKey])) return false;
+        foreach (var key in SignalEndpointKeys)
+        {
+            var value = builder.Configuration[key];
+            if (!string.IsNullOrWhiteSpace(value) && !IsLoopbackOtlpEndpoint(value)) return false;
+        }
+
+        // The Azure Monitor distro already instruments requests; adding it twice would duplicate request spans.
+        var azureMonitorWired = !string.IsNullOrWhiteSpace(builder.Configuration[ConnectionStringKey]);
+        builder.Services.AddOpenTelemetry()
+            .WithTracing(tracing =>
+            {
+                tracing.AddSource(SourceName, FoundrySourceName, WorkflowSourceName);
+                if (!azureMonitorWired)
+                    tracing.AddAspNetCoreInstrumentation(o => o.Filter = context => !context.Request.Path.StartsWithSegments("/health"));
+                tracing.AddOtlpExporter();
+            })
+            .WithMetrics(metrics => metrics.AddMeter(SourceName, FoundrySourceName).AddOtlpExporter());
         return true;
     }
 }

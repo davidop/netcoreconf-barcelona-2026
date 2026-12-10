@@ -26,11 +26,13 @@ git pull --ff-only origin main
 ./tools/conference-preflight.ps1
 ```
 
-Terminal A:
+Terminal A (la API bajo Aspire, con el dashboard que se usa en el acto 1, minuto 19–20):
 
 ```powershell
-dotnet run --project src/MerlinOps.Api
+dotnet run --project src/MerlinOps.AppHost
 ```
+
+Si el AppHost no arranca, usar `dotnet run --project src/MerlinOps.Api`: Slidev funciona igual y en el acto 1 se enseña la captura del dashboard. **No arrancar las dos a la vez**, porque ambas usan `localhost:5080`.
 
 Terminal B:
 
@@ -77,6 +79,22 @@ Las misiones de Copilot Studio se evalúan en la **API desplegada**; el panel #1
 
 Abrir Slidev en `http://localhost:3030`. La charla sigue un hilo: **problema → solución → demo → cada caso con su respuesta → demos → gracias**. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**; el problema: casos de Érika **#4** y las tres preguntas que comparten **#5**; la solución: MerlinOps **#6**, arquitectura y «¿razonar o workflow?» **#7**, «el modelo explica, la política decide» **#8** y una incidencia de Teams a la traza **#9**; el ciclo **#10**, Replay de reserva **#11**, comparador MAF real local **#12**, gobernanza **#13**, rollback **#14**, vuelta al ciclo **#15**; cada caso, su respuesta **#16**; qué hacer el lunes **#17**, demos y QR al repositorio **#18** y gracias con el QR de valoración de la sesión **#19**. No hay anexo: todo va antes de «Gracias».
 
+### Dashboard de Aspire en local (acto 1, minuto 19–20)
+
+**Va en el acto 1, en #12, justo después de que Érika ejecute v1 vs v2 (minuto 19–20, 45–60 s, David).** Decidido el 10/12; **pendiente de ensayo**. Detalles técnicos y límites en [dashboard de Aspire](aspire-dashboard.md).
+
+- **Qué aporta:** la traza de la ejecución local **al momento**, sin los cinco minutos de espera de Application Insights. Tras `POST /api/incident/compare` se ven en cascada los workflows `incident-guardians-v1` y `incident-guardians-v2`: IncidentPlanner y los cuatro Guardianes. Es la prueba de «cuatro Guardianes en un grafo MAF real». Para un público de .NET, el dashboard de Aspire es reconocible.
+- **Arranque:** la terminal A arranca el AppHost (ver arriba). La API sigue en `localhost:5080`, así que Slidev y `-ExerciseLocal` no cambian.
+- **No suma tiempo:** sustituye parte de la lectura de David en el acto 1; el acto sigue en 15–22.
+- **Calentar la API antes de salir a escena (David):** con el AppHost en marcha, ejecutar una vez la comparación (`./tools/conference-preflight.ps1 -ExerciseLocal` o ▶ en #12). Así la primera ejecución en escena no paga el arranque en frío. Aun así, no comparar duraciones.
+- **Qué decir y qué no:**
+  - Los datos son **sintéticos** y la ejecución es local.
+  - **No comparar las duraciones de v1 y v2**: v1 se ejecuta primero y paga el arranque en frío. No es una mejora.
+  - Las «9 → 4 llamadas» no son spans.
+  - El chip «Live run» del dashboard significa que el AppHost está en marcha, no el modo LIVE.
+  - Las misiones del acto 2 no aparecen aquí: van a la API desplegada y a Application Insights.
+- **Antes de proyectar (David):** abrir la URL de inicio de sesión que imprime la consola en una ventana aparte, cerrar el aviso de actualización de Aspire y quedarse en «Seguimientos». **No abrir la ficha del recurso**: muestra la ruta local del proyecto con la carpeta del usuario. No revelar las variables de entorno. Captura de respaldo del waterfall: `slides/public/captures/aspire-trace.png` (registrada en `slides/data/captures.json`). Con Slidev en marcha, también se abre en `http://localhost:3030/captures/aspire-trace.png`.
+- **Ensayo:** el cambio Slidev → dashboard → Slidev, con el tiempo cronometrado y la legibilidad del waterfall en el proyector.
 
 ## Frases de Érika: estado
 
@@ -141,6 +159,13 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 **Érika, al pulsar ▶ (borrador):** «Misma incidencia, mismas pruebas. Lanzo la versión actual y la mejorada, y que hablen los datos».
 
 **David:** lee la evidencia y enseña la correlación y la calidad con el mismo incidente `INC-2042`.
+
+**David, minuto 19–20, en el dashboard de Aspire (45–60 s; [detalles](#dashboard-de-aspire-en-local-acto-1-minuto-1920)):** cambia a la ventana de «Seguimientos» y abre la traza `POST /api/incident/compare`.
+
+- **Qué dice (borrador):** «Esto es lo que acaba de pasar, al momento: el mismo grafo de Guardianes de Agent Framework, primero con v1 y luego con v2. Datos sintéticos, en este portátil. En la nube esta misma traza tarda unos cinco minutos en llegar; por eso, la misión del acto 2 la buscaremos al final».
+- **Qué no dice:** no compara las duraciones de v1 y v2 ni presenta las «9 → 4 llamadas» como spans.
+- **Después:** vuelve a Slidev.
+- **Respaldo:** si el dashboard no está disponible, enseña la captura `aspire-trace` y dice que es de un ensayo, no de esta ejecución.
 
 **Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; en #12 no interviene Foundry. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
 
@@ -226,7 +251,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 | 3–8 | #4–#5 · el problema | Cuenta sus casos, de menos a más, y lo que tienen en común | Pregunta qué falta en cada caso |
 | 8–13 | #6–#9 · la solución | Qué delegar y cómo comprobarlo; el recorrido desde Teams | Motor, arquitectura y «el modelo explica, la política decide» |
 | 13–15 | #10 | Presenta los tres actos; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
-| 15–22 | #12 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local |
+| 15–22 | #12 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local; minuto 19–20, la traza en el dashboard de Aspire |
 | 22–28 | Agente (modo A parcial) + #13 (respaldo #12) | Pide ocho reintentos al agente en directo y luego el resultado | Anota el `traceId`, avisa del retraso de unos cinco minutos y revela el DENY |
 | 28–33 | #12 + #14 | Pide prueba de recuperación y lanza el rollback | Comprueba que la huella coincide (SHA-256) |
 | 33–38 | #15 (Replay #11 solo si conviene) | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual; publicación |

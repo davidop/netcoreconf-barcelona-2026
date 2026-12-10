@@ -7,7 +7,7 @@ const load = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf
 test('Cada captura declarada es real o está marcada como pendiente', () => {
   const captures = JSON.parse(load('../data/captures.json'))
   assert.deepEqual(captures.map(c => c.id).sort(),
-    ['appinsights-deny', 'evaluate-compare', 'mission-pass-review', 'publish-history'])
+    ['appinsights-deny', 'aspire-trace', 'evaluate-compare', 'mission-pass-review', 'publish-history'])
   for (const c of captures) {
     assert.ok(c.alt.length >= 20, 'Alt demasiado corto: ' + c.id)
     assert.ok(['pending', 'captured'].includes(c.status), 'Estado no válido: ' + c.id)
@@ -66,6 +66,20 @@ test('Application Insights y la misión PASS son capturas reales y lo dicen', ()
   assert.match(pass.alt, /AWAITING_HUMAN_REVIEW/)
   assert.match(pass.alt, /NOT_REQUESTED/)
   assert.match(pass.alt, /generada por el modelo/)
+})
+
+test('La traza del dashboard de Aspire es real, local y no presume de rendimiento', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'aspire-trace')
+  assert.equal(c.status, 'captured')
+  assert.equal(c.owner, 'david')
+  assert.match(c.alt, /dashboard de Aspire/)
+  assert.match(c.alt, /incident-guardians-v1/)
+  assert.match(c.alt, /incident-guardians-v2/)
+  assert.match(c.alt, /datos sintéticos/)
+  assert.match(c.alt, /en local/)
+  // Durations are warm-up and local process time, never an improvement claim.
+  assert.match(c.alt, /duraciones no son una mejora/)
+  assert.doesNotMatch(c.alt, /más rápid|ahorr|reducci/)
 })
 
 test('La puerta de publicación es una captura real y no presume de historial', () => {
