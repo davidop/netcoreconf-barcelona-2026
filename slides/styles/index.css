@@ -108,6 +108,25 @@
 .arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:77%;}
 .arch-grid div{border-radius:8px;padding:.5rem;text-align:center;font-size:.76rem}
 
+/* #5: architecture next to the "reason or workflow?" box. */
+.arch-reason{display:grid;grid-template-columns:1fr 32%;gap:1rem;align-items:center}
+.arch-reason .arch-node,.arch-reason .arch-grid{width:100%}
+.reason-box{border:1px solid var(--nc-warm);border-radius:14px;padding:1rem}
+.reason-box h2{font-size:1.15rem;margin:0 0 .5rem;color:var(--nc-warm)}
+.reason-box p{font-size:.82rem;margin:.3rem 0}
+.reason-box .reason-rule{font-weight:700;color:var(--nc-pink);margin-top:.7rem}
+
+/* #6 and #11: the governance loop and its captures. */
+.loop{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;list-style:none;padding:0;margin:1rem 0 .8rem;counter-reset:step}
+.slidev-layout ol.loop{list-style:none;padding:0}
+.slidev-layout ol.loop li{margin:0}
+.loop li{position:relative;border:1px solid var(--nc-muted);border-radius:10px;padding:1.3rem .3rem .5rem;text-align:center;font-size:.78rem;font-weight:700}
+.loop li span{position:absolute;top:.25rem;left:0;right:0;font-size:.6rem;color:var(--nc-pink);letter-spacing:.04em}
+.loop li.loop-act{border-color:var(--nc-warm)}
+.loop-captures{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:.6rem}
+.loop-captures>div{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
+.approval-note{margin-top:1rem;font-weight:700;color:var(--nc-warm)}
+
 /* Kept left of the event logo, which reaches below the header rule. */
 .demo-context{font-size:.7rem;line-height:1.35;color:var(--nc-text-2);max-width:740px;margin:0 0 .4rem}
 

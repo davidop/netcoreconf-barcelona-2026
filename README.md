@@ -54,7 +54,7 @@ La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (
 <table><tr>
 <td align="center"><img src="assets/brand/microsoft-mark.svg" alt="Microsoft ecosystem mark" height="42"/><br/><sub>Microsoft ecosystem</sub></td>
 <td align="center"><img src="assets/brand/dotnet.svg" alt=".NET" height="42"/><br/><sub>.NET 10</sub></td>
-<td align="center"><img src="assets/brand/azure.svg" alt="Azure" height="42"/><br/><sub>Azure (future)</sub></td>
+<td align="center"><img src="assets/brand/azure.svg" alt="Azure" height="42"/><br/><sub>Azure (dev tenant)</sub></td>
 <td align="center"><img src="assets/brand/github.svg" alt="GitHub" height="42"/><br/><sub>GitHub Actions</sub></td>
 <td align="center"><img src="assets/brand/vue.svg" alt="Vue" height="42"/><br/><sub>Slidev / Vue</sub></td>
 <td align="center"><img src="assets/brand/terraform.svg" alt="Terraform" height="42"/><br/><sub>Terraform (opt-in)</sub></td>
@@ -103,7 +103,7 @@ Copilot Studio agent definitions have a separate, versioned **Power Platform ALM
 
 ## 🧑‍🚀 Three MerlinOps missions — same synthetic incident
 
-**Conference protagonist:** MerlinOps improves **its own** incident-resolution workflow. The first local slice executes real MAF Guardian orchestration; cloud model reasoning and Copilot Studio delegation are **not yet wired**.
+**Conference protagonist:** MerlinOps improves **its own** incident-resolution workflow. The engine runs real MAF Guardian orchestration. Since 2026-12-09 a Copilot Studio agent also sends the same synthetic incident to the hosted API, where a Foundry model explains the deterministic decision without changing it; Érika's own connection is still pending and workflow self-generation is not built ([status](docs/status.md)).
 
 | Mission | Question from Érika | What the current local engine proves |
 |---|---|---|

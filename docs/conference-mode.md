@@ -13,7 +13,7 @@
 
 **Érika es experta en Copilot Studio, no principiante en su especialidad.** Interpreta a «la aprendiz» de la *ingeniería interna* de MerlinOps: plantea el caso de uso y la experiencia Copilot, define qué se debe delegar, qué evidencia funcional es útil, cómo evitar filtraciones y cuándo una mejora es aceptable para una empresa.
 
-**Érika ejecuta la demo en Slidev**: propone cada mejora y pulsa ▶ en el panel #8 en los tres actos, sin aprobar nunca su propia propuesta. Son clics en la presentación: no tiene que memorizar ni ejecutar comandos de Terraform, .NET o SDK.
+**Érika ejecuta la demo en Slidev**: propone cada mejora y la lanza; en los actos 1 y 3 pulsa ▶ en el panel #8 y, desde el 9/12, en el acto 2 se la pide al agente de Copilot Studio con su propia conexión (respaldo: ▶ en #8). Nunca aprueba su propia propuesta. Son clics en la presentación: no tiene que memorizar ni ejecutar comandos de Terraform, .NET o SDK.
 
 **David interpreta a Merlín**: prepara el entorno (API y preflight), lee la evidencia, explica .NET 10/MAF, los cuatro Guardianes, la instrumentación, los Quality Gates, la política y el rollback, revela el `DENY` y toma el control solo para pasar a Replay. La conversación escénica es entre dos especialistas complementarios, no «maestro técnico frente a novata».
 
@@ -46,7 +46,7 @@ La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es
 | Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #8: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
 | Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #8: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
 
-**En modo A parcial**, los actos 1 y 2 empiezan en el agente de Copilot Studio de Érika: envía la mejora y lee `PASS` → `AWAITING_HUMAN_REVIEW`; envía los ocho reintentos y lee `DENY` → `BLOCKED`. Después, el mismo caso en #8. Esas misiones se evalúan en la API desplegada y las de #8 en la API local: son ejecuciones distintas del mismo motor y así se dice. El acto 3 solo se hace en #8.
+**En modo A parcial**, solo el acto 2 empieza en el agente de Copilot Studio de Érika: envía los ocho reintentos y lee `DENY` → `BLOCKED`, con su propia conexión. La misión `PASS` → `AWAITING_HUMAN_REVIEW` del acto 1 se enseña como captura en #11. Las misiones del agente se evalúan en la API desplegada y las de #8 en la API local: son ejecuciones distintas del mismo motor y así se dice. Los actos 1 y 3 se hacen en #8. Si el agente falla, el acto 2 también se hace en #8.
 
 El cuarto escenario `incident-missing-evidence` es una **reserva** para preguntas, no un cuarto acto. Slidev #7 es el **Replay** de emergencia; no alternar #7/#8 constantemente durante la historia.
 
@@ -55,7 +55,7 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 | Nivel | Qué se puede mostrar | Qué se debe declarar |
 |---|---|---|
 | **A — FULL LIVE objetivo (NO CONECTADO actualmente)** | Copilot Studio delegado a MAF autenticado, inferencia real Foundry, eventos emitidos durante la ejecución, tokens/latencia/costes medidos, revisión humana backend. | Solo «LIVE» cuando hayan pasado E2E, gates de identidad, presupuestos autorizados, trazabilidad, pruebas negativas, caída de red y fallback. |
-| **A parcial — Copilot Studio y Foundry conectados, sin eventos en directo (verificado el 9/12 desde el panel de prueba, Microsoft 365 Copilot y Teams)** | El agente de Érika envía la incidencia a la API de MerlinOps desplegada, autenticado con Entra y su identidad, y lee la decisión técnica, el resultado y el estado de aprobación. Evaluación MAF con datos sintéticos; un modelo de Foundry explica la decisión ya tomada. | «LIVE · Datos sintéticos». La explicación se presenta como «generada por el modelo» y no decide nada. Sin métricas de coste. Un `PASS` queda pendiente de revisión humana. Si ese día el modelo no responde, la decisión llega igual, sin explicación. Solo si la conexión de Érika funcionó ese día. |
+| **A parcial — Copilot Studio y Foundry conectados, sin eventos en directo (verificado el 9/12 con la conexión de David desde el panel de prueba, Microsoft 365 Copilot y Teams; pendiente con la de Érika)** | En el acto 2, el agente de Érika envía la incidencia a la API de MerlinOps desplegada, autenticado con Entra y su identidad, y lee la decisión técnica, el resultado y el estado de aprobación. Evaluación MAF con datos sintéticos; un modelo de Foundry (`gpt-5-mini`) explica la decisión ya tomada. | «LIVE · Datos sintéticos». La explicación se presenta como «generada por el modelo» y no decide nada. Sin métricas de coste. Un `PASS` queda pendiente de revisión humana. Si ese día el modelo no responde, la decisión llega igual, sin explicación. Solo si la conexión de Érika funcionó ese día. |
 | **B — Copilot Studio real + MAF local, no conectados** | Una conversación real con agente existente y luego motor local de MAF en otra aplicación. | «Son dos experiencias independientes; la delegación entre ellas aún no funciona». |
 | **C — MAF local con datos sintéticos** | Workflow MAF de Guardianes deterministas, comparación de versiones predefinidas, política y reversión de archivo local. | «REAL LOCAL · SIMULATED». Los datos de negocio son ficticios; no modelos Foundry. |
 | **D — Replay offline** | Datos `slides/data/replay.json` versionados sin ejecutar API. | «REPLAY · SYNTHETIC». No confundir eventos reproducidos con SSE genuino durante una ejecución. |
@@ -66,21 +66,24 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 
 ## Cronograma escénico
 
+Revisado el 9/12/2026 para seguir el ciclo de gobernanza de la sinopsis ([diseño](superpowers/specs/2026-12-09-talk-synopsis-alignment-design.md)).
+
 | Min | Escena | Érika | David |
 |---|---|---|---|
 | 0–5 | #1, #2, #3 | Problema empresarial y UX de Copilot | Personajes, metáfora de Merlín |
-| 5–11 | #4–#6 | Qué pediría al agente, delegación, datos y confianza | Explica cuatro Guardianes, MAF y arquitectura objetivo |
-| 11–24 | Copilot Studio (modo A parcial) + #8, acto 1 | Expone criterios de éxito, envía la mejora desde su agente y ejecuta v1/v2 | Lee el PASS pendiente de revisión y qué ha mejorado; distingue medición local de coste cloud |
-| 24–31 | Copilot Studio (modo A parcial) + #8 + #9, acto 2 | Propone ocho reintentos y lanza el caso | Revela el DENY y explica Policy-as-Code |
-| 31–37 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
-| 37–42 | #11, #7 solo si fallback | Interpreta impacto para adopción y seguridad | Muestra pruebas, estado de conexiones |
-| 42–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
+| 5–8 | #4–#5 | Qué pediría al agente, delegación, datos y confianza | Guardianes, MAF, «¿razonar o workflow?» |
+| 8–11 | #6 | El ciclo; captura real de Evaluate | Captura real de Application Insights |
+| 11–20 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
+| 20–27 | Agente (modo A parcial) + #9, acto 2 | Pide ocho reintentos al agente con su conexión y luego el resultado | Anota el `traceId` (la telemetría tarda unos cinco minutos) y revela el DENY |
+| 27–33 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
+| 33–40 | #11–#12 | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual («aquí no está construido»), puerta de publicación (último guardado y última publicación), qué hacer el lunes |
+| 40–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
 
 ## Checkpoints antes del sábado 12 de diciembre
 
 - [ ] **7 dic.** David actualiza el clon, ejecuta `tools/conference-preflight.ps1` (sin cloud) y revisa recursos. Érika aprueba sus textos y estilo.
 - [ ] **8 dic.** Ejecutar los tres escenarios con `-ExerciseLocal`, probar proyección, QR, 3D estático y salida PDF/HTML alternativa.
-- [ ] **9 dic.** Érika prueba su entorno Copilot Studio **existente** sin cambios de configuración. Elegir A/B/C/D según evidencias; si se necesita configurar cloud, pedir autorización específica aparte. **Hecho por David el 9/12** (con confirmación para cada cambio): agente conectado a la API y publicado solo para los ponentes. **Falta:** que Érika lo pruebe con su conexión y desde su canal para poder elegir el modo A parcial.
+- [ ] **9 dic.** Érika prueba su entorno Copilot Studio **existente**. **Hecho por David el 9/12** (con confirmación para cada cambio): agente conectado a la API y publicado para los ponentes. **Falta:** que Érika cree su propia conexión al conector la primera vez que usa el agente (es un inicio de sesión suyo, no un cambio de configuración de David) y lo pruebe desde su canal para poder elegir el modo A parcial. Elegir A/B/C/D según evidencias; si se necesita configurar cloud, pedir autorización específica aparte.
 - [ ] **10 dic.** Ensayo completo de 45 minutos con cronómetro; clasificar bloqueos P0. Corregir texto, tiempos y contrastes.
 - [ ] **11 dic.** Segundo ensayo con red desconectada, reset y backup offline, sonido/HDMI, roles y fallback. Conservar acta de resultados.
 - [ ] **12 dic.** Preflight de portátil y salida a escenario según nivel demostrado, sin cambios cloud improvisados. En modo A parcial, Érika hace una misión de prueba con su cuenta antes de salir.
@@ -88,4 +91,13 @@ El cuarto escenario `incident-missing-evidence` es una **reserva** para pregunta
 
 **Puertas de salida:** calidad y seguridad de los tres escenarios, permisos de uso de assets del organizador, accesibilidad evaluada en navegador (el baseline documental no basta), vista 16:9, consentimiento para cualquier dato real y pruebas **del último commit**. El anfitrión no debe exponer tokens, rutas privadas, tenants ni API localhost a Internet.
 
-La invitación antigua de Sessionize (24/10) empleó un título distinto. Se ha elegido mantener el actual, pero eso **no verifica** que la ficha pública o la sinopsis actual hayan sido actualizadas.
+## Sinopsis publicada en Sessionize
+
+Comprobada el 9/12/2026 en la ficha de ponente: título «El aprendiz de agente: magia, telemetría y gobernanza bajo control 🪄», formato sesión, nivel **Intermedio**, aceptada. En resumen, la sinopsis promete:
+
+1. Convertir ejecuciones reales en mejoras medibles, inspirándose en las novedades de self-learning de Copilot Studio y con la gobernanza dentro del proceso.
+2. Una demo con Copilot Studio y Azure Application Insights: investigar el comportamiento del agente, detectar pasos repetitivos y comparar versiones por calidad, latencia y consumo.
+3. Criterio para decidir cuándo dejar razonar al agente y cuándo convertir una secuencia en workflow.
+4. Supervisión humana, permisos, trazabilidad y versionado: evaluar una mejora, aprobar su publicación y volver atrás cuando falla.
+
+Cómo lo cubre la charla: punto 1 como «mejora supervisada inspirada en self-learning» (no se afirma self-learning nativo); punto 2 con capturas reales de Evaluate y Application Insights en #6 y el acto 2 en directo desde el agente; punto 3 en #5; punto 4 con DENY, rollback local y la aprobación contada tal cual en #11.

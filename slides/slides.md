@@ -55,7 +55,7 @@ layout: default
 
 <SpeakerCue erika="propone el caso de uso y los criterios de éxito" david="explica la arquitectura y comprueba las evidencias" />
 
-<!-- Nota para ponentes: “aprendiz” alude al motor de ingeniería de MerlinOps; Érika es experta en M365 Copilot y Copilot Studio. -->
+<!-- Nota para ponentes: diálogo alternado. «Aprendiz» se refiere al motor de ingeniería de MerlinOps; Érika es experta en M365 Copilot y Copilot Studio: propone cada mejora y la ejecuta. Que se note por lo que cuenta y hace, no decirlo. El público no interactúa con la infraestructura. -->
 
 ---
 layout: default
@@ -87,37 +87,60 @@ layout: default
 
 # La arquitectura detrás del hechizo
 
+<div class="arch-reason">
 <div class="architecture">
-  <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>A2A preferido / REST protegido (PENDIENTE)</small></div>
+  <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>Agente en Teams y Microsoft 365 Copilot · conector con Entra</small></div>
   <div class="arch-arrow">↓ misión de incidencias</div>
-  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Orquestación real local, workflows v1/v2</small></div>
+  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos</small></div>
   <div class="arch-grid">
     <div>📈 Telemetry</div><div>💶 FinOps</div><div>🧪 Quality</div><div>🛡️ Governance</div>
   </div>
-  <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry · Modelos principal + respaldo</span><br><small>Inferencia real PENDIENTE DE VALIDAR</small></div>
-  <div class="arch-arrow">↓ Policy-as-Code y Quality Gates en .NET</div>
+  <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry</span><br><small>gpt-5-mini explica la decisión · no decide</small></div>
+  <div class="arch-arrow">↓ trazas en Application Insights</div>
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>
+<div class="reason-box">
+  <h2>¿Razonar o workflow?</h2>
+  <p><b>v1</b> · pasos repetidos, como cuando se decide cada vez · 9 llamadas</p>
+  <p><b>v2</b> · secuencia fija · 4 llamadas</p>
+  <p class="reason-rule">El modelo explica, la regla decide.</p>
+  <small>Ilustrativo · secuencias sintéticas predefinidas</small>
+</div>
+</div>
 
-<SpeakerCue erika="explica delegación, calidad y privacidad" david="explica MAF local y Foundry pendiente" />
+<p class="footnote"><b>Pendiente:</b> conexión de Érika · medición de coste · eventos en directo · aprobación humana.</p>
 
-<!-- Las rutas LIVE no se han comprobado. La demo local utiliza adaptadores deterministas. -->
+<SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
+
+<!-- Estado a 9/12 (docs/status.md): el agente publicado llama a la API desplegada por el conector REST con Entra; verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot. En la API desplegada, gpt-5-mini explica cada decisión ya tomada por la política; no la cambia. En #8 (API local) no interviene Foundry. Datos sintéticos. Pendiente: conexión de Érika y prueba del 403, coste del modelo, eventos en directo y aprobación humana. A2A no construido. -->
 
 ---
 layout: default
 ---
 
-# Los tres hechizos
+# El ciclo
 
-<div class="triple">
-  <div class="scenario-card"><h2>01 · Menos vueltas</h2><p>Compara v1 y v2 con las mismas evidencias.</p><strong>MAF LOCAL</strong></div>
-  <div class="scenario-card"><h2>02 · Hasta aquí</h2><p>Bloquea una propuesta que supera el límite de reintentos.</p><strong>DENY EN .NET</strong></div>
-  <div class="scenario-card"><h2>03 · Vuelta a terreno seguro</h2><p>Demuestra la restauración de la versión local anterior.</p><strong>ROLLBACK LOCAL</strong></div>
+<ol class="loop">
+  <li>Medir</li>
+  <li>Proponer</li>
+  <li class="loop-act"><span>Acto 1</span>Evaluar</li>
+  <li class="loop-act"><span>Acto 2</span>Reglas</li>
+  <li>Aprobar</li>
+  <li>Publicar</li>
+  <li>Vigilar</li>
+  <li class="loop-act"><span>Acto 3</span>Volver atrás</li>
+</ol>
+
+<div class="loop-captures">
+  <div><b>Evaluar en Copilot Studio</b><CaptureFrame id="evaluate-compare" /></div>
+  <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
 </div>
 
-<div class="slide-caption">Evidencias sintéticas; comparación y restauración en local. No son métricas de facturación.</div>
+<div class="slide-caption">Mejora supervisada · datos sintéticos</div>
 
-<SpeakerCue erika="presenta los tres actos" david="explica qué prueba cada uno" />
+<SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
+
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Érika presenta la captura de Evaluate: instrucciones publicadas (v1) frente a borrador (v2), sin publicar. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default
@@ -125,13 +148,13 @@ layout: default
 
 # Mission Control
 
-<div class="demo-context">Seleccionad un escenario y recorred la secuencia. El modo inicial es REPLAY de un dataset sintético versionado.</div>
+<div class="demo-context">Repetición de una ejecución grabada · datos sintéticos.</div>
 
 <MissionControl />
 
 <SpeakerCue erika="interpreta el resultado para el usuario" david="opera Replay solo en contingencia" />
 
-<!-- Escena principal. Alternar la explicación de eventos y Quality Gates. En dev se puede ejecutar SIMULATED vía SSE. -->
+<!-- Replay de reserva: dataset sintético versionado, no una ejecución actual. Seleccionar un escenario y recorrer la secuencia. Alternar la explicación de eventos y Quality Gates. En dev se puede ejecutar SIMULATED vía SSE. -->
 
 ---
 layout: default
@@ -145,7 +168,7 @@ layout: default
 
 <SpeakerCue erika="presenta el objetivo Copilot y ejecuta v1/v2" david="enseña trazas y 9 → 4" />
 
-<!-- ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación. ÉRIKA pulsa ▶ en cada acto. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. El flujo v2 actual es predefinido, NO autogenerado. Full LIVE Copilot/Foundry NO CONECTADO. -->
+<!-- ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación, y pulsa ▶ en los actos 1 y 3 (en el 2 solo si falla el agente). Nunca aprueba su propia propuesta. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. Este panel usa la API local: aquí no intervienen Copilot Studio ni Foundry. El flujo v2 es predefinido, no autogenerado. -->
 
 ---
 layout: default
@@ -158,7 +181,7 @@ layout: default
   <div>
     <h2>Fail closed</h2>
     <p>Riesgo crítico detectado → bloqueo inmediato. Sin despliegue y sin excepción implícita.</p>
-    <p>GitHub Policy-as-Code → evaluación determinista en backend → auditoría → alternativas seguras.</p>
+    <p>Políticas YAML evaluadas en .NET → decisión determinista en backend → auditoría → alternativas seguras.</p>
   </div>
 </div>
 
@@ -175,49 +198,52 @@ layout: default
 <div class="split-flow">
   <div class="big-word rollback">↩</div>
   <div>
-    <h2>Quality Gate + Restauración local verificable</h2>
-    <p>Se activa v2 en un manifiesto de pruebas local → degradación sintética → Quality Gate → restauración de v1 → comprobación SHA-256.</p>
-    <p><strong>SIMULATED:</strong> el incidente es ficticio. La restauración del archivo es real y local; nunca un rollback de Azure.</p>
+    <h2>Puerta de calidad + vuelta atrás verificable</h2>
+    <p>Se activa v2 → la calidad cae → la puerta lo detecta → vuelve v1 → la huella coincide con la original.</p>
+    <p>Incidente simulado · la vuelta atrás es real, sobre el manifiesto local, no en Azure.</p>
   </div>
 </div>
 
-<SpeakerCue erika="exige recuperar la confianza y lanza el rollback" david="comprueba la restauración y el SHA-256" />
+<SpeakerCue erika="exige recuperar la confianza y lanza el rollback" david="comprueba que la huella coincide" />
+
+<!-- Detalle técnico: se restaura el manifiesto local del workflow de v2 a v1 y se comprueba su SHA-256. -->
 
 ---
 layout: default
 ---
 
-# ¿Cómo probamos que ha mejorado?
+# Vuelta al ciclo
 
-<div class="metrics-line">
-  <div><strong>9 → 4</strong><small>Llamadas locales contadas (fixture)</small></div>
-  <div><strong>55,6%</strong><small>Reducción de llamadas en el caso sintético</small></div>
-  <div><strong>4/4</strong><small>Guardianes MAF completados</small></div>
+<div class="loop-captures">
+  <div><b>PASS no es aprobación</b><CaptureFrame id="mission-pass-review" /></div>
+  <div><b>La puerta real: publicar</b><CaptureFrame id="publish-history" /></div>
 </div>
 
-<p><b>Tiempo de proceso</b>: medido localmente en cada ejecución; no representa latencia cloud.</p>
-<p><b>Foundry</b>: tokens, coste y latencia solo cuando la inferencia real esté conectada y verificada. Presupuesto objetivo: 115 €/mes.</p>
+<p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. No incluida en esta demo.</p>
+<p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
 
-<SpeakerCue erika="interpreta el valor y la adopción" david="presenta medidas locales, sin coste ficticio" />
+<SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
+
+<!-- David busca primero en Application Insights, por su traceId, la misión DENY del acto 2 (la ingesta tarda unos cinco minutos; si sale vacía, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Historial de publicación: publicación existente del 9/12, sin publicar de nuevo. -->
 
 ---
 layout: default
 ---
 
-# Qué probar antes de darlo por bueno
+# Qué hacer el lunes
 
 <div class="check-grid">
-  <div>✓ Tests de políticas y escenarios</div>
-  <div>✓ Contratos de eventos</div>
-  <div>✓ Replay sin conexión</div>
-  <div>✓ Accesibilidad + movimiento reducido</div>
+  <div>✓ Una batería de pruebas en Evaluate antes de cada cambio</div>
+  <div>✓ Monitor y Application Insights para medir después</div>
+  <div>✓ Reglas fuera del modelo para lo que no se negocia</div>
+  <div>✓ Publicación con revisión de otra persona</div>
   <div>✓ Conectores protegidos por identidad</div>
-  <div>✓ Ensayo general con contingencia</div>
+  <div>✓ Un plan de vuelta atrás probado</div>
 </div>
 
-<p class="footnote">Las capacidades marcadas como LIVE solo se considerarán verificadas tras un ensayo real autorizado.</p>
-
 <SpeakerCue erika="resume usar, delegar, construir y gobernar" david="PASS técnico nunca autoriza cambios" />
+
+<!-- Lo marcado como LIVE en esta charla solo cuenta como verificado tras un ensayo real autorizado. -->
 
 ---
 layout: default

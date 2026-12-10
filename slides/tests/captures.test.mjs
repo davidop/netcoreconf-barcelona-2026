@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+
+const load = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8')
+
+test('Cada captura declarada es real o está marcada como pendiente', () => {
+  const captures = JSON.parse(load('../data/captures.json'))
+  assert.deepEqual(captures.map(c => c.id).sort(),
+    ['appinsights-deny', 'evaluate-compare', 'mission-pass-review', 'publish-history'])
+  for (const c of captures) {
+    assert.ok(c.alt.length >= 20, 'Alt demasiado corto: ' + c.id)
+    assert.ok(['pending', 'captured'].includes(c.status), 'Estado no válido: ' + c.id)
+    if (c.status === 'captured') {
+      const file = new URL('../public/' + c.file, import.meta.url)
+      assert.ok(existsSync(file) && statSync(file).isFile(), 'Falta ' + c.file)
+      const png = readFileSync(file).subarray(0, 8)
+      assert.deepEqual([...png], [137, 80, 78, 71, 13, 10, 26, 10], 'No es PNG: ' + c.file)
+    }
+  }
+})
+
+test('CaptureFrame etiqueta las capturas y respeta la base de Pages', () => {
+  const vue = load('../components/CaptureFrame.vue')
+  assert.match(vue, /Captura real · entorno de desarrollo · datos sintéticos/)
+  assert.match(vue, /CAPTURA PENDIENTE/)
+  assert.match(vue, /import\.meta\.env\.BASE_URL/)
+})
+
+test('La comparación de Evaluate es una captura real y lo dice', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'evaluate-compare')
+  assert.equal(c.status, 'captured')
+  assert.match(c.alt, /v1/)
+  assert.match(c.alt, /v2/)
+  assert.match(c.alt, /Comparar significado/)
+})
+
+test('Application Insights y la misión PASS son capturas reales y lo dicen', () => {
+  const all = JSON.parse(load('../data/captures.json'))
+  const deny = all.find(x => x.id === 'appinsights-deny')
+  const pass = all.find(x => x.id === 'mission-pass-review')
+  assert.equal(deny.status, 'captured')
+  assert.match(deny.alt, /DENY/)
+  assert.match(deny.alt, /BLOCKED/)
+  assert.match(deny.alt, /LOCAL_SYNTHETIC/)
+  assert.match(deny.alt, /ocult/)
+  assert.equal(pass.status, 'captured')
+  assert.match(pass.alt, /AWAITING_HUMAN_REVIEW/)
+  assert.match(pass.alt, /NOT_REQUESTED/)
+  assert.match(pass.alt, /generada por el modelo/)
+})
+
+test('La puerta de publicación es una captura real y no presume de historial', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'publish-history')
+  assert.equal(c.status, 'captured')
+  assert.match(c.alt, /Última publicación: 17:25/)
+  assert.match(c.alt, /Último guardado: 19:40/)
+  assert.match(c.alt, /no muestra una lista de versiones/)
+})
