@@ -48,7 +48,7 @@ State on 2026-12-09: solid lines work today; the dotted line is NO IMPLEMENTADO.
 A mission enters from Mission Control (local) or from the Copilot Studio agent (hosted API). MAF fans out to the four Guardians; the policy gate turns their results into a decision. **DENY becomes `BLOCKED`. PASS becomes `AWAITING_HUMAN_REVIEW`, never an approval.** On the hosted API, a Foundry model explains the decision afterwards; human approval is not built.
 
 ~~~mermaid
-flowchart LR
+flowchart TB
   CS["Copilot Studio agent<br/>Teams · Microsoft 365 Copilot"] -->|custom connector · Entra ID| API["MerlinOps API<br/>.NET 10"]
   UI["Slidev Mission Control"] -->|REST / SSE| API
   API --> MAF["MAF workflow graph"]
@@ -176,8 +176,6 @@ Running locally costs nothing. A LIVE setup needs an Azure subscription and a Co
 
 ## Talk scenario
 
-![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
-
 **Conference protagonist:** MerlinOps improves **its own** incident-resolution workflow. A concrete synthetic Container Apps diagnostic is used *only as sample data*; no Container App creation is required. This is **supervised improvement inspired by self-learning**, not a claim of Microsoft's native self-learning feature.
 
 Teams that let agents change their own workflows run into the same problems:
@@ -203,6 +201,8 @@ Teams that let agents change their own workflows run into the same problems:
 |---|---|
 | <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/7) |
 | Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 4](https://davidop.github.io/netcoreconf-barcelona-2026/4). |
+
+![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
 
 **Authentic screenshots:** download the test artifacts from the passing [Slidev Browser E2E workflow](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml). Illustrations are never presented as actual captures.
 
