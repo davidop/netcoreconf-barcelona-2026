@@ -20,6 +20,8 @@ jobs:
           python-version: '3.12'
       - name: Validate Markdown references and SVG assets (offline)
         run: python tools/check_docs.py
+      - name: Test the stack diagram font inliner (offline)
+        run: python -m unittest discover -s tests -p 'test_inline_diagram_fonts.py' -v
       - name: Conference assets and runbook preflight (offline, read-only)
         shell: pwsh
         run: ./tools/conference-preflight.ps1

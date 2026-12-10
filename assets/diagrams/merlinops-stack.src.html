@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<!-- Source of assets/diagrams/merlinops-stack.html. %%ICON_*%% and %%FONT_*%% are placeholders that the
-     stack-diagram build step replaces with data URIs; this file does not render on its own.
+<!-- Source of assets/diagrams/merlinops-stack.html. %%FONT_*%% placeholders are replaced by
+     tools/inline_diagram_fonts.py and %%ICON_*%% placeholders by the stack-diagram build step;
+     this file does not render on its own.
      Rebuild steps: docs/diagrams/README.md#stack-diagram-source. Icon provenance: assets/brand/README.md. -->
 <html lang="es">
 <head>
@@ -8,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arquitectura de MerlinOps: camino LIVE previsto y estado real (9 dic 2026)</title>
 <style>
-/* engineered-paper theme (cool near-white, one accent, mono labels)
+/* engineered-paper theme (cool near-white, one accent, DESIGN.md brand type)
  * All colors/fonts flow through the :root tokens — tweak tokens, not scattered values. */
 :root {
   color-scheme: light;
@@ -30,10 +31,9 @@
   /* group palette B — accent-family (repo/tooling groups) */
   --color-accent-soft: oklch(58% 0.20 256 / .45);
   --color-accent-tint: oklch(97% 0.012 256 / .5);
-  /* JP glyphs: name JP faces explicitly — bare sans-serif fallback on Linux picks Chinese-variant CJK */
-  --font-display: "Geist", "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* DESIGN.md type system: Poppins for names and titles, Open Sans for everything read as text */
+  --font-display: "Poppins", "Segoe UI", Arial, sans-serif;
+  --font-body: "Open Sans", "Segoe UI", Arial, sans-serif;
   --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
   --radius-card: 10px; --radius-tile: 12px;
   /* translucent veil behind node label text: matches paper on plain canvas, blends into
@@ -63,11 +63,14 @@
   --color-accent-tint: oklch(28% 0.045 256 / .35);
   --color-veil: oklch(18% 0.012 255 / .78);
 }
-@font-face { font-family:"Geist"; font-style:normal; font-weight:100 900; font-display:swap;
-  src:url(data:font/woff2;base64,%%FONT_DISPLAY%%) format("woff2"); }
-@font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:100 800; font-display:swap;
-  src:url(data:font/woff2;base64,%%FONT_JBM%%) format("woff2"); }
-/* JetBrains Mono reads cramped at 9.5–11px; open every mono label slightly */
+@font-face { font-family:"Poppins"; font-style:normal; font-weight:600; font-display:swap;
+  src:url(data:font/woff2;base64,%%FONT_POPPINS_600%%) format("woff2"); }
+@font-face { font-family:"Poppins"; font-style:normal; font-weight:700; font-display:swap;
+  src:url(data:font/woff2;base64,%%FONT_POPPINS_700%%) format("woff2"); }
+@font-face { font-family:"Open Sans"; font-style:normal; font-weight:400; font-display:swap;
+  src:url(data:font/woff2;base64,%%FONT_OPENSANS_400%%) format("woff2"); }
+@font-face { font-family:"Open Sans"; font-style:normal; font-weight:600; font-display:swap;
+  src:url(data:font/woff2;base64,%%FONT_OPENSANS_600%%) format("woff2"); }
 .kicker, .node .role, .el, .legend, .foot { letter-spacing: 0; }
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { overflow-x: clip; }
@@ -76,11 +79,11 @@ body { background: var(--color-paper); color: var(--color-ink); font-family: var
 
 .head { display:grid; grid-template-columns: 1fr auto; gap: var(--space-lg); align-items:end;
   padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-rule-2); margin-bottom: var(--space-lg); }
-.kicker { font-family: var(--font-mono); font-size: 11px;
+.kicker { font-family: var(--font-display); font-weight: 600; font-size: 12px;
   color: var(--color-accent); margin-bottom: var(--space-sm); }
 h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 4vw, 30px);
   letter-spacing: -0.005em; line-height: 1.2; }
-.lede { max-width: 300px; font-size: 12px; line-height: 1.7; color: var(--color-neutral); padding-bottom: 2px; }
+.lede { max-width: 320px; font-size: 13px; line-height: 1.7; color: var(--color-neutral); padding-bottom: 2px; }
 @media (max-width: 680px) { .head { grid-template-columns: 1fr; align-items:start; } .lede { max-width:none; } }
 
 .scroller { overflow-x: auto; border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); }
@@ -125,7 +128,7 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 
 .tile.bare img { width:60px; height:60px; }
 .tile.bare.res img { width:44px; height:44px; }
 .node .name { font-family: var(--font-display); font-weight:600; font-size:13px; margin-top: var(--space-sm); letter-spacing:0; }
-.node .role { font-family: var(--font-mono); font-size:11px; color: var(--color-muted); margin-top:2px; }
+.node .role { font-family: var(--font-body); font-size:12px; color: var(--color-muted); margin-top:2px; }
 /* veil behind label spans: crossing edges/grid fade behind text; translucent so it
    blends into group tints (a solid paper rectangle looks pasted-on inside tinted groups) */
 .node .name span, .node .role span { background: var(--color-veil); backdrop-filter: blur(1.5px);
@@ -135,12 +138,12 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 .e  { stroke: var(--color-accent); stroke-width:1.6; fill:none; }   /* primary flow */
 .n  { stroke: var(--color-neutral); stroke-width:1.4; fill:none; }  /* internal */
 .dash { stroke-dasharray:4 5; }                                     /* dev / deploy */
-.el { font-family: var(--font-mono); font-size:11px; fill: var(--color-neutral);
+.el { font-family: var(--font-body); font-size:12px; fill: var(--color-neutral);
   paint-order: stroke; stroke: var(--color-paper); stroke-width:4px; stroke-linejoin:round; }  /* halo */
 .el.a { fill: var(--color-accent); }
 
 .legend { display:flex; gap: var(--space-lg); align-items:center; margin-top: var(--space-md);
-  font-family: var(--font-mono); font-size:11px; color: var(--color-muted); flex-wrap:wrap; }
+  font-family: var(--font-body); font-size:12px; color: var(--color-muted); flex-wrap:wrap; }
 .legend .sw { display:inline-block; width:30px; vertical-align:middle; margin-right:6px;
   border-top:1.6px solid var(--color-accent); }
 .legend .sw.n { border-color: var(--color-neutral); border-top-width:1.4px; }
@@ -148,7 +151,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 
 .foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-rule-2);
   display:flex; justify-content:space-between; gap: var(--space-md); flex-wrap:wrap;
-  font-family: var(--font-mono); font-size:11px; color: var(--color-muted); }
+  font-family: var(--font-body); font-size:12px; color: var(--color-muted); }
 .foot a { color: inherit; text-decoration-color: var(--color-rule-2); text-underline-offset: 2px; }
 .foot a:hover { color: var(--color-accent); }
 
@@ -164,10 +167,12 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 .group.plain { border:1.5px solid var(--color-rule-2); background: var(--color-paper-2); }
 .group.plain > .g-label { color: var(--color-ink-2); }
 .node.w152 { width:152px; } .node.w170 { width:170px; }
+/* keep model names whole: a proportional font may otherwise break them at the hyphen */
+.node .role span.nw { white-space:nowrap; background:none; backdrop-filter:none; padding:0; }
 .tile.fill { overflow:hidden; } .tile.fill img { width:58px; height:58px; }
 .tile.pending { border:1.5px dashed var(--color-muted); }
 .legend svg { vertical-align:middle; margin-right:6px; }
-.desc { margin-top: var(--space-lg); font-size:12px; line-height:1.7; color: var(--color-ink-2); max-width: 900px; }
+.desc { margin-top: var(--space-lg); font-size:14px; line-height:1.7; color: var(--color-ink-2); max-width: 900px; }
 .desc summary { cursor:pointer; font-family: var(--font-display); font-weight:600; color: var(--color-ink); }
 .desc summary:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; border-radius:3px; }
 .desc ul { margin: var(--space-sm) 0 0 var(--space-lg); }
@@ -230,14 +235,14 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <path class="n" d="M1500 346 V330 H1184 V346" marker-end="url(#ar)"/>
       <text class="el" x="1420" y="322" text-anchor="middle">imagen</text>
       <path class="e" d="M1124 380 H636" marker-end="url(#ar)"/>
-      <text class="el a" x="800" y="372" text-anchor="middle">delegación · LOCAL_SYNTHETIC</text>
+      <text class="el a" x="770" y="372" text-anchor="middle">delegación · LOCAL_SYNTHETIC</text>
       <!-- telemetry: deployed and verified -->
       <path class="n" d="M1196 400 H1250 V550 H1464" marker-end="url(#ar)"/>
       <text class="el" x="1357" y="542" text-anchor="middle">telemetría</text>
       <!-- Foundry: live in the hosted app (managed identity); the model only explains -->
       <path class="e" d="M636 400 H810 V550 H964" marker-end="url(#ar)"/>
-      <text class="el a" x="885" y="528" text-anchor="middle">explica</text>
-      <text class="el a" x="885" y="541" text-anchor="middle">no decide</text>
+      <text class="el a" x="850" y="528" text-anchor="middle">explica</text>
+      <text class="el a" x="850" y="541" text-anchor="middle">no decide</text>
       <!-- decision core -->
       <path class="n" d="M476 380 H564" marker-end="url(#ar)"/>
       <text class="el" x="520" y="372" text-anchor="middle">SYNTHETIC</text>
@@ -325,7 +330,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
     </div>
     <div class="node w152" style="left:924px;top:520px">
       <div class="tile"><img src="%%ICON_foundry%%" alt=""></div>
-      <div class="name"><span>Microsoft Foundry</span></div><div class="role"><span>gpt-5-mini · respaldo gpt-5-nano · solo explica</span></div>
+      <div class="name"><span>Microsoft Foundry</span></div><div class="role"><span><span class="nw">gpt-5-mini</span> · respaldo <span class="nw">gpt-5-nano</span> · solo explica</span></div>
     </div>
     <div class="node w152" style="left:1424px;top:520px">
       <div class="tile"><img src="%%ICON_appi%%" alt=""></div>

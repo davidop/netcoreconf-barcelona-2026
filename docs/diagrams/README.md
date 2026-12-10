@@ -19,7 +19,7 @@
 
 ## Stack diagram source
 
-[`merlinops-stack.html`](../../assets/diagrams/merlinops-stack.html) and its PNG renders are built from [`merlinops-stack.src.html`](../../assets/diagrams/merlinops-stack.src.html) with the [stack-diagram](https://github.com/caru-ini/stack-diagram) skill (`npx skills add caru-ini/stack-diagram`). The source holds the nodes, groups, edges and text description; its `%%ICON_*%%` and `%%FONT_*%%` placeholders are replaced with data URIs at build time. Icon files are not stored in this repository, so a rebuild first gathers them into a folder **outside** the repository. `SKILL` below is the skill's folder (for example `~/.agents/skills/stack-diagram`) and `ICONS` is that icon folder.
+[`merlinops-stack.html`](../../assets/diagrams/merlinops-stack.html) and its PNG renders are built from [`merlinops-stack.src.html`](../../assets/diagrams/merlinops-stack.src.html) with the [stack-diagram](https://github.com/caru-ini/stack-diagram) skill (`npx skills add caru-ini/stack-diagram`). The source holds the nodes, groups, edges and text description; its `%%FONT_*%%` placeholders are replaced with the brand fonts from [`DESIGN.md`](../../DESIGN.md) (Poppins and Open Sans, from the `@fontsource` packages in `slides/`) by [`tools/inline_diagram_fonts.py`](../../tools/inline_diagram_fonts.py), and its `%%ICON_*%%` placeholders with data URIs by the skill's build step. Icon files are not stored in this repository, so a rebuild first gathers them into a folder **outside** the repository. `SKILL` below is the skill's folder (for example `~/.agents/skills/stack-diagram`) and `ICONS` is that icon folder.
 
 1. Fetch the icons the skill can resolve:
 
@@ -34,10 +34,11 @@
 2. Copy the repository's own files: `assets/brand/{azure,dotnet,github,terraform}.svg` under the same names, `assets/brand/microsoft-mark.svg` as `msmark.svg`, `slides/public/brand/microsoft-copilot-studio.svg` as `copilot.svg`, `slides/public/brand/microsoft-foundry.svg` as `foundry.svg` and `assets/mascot/merlinops.svg` as `merlin.svg`.
 3. From Microsoft's official packs, extract *Microsoft Entra ID color icon.svg* ([Entra architecture icons](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons)) as `entra.svg` and *Power Platform/PowerAutomate_scalable.svg* ([Power Platform icons](https://learn.microsoft.com/en-us/power-platform/guidance/icons)) as `pautomate.svg`.
 4. Check every icon against the SHA-256 prefixes in the [brand README](../../assets/brand/README.md#icons-embedded-in-the-architecture-diagram). A different hash means the upstream file changed: review it before use.
-5. Build, then render both themes:
+5. Inline the brand fonts (run `npm ci` in `slides/` first), build, then render both themes. `$DRAFT` is a scratch file outside the repository:
 
    ```bash
-   python "$SKILL/scripts/build.py" assets/diagrams/merlinops-stack.src.html "$ICONS" assets/diagrams/merlinops-stack.html --fonts "$SKILL/assets/fonts"
+   python tools/inline_diagram_fonts.py assets/diagrams/merlinops-stack.src.html "$DRAFT"
+   python "$SKILL/scripts/build.py" "$DRAFT" "$ICONS" assets/diagrams/merlinops-stack.html
    uv run --with playwright python "$SKILL/scripts/render_png.py" assets/diagrams/merlinops-stack.html assets/diagrams/merlinops-stack.png --scale 2
    ```
 
