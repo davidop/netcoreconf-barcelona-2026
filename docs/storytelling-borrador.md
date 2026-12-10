@@ -12,7 +12,7 @@
 2. Los siguientes piden algo que ya no es solo configurar un agente: medir si una mejora es mejor, poner límites que el modelo no pueda saltarse, volver atrás y enseñar la evidencia.
 3. Ahí entra MerlinOps. El último caso es el que llevamos a la demo.
 
-Cada caso enlaza con uno de los cuatro escenarios sintéticos que ya existen (anexo #15). Así la demo responde a los casos sin inventar nada nuevo.
+Cada caso enlaza con uno de los cuatro escenarios sintéticos que ya existen («Cada caso, su respuesta», #16). Así la demo responde a los casos sin inventar nada nuevo.
 
 ## Los casos
 
@@ -84,8 +84,15 @@ Los casos 1–4 comparten tres carencias. Esta diapositiva cierra el bloque del 
 
 Los roles no cambian: Érika propone y ejecuta, y nunca aprueba su propia propuesta. David pide la evidencia y revela el DENY.
 
-## Qué cambia en el repo cuando Érika lo valide
+## Ya en las diapositivas (10/12, a petición de David)
 
-- `slides/slides.md`: de 1 a 2 diapositivas nuevas para los casos, más la del puente. «El modelo explica, la política decide» sale del anexo. Se reordena la numeración.
-- `docs/demo-runbook.md`, los tests de narrativa y los E2E se actualizan con los nuevos números.
-- Las notas del presentador de cada caso se escriben con las palabras de Érika, no con este borrador.
+- #4 «Lo que me encuentro, de menos a más» lleva los casos 0–4 como **casos tipo**. La nota del presentador los marca como BORRADOR.
+- #5 «Tres preguntas que el agente no responde solo» es la diapositiva puente.
+- El anexo pasa a la charla: #8 «El modelo explica, la política decide», #9 «Una incidencia, de Teams a la traza» y #16 «Cada caso, su respuesta», que cierra cada caso con su escenario.
+- #18 «Pruébalo: demos y código» lleva las demos y el QR al repositorio. #19 «Gracias» lleva el QR de valoración de la sesión.
+- El runbook y `conference-mode.md` siguen la nueva numeración y el minutaje.
+
+## Pendiente de Érika
+
+- Validar o sustituir los casos de #4. Si cambia alguno, hay que cambiar también su fila en #16.
+- Escribir con sus palabras las frases marcadas como borrador en el runbook.

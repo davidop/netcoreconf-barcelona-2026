@@ -45,7 +45,7 @@ npm ci
 npm run dev
 ~~~
 
-Open the address Slidev prints (normally **http://localhost:3030**), then navigate to **slide 7: Mission Control (Replay)**; el comparador de mejora local real MAF está en **slide 8**.
+Open the address Slidev prints (normally **http://localhost:3030**), then navigate to **slide 11: Mission Control (Replay)**; el comparador de mejora local real MAF está en **slide 12**.
 
 - **REPLAY**: click Reproducir; no backend required.
 - **SIMULATED SSE**: with API running on localhost, choose the button to run the real Microsoft Agent Framework fan-out with deterministic Guardian results.

@@ -22,6 +22,7 @@ Committed in `slides/public/conference/`. They are **not** covered by the reposi
 | `official-thanks.webp` | Official organiser closing slide |
 | `official-content.webp` | Background for every content slide — exported from **PPTX slide 3** (header/footer rules and event logo) |
 | `erika.webp` / `david.webp` | Editable separate speaker portrait sources |
+| `feedback-qr.png` | Session feedback QR from the event's speaker portal («Download session QR code»), cropped to the code without its caption, unaltered otherwise. Shown on the thanks slide (#19), as the portal asks («on the last slide or during Q&A»). |
 | `mvp-badge.png` | Official Microsoft MVP badge (`MVP_Digital_RGB_31_badge_full_color_blue.png` from the MVP Program Brand Kit, June 2026), **unaltered**, shown under both speakers. Used by the two MVP awardees next to their names, as the MVP Logo Guide permits for presentation materials and websites. The kit's confidential logo guide is not committed. The closing slide carries the trademark attribution the guide asks for. |
 
 Slidev still shows a branded text fallback if an asset is missing (for example in a fork without these files).
@@ -37,4 +38,4 @@ npm run dev
 # http://localhost:3030/
 ```
 
-Check portrait identity/crop, both MVP marks, QR scans to `https://github.com/davidop/netcoreconf-barcelona-2026`, official sponsor artwork at slide 2 (PPTX slide 5), and the transitions into Mission Control. The inserted sponsor slide shifts Mission Control to slide **7** and IncidentImprovement to slide **8**. The scenario data remains synthetic and the real cloud circuit remains pending independent approval.
+Check portrait identity/crop, both MVP marks, QR scans to `https://github.com/davidop/netcoreconf-barcelona-2026`, official sponsor artwork at slide 2 (PPTX slide 5), and the transitions into Mission Control. Mission Control is slide **11** and IncidentImprovement slide **12** in the storytelling order (cases and solution come first). The scenario data remains synthetic and the real cloud circuit remains pending independent approval.

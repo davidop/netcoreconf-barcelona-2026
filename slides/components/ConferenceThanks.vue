@@ -1,9 +1,10 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import SpeakerAvatar from './SpeakerAvatar.vue'
-import RepoQr from './RepoQr.vue'
-const repo = 'https://github.com/davidop/netcoreconf-barcelona-2026'
 const image = import.meta.env.BASE_URL + 'conference/official-thanks.webp'
+// Session feedback QR downloaded from the event's speaker portal; the repo QR lives on the previous slide.
+const feedback = import.meta.env.BASE_URL + 'conference/feedback-qr.png'
+const feedbackMissing = ref(false)
 // The official artwork carries the "GRACIAS" lettering; render it as text when the local asset is absent.
 const missing = ref(false)
 onMounted(() => { const probe = new Image(); probe.onerror = () => { missing.value = true }; probe.src = image })
@@ -15,10 +16,11 @@ onMounted(() => { const probe = new Image(); probe.onerror = () => { missing.val
     <div class="nc-thanks__links">
       <span class="nc-thanks__speaker"><SpeakerAvatar who="erika" :size="40" />Érika Cepeda</span>
       <span class="nc-thanks__speaker"><SpeakerAvatar who="david" :size="40" />David Oliva</span>
-      <a class="nc-thanks__repo" :href="repo" target="_blank" rel="noopener noreferrer">
-        <span class="nc-thanks__repo-label"><b>GitHub</b><small>Escanea para explorar la demo</small><span>github.com/davidop/netcoreconf-barcelona-2026</span></span>
-        <RepoQr :size="92" />
-      </a>
+      <div class="nc-thanks__repo nc-thanks__feedback">
+        <span class="nc-thanks__repo-label"><b>Tu opinión cuenta</b><small>Escanea para valorar la sesión</small></span>
+        <img v-if="!feedbackMissing" class="nc-feedback-qr" :src="feedback" alt="Código QR para valorar la sesión" width="110" height="110" @error="feedbackMissing = true" />
+        <span v-else class="nc-repo-qr nc-repo-qr--fallback">Valora la sesión en la app del evento</span>
+      </div>
     </div>
     <p class="nc-thanks__legal" lang="en">Microsoft is a registered trademark of Microsoft Corporation in the United States and/or other countries.</p>
   </section>
