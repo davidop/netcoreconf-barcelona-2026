@@ -41,7 +41,6 @@ onMounted(async () => {
         </a>
       </div>
       <div class="nc-cover__footer">
-        <div class="nc-cover__role"><b>Érika</b> · La aprendiz <span aria-hidden="true">✦</span> <b>David</b> · Merlín</div>
         <a class="nc-cover__repo" :href="repo" target="_blank" rel="noopener noreferrer">
           <span class="nc-cover__repo-label"><b>GitHub</b><small>Escanea para explorar la demo</small></span>
           <img v-if="qrData" :src="qrData" alt="Código QR al repositorio de MerlinOps" />

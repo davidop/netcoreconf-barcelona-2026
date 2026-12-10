@@ -116,7 +116,7 @@ test.describe('Phone held upright (reading mode)', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('every slide reflows at native size with no sideways scroll', async ({ page }) => {
-    for (let n = 1; n <= 13; n++) {
+    for (let n = 1; n <= 16; n++) { // includes the Q&A appendix (#14–#16)
       await page.goto(`/${n}`)
       const slide = page.locator(`#slide-content .slidev-page-${n}`)
       await expect(slide).toBeVisible()

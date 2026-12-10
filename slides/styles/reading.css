@@ -91,7 +91,7 @@
   #slide-content .slidev-layout h2 { line-height: 1.25; text-wrap: balance; }
 
   /* One column for every grid on the content slides. */
-  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .guardian-grid, .split-flow, .arch-reason, .loop-captures) {
+  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .guardian-grid, .split-flow, .loop-captures) {
     grid-template-columns: 1fr;
     gap: .75rem;
     margin-top: 0;
@@ -109,16 +109,15 @@
   #slide-content .mascot-layout .merlin { margin: 0 auto; height: 220px; }
   #slide-content .mascot-layout > div:last-child h2 { font-size: 1.35rem; margin-top: 0; }
 
-  #slide-content .architecture { gap: .5rem; margin-top: 0; }
-  #slide-content .arch-node,
-  #slide-content .arch-grid { width: 100%; }
-  #slide-content .arch-node { padding: .6rem .7rem; font-size: .95rem; }
-  #slide-content .arch-title { display: inline; }
-  #slide-content .arch-title .nc-product-icon { margin-right: 6px; vertical-align: -5px; }
-  #slide-content .arch-node small,
-  #slide-content .arch-arrow { font-size: .8rem; }
-  #slide-content .arch-grid { grid-template-columns: repeat(2, 1fr); }
-  #slide-content .arch-grid div { font-size: .9rem; }
+  /* #5: the diagram stacks itself (ArchDiagram.vue); the strip becomes a card. */
+  #slide-content .reason-box { grid-template-columns: 1fr; }
+  #slide-content .reason-box p { font-size: .95rem; }
+  #slide-content .reason-box :is(.reason-rule, small) { grid-column: auto; grid-row: auto; text-align: left; white-space: normal; }
+
+  /* Appendix: the scenario and "why" tables scroll inside the slide, never the page. */
+  #slide-content .nc-table-wrap { overflow-x: auto; }
+  #slide-content .nc-table { font-size: .85rem; }
+  #slide-content :is(.nc-table tbody th, .nc-out) { white-space: normal; }
 
   #slide-content .loop { grid-template-columns: repeat(2, 1fr); }
   #slide-content .loop li { font-size: .9rem; }
@@ -166,7 +165,6 @@
   #slide-content .nc-speaker__title { font-size: 12px; white-space: normal; }
   #slide-content .nc-speaker__badge { width: 64px; }
   #slide-content .nc-cover__footer { flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 24px; }
-  #slide-content .nc-cover__role { font-size: 13px; white-space: normal; padding: 0; align-self: auto; }
   #slide-content .nc-cover__repo { flex-direction: row-reverse; justify-content: flex-start; gap: 14px; }
   #slide-content .nc-cover__repo-label { text-align: left; padding: 0; }
   #slide-content .nc-cover__repo-label b { font-size: 14px; }

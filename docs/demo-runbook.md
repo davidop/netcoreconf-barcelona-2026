@@ -75,7 +75,7 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 
 Las misiones de Copilot Studio se evalúan en la **API desplegada**; el panel #8 de Slidev usa la **API local**. Son dos ejecuciones distintas del mismo motor: no presentar lo que se ve en #8 como el resultado de la misión de Copilot Studio.
 
-Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura y «¿razonar o workflow?» **#5**, el ciclo **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, vuelta al ciclo **#11**, qué hacer el lunes **#12** y gracias **#13**.
+Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura y «¿razonar o workflow?» **#5**, el ciclo **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, vuelta al ciclo **#11**, qué hacer el lunes **#12** y gracias **#13**. Detrás de #13 hay un **anexo para preguntas**, fuera de los 45 minutos: caso de uso de principio a fin **#14**, cuatro escenarios y sus resultados **#15**, y el porqué de cada decisión **#16**. No se proyecta salvo que una pregunta lo pida.
 
 
 ## Frases de Érika: estado
