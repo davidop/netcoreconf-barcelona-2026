@@ -18,7 +18,7 @@ No. All displayed cost, latency, quality, projected savings and approval outcome
 Not under the current project authorization. The user explicitly prohibited creating or modifying Azure resources. The template is opt-in, not production-complete, and CI never applies it.
 
 ### Does Copilot Studio GitHub Copilot Harness work with the Agents SDK?
-Compatibility is not established by this sample. It is explicitly in the roadmap for separate technical validation.
+"GitHub Copilot harness" appears to be the former name of what Microsoft Learn now calls the **Microsoft Copilot harness**. As of 2026-12-10, Learn says the Microsoft 365 Agents SDK Copilot Studio client supports only agents on the **standard harness**; Microsoft Copilot harness agents are not yet officially supported. Nothing in this repository has tested the SDK client. What is verified is the REST connector path from a published agent. See the [compatibility matrix](copilot-studio-compatibility.md).
 
 ### Where is the screenshot of Mission Control?
 The README contains a labelled **illustration**, not an authentic capture. Inspect the passing [Playwright E2E artifacts](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml) for captured browser evidence.
