@@ -63,6 +63,15 @@ if (delegation.Enabled)
         .AddPolicy("CopilotDelegationReader", policy => policy.RequireAuthenticatedUser());
 }
 
+if (delegation.A2AEnabled)
+{
+    if (!delegation.Enabled)
+        throw new InvalidOperationException($"{CopilotDelegationOptions.Section}:A2AEnabled requires {CopilotDelegationOptions.Section}:Enabled.");
+    var urlError = CopilotA2A.ValidatePublicBaseUrl(delegation.A2APublicBaseUrl);
+    if (urlError is not null)
+        throw new InvalidOperationException($"{CopilotDelegationOptions.Section}:A2APublicBaseUrl {urlError}");
+}
+
 // Public hosting (Azure Container Apps) exposes only health + the Entra-protected delegation routes.
 // The developer endpoints below stay local: they are unauthenticated by design.
 var delegationOnlySurface = string.Equals(
@@ -142,6 +151,9 @@ if (delegation.Enabled)
         var view = service.Find(missionId, DelegationClaims.Actor(user) ?? "", isOperator);
         return view is null ? Results.NotFound() : Results.Json(view, DelegationContract.ResponseJson);
     }).RequireAuthorization("CopilotDelegationReader");
+
+    // A2A adapter over the same core (docs/copilot-studio-compatibility.md, row 2); same caller policy as the REST route.
+    if (delegation.A2AEnabled) app.MapCopilotA2A(delegation);
 }
 
 app.MapGet("/health", () => Results.Ok(new
