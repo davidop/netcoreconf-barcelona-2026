@@ -36,6 +36,10 @@
       "Bash(az rest *-m d*)",
       "Bash(az rest *-m D*)",
       "Bash(*deploy-merlinops-api.ps1*)",
+      "Bash(*.tfstate*)",
+      "Bash(*.tfvars*)",
+      "Bash(terraform* state pull*)",
+      "Bash(terraform* show *-json*)",
       "PowerShell(terraform* apply*)",
       "PowerShell(terraform* destroy*)",
       "PowerShell(terraform* import*)",
@@ -65,7 +69,25 @@
       "PowerShell(az rest *--method d*)",
       "PowerShell(az rest *-m p*)",
       "PowerShell(az rest *-m d*)",
-      "PowerShell(*deploy-merlinops-api.ps1*)"
+      "PowerShell(*deploy-merlinops-api.ps1*)",
+      "PowerShell(*.tfstate*)",
+      "PowerShell(*.tfvars*)",
+      "PowerShell(terraform* state pull*)",
+      "PowerShell(terraform* show *-json*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-files.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
