@@ -9,12 +9,12 @@ An evaluation in Copilot Studio of the demo agent with a test set of 5 cases, co
 - **v1**: the published agent instructions.
 - **v2**: a draft (SubmitMission only when asked, show the traceId).
 
-Test method "Comparar significado" (compare meaning), threshold 70. It scores how close the agent's answer is in meaning to the expected response; it does not check whether tools were called or whether a mission should have been sent.
+Test method "Comparar significado" (Compare meaning), threshold 70. According to [Microsoft Learn](https://learn.microsoft.com/microsoft-copilot-studio/analytics-agent-evaluation-overview#compare-meaning), it evaluates how well the agent's answer reflects the intended meaning of the expected response, using intent similarity rather than exact wording.
 
 Results recorded in [`docs/status.md`](../../docs/status.md):
 
 - Both v1 and v2 pass 4 of 5 cases with "Comparar significado".
-- v1 sends missions nobody asked for; v2 does not. The meaning score does not see this difference.
+- v1 sends missions nobody asked for; v2 does not. Inference from the recorded facts: both versions scored 4/5 although only v1 sent missions nobody asked for, so this score alone did not distinguish that behaviour.
 - "Calidad general" marks correct refusals as unanswered.
 - The draft was reverted to v1 and nothing was published.
 - Four runs cost 149 Copilot Credits.
