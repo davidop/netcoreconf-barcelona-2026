@@ -55,6 +55,10 @@ Write-Host 'Designated tenant and subscription selected.'
 
 Write-Step 'Current Container App (read-only)'
 $app = Invoke-Az containerapp show -g $ResourceGroup -n $ContainerApp -o json | ConvertFrom-Json
+# Another deployment (another presenter or session) may be running: fail before building rather than mid-way.
+if ($app.properties.provisioningState -notin @('Succeeded', 'Failed', 'Canceled')) {
+    throw "The Container App is '$($app.properties.provisioningState)': another operation is in progress. Coordinate, wait for it to finish and re-run."
+}
 $fqdn = $app.properties.configuration.ingress.fqdn
 $currentImage = $app.properties.template.containers[0].image
 $principalId = $app.identity.principalId
@@ -137,6 +141,20 @@ if ($connectionString) {
 
 Write-Step 'Apply: update Container App'
 Invoke-Az containerapp update -g $ResourceGroup -n $ContainerApp --image $newImage --set-env-vars @envVars | Out-Null
+
+# Smoke-test the NEW revision: /health also answers from the old one while traffic is still switching.
+Write-Step 'Wait for the new revision'
+$revision = Invoke-Az containerapp show -g $ResourceGroup -n $ContainerApp --query properties.latestRevisionName -o tsv
+$ready = $false
+foreach ($attempt in 1..40) {
+    $state = Invoke-Az containerapp revision show -g $ResourceGroup -n $ContainerApp --revision $revision `
+        --query '{health:properties.healthState, traffic:properties.trafficWeight}' -o json | ConvertFrom-Json
+    if ($state.health -eq 'Healthy' -and $state.traffic -eq 100) { $ready = $true; break }
+    Start-Sleep -Seconds 6
+}
+if (-not $ready) { throw "Revision $revision is not healthy with all traffic after 4 minutes: check its logs." }
+Write-Host "Revision $revision is healthy and takes all traffic."
+Start-Sleep -Seconds 10  # let the ingress drain the previous revision
 
 Write-Step 'Smoke test'
 $health = $null
