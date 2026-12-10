@@ -249,7 +249,7 @@ Versión más corta y cercana (borrador, 10/12): «Cuando le digo a un cliente �
 
 ## Cierre (40–45 min) · #17–#19
 
-**David, en #17:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide. Desde el 10/12, #17 se lee por perfil: Érika lee «si creas el agente» y David lee «si lo operas» y «si lo apruebas».
+**David, en #17:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide. Desde el 10/12, #17 se lee por perfil, con la función del producto nombrada: Érika lee «si creas el agente» (Evaluate antes de publicar, que mire lo que hace y no solo la nota, como en el caso C; Monitor después) y David lee «si lo operas» (regla escrita fuera del modelo y vuelta atrás probada: no viene de serie, es el repo de #18) y «si lo apruebas» (pipelines de Power Platform con aprobación; telemetría del entorno en Application Insights, en preview). **Matiz para preguntas:** esa telemetría registra lo que hizo el agente, no decisiones de una política como el `DENY` de MerlinOps.
 
 **Érika, cierre en #17 (borrador, 20–30 s):**
 
