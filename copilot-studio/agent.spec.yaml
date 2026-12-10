@@ -26,7 +26,7 @@ spec:
     cloudWritesAllowed: false
     sourceData: "SYNTHETIC_FIXTURE"
   governance:
-    reviewer: "Erika role, authenticated independently by .NET backend"
+    reviewer: "David (MerlinOps.Operator role), verified server-side from his own Entra token; never the submitter (four-eyes)"
     proposalIsApproval: false
     evaluationPassIsApproval: false
     rejectMissingEvidence: true
