@@ -33,4 +33,4 @@ Read `docs/decisions.md`, `docs/architecture.md` and `docs/security.md` first. T
 - Isolate the Copilot Studio integration behind a boundary and require verified compatibility. OpenTelemetry trace IDs alone are not evidence of a real exporter.
 - Preserve run provenance, DENY and rollback ordering, and safe approval semantics in tests.
 - New features need automated tests, CI and an evidence-linked status update.
-- Specialised guidance: the `agent-engineering`, `governance-review` and `presenter-ux` skills.
+- Specialised guidance: the `agent-engineering`, `governance-review` and `presenter-ux` skills; `deck-ready` before claiming the deck is ready, and `status-entry` to record status.

@@ -26,6 +26,24 @@ deployments:
   content_hash: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
 - kind: project-relative
   target: claude
+  value: .claude/skills/deck-ready
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/deck-ready/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:9b8e74a576b735a40f803d947ac25407a1bb59601fc356abe5380ea5b34482cb
+- kind: project-relative
+  target: claude
   value: .claude/skills/governance-review
   runtime: null
   scope: project
@@ -61,6 +79,24 @@ deployments:
   active_owner: .
   content_hash: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
 - kind: project-relative
+  target: claude
+  value: .claude/skills/status-entry
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/status-entry/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
+- kind: project-relative
   target: codex
   value: .agents/skills/agent-engineering
   runtime: null
@@ -78,6 +114,24 @@ deployments:
   - .
   active_owner: .
   content_hash: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/deck-ready
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/deck-ready/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:9b8e74a576b735a40f803d947ac25407a1bb59601fc356abe5380ea5b34482cb
 - kind: project-relative
   target: codex
   value: .agents/skills/governance-review
@@ -115,6 +169,24 @@ deployments:
   active_owner: .
   content_hash: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
 - kind: project-relative
+  target: codex
+  value: .agents/skills/status-entry
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/status-entry/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
+- kind: project-relative
   target: copilot
   value: .github/instructions/accessibility.instructions.md
   runtime: null
@@ -131,7 +203,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:adf3ac414e809721129e2f70e981f2347ac89f4630c31733179ed066d8803fa1
+  content_hash: sha256:9d5027b87eeb50ba591edc2f2721b78e926a88908983537da613e60623965d7d
 mcp_servers:
 - azure
 - copilot-studio
@@ -182,24 +254,36 @@ mcp_target_servers: {}
 local_deployed_files:
 - .agents/skills/agent-engineering
 - .agents/skills/agent-engineering/SKILL.md
+- .agents/skills/deck-ready
+- .agents/skills/deck-ready/SKILL.md
 - .agents/skills/governance-review
 - .agents/skills/governance-review/SKILL.md
 - .agents/skills/presenter-ux
 - .agents/skills/presenter-ux/SKILL.md
+- .agents/skills/status-entry
+- .agents/skills/status-entry/SKILL.md
 - .claude/skills/agent-engineering
 - .claude/skills/agent-engineering/SKILL.md
+- .claude/skills/deck-ready
+- .claude/skills/deck-ready/SKILL.md
 - .claude/skills/governance-review
 - .claude/skills/governance-review/SKILL.md
 - .claude/skills/presenter-ux
 - .claude/skills/presenter-ux/SKILL.md
+- .claude/skills/status-entry
+- .claude/skills/status-entry/SKILL.md
 - .github/instructions/accessibility.instructions.md
 - .github/instructions/project.instructions.md
 local_deployed_file_hashes:
   .agents/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+  .agents/skills/deck-ready/SKILL.md: sha256:9b8e74a576b735a40f803d947ac25407a1bb59601fc356abe5380ea5b34482cb
   .agents/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
   .agents/skills/presenter-ux/SKILL.md: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
+  .agents/skills/status-entry/SKILL.md: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
   .claude/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
+  .claude/skills/deck-ready/SKILL.md: sha256:9b8e74a576b735a40f803d947ac25407a1bb59601fc356abe5380ea5b34482cb
   .claude/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
   .claude/skills/presenter-ux/SKILL.md: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
+  .claude/skills/status-entry/SKILL.md: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
   .github/instructions/accessibility.instructions.md: sha256:952d58223ccc3e42e5c24a889ed36a14c3003928686b517b1577341a7048d7b8
-  .github/instructions/project.instructions.md: sha256:adf3ac414e809721129e2f70e981f2347ac89f4630c31733179ed066d8803fa1
+  .github/instructions/project.instructions.md: sha256:9d5027b87eeb50ba591edc2f2721b78e926a88908983537da613e60623965d7d
