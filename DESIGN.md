@@ -9,9 +9,9 @@ colors:
   stage-ink: "#241358"
   text-white: "#ffffff"
   text-lavender: "#ece6fb"
-  text-muted: "#d3c8f0"
-  sunset-amber: "#ffc78f"
-  glow-pink: "#ffa6e4"
+  text-muted: "#e2d9f6"
+  sunset-amber: "#ffd6a8"
+  glow-pink: "#ffd0f2"
   pass-mint: "#7ff0d2"
   deny-coral: "#ff9aa6"
   glass-fill: "rgba(20, 11, 72, 0.58)"
@@ -179,7 +179,7 @@ A night-violet stage lit by sunset amber and magenta glow, with a separate indig
 
 ### Secondary
 
-- **Glow Pink** (`glow-pink`, `--nc-pink`): the template's magenta glow, lightened for projector contrast. Links, highlighted architecture nodes, scenario tags (MAF LOCAL, DENY EN .NET).
+- **Glow Pink** (`glow-pink`, `--nc-pink`): the template's magenta glow, lightened for projector contrast. Like Sunset Amber and Muted Lavender, it is as light as it must be to hold 4.5:1 on the lightest glow of the gradient (#7d3dcd); at that lightness each value is already the most saturated sRGB colour of its hue. Links, highlighted architecture nodes, scenario tags (MAF LOCAL, DENY EN .NET).
 
 ### Tertiary
 
@@ -307,7 +307,7 @@ A one-line strip below the footer rule naming who drives the slide: 20 px avatar
 
 ### Demo console (signature component)
 
-The instrument layer. Header strip (Console Band) with the cyan panel name and the provenance pill; a command row of buttons and selects; a body of metric tiles, a progress track and an event log; a footer strip (Console Floor) with the current state on the left (or the error, in rose) and the truth line on the right (DATOS FICTICIOS · SIN CAMBIOS AZURE · LIVE DESHABILITADO). Fixed height, opaque, lifted.
+The instrument layer. Header strip (Console Band) with the cyan panel name and the provenance pill; a command row of buttons and selects; a body of metric tiles, a progress track and an event log; a footer strip (Console Floor) with the current state on the left (or the error, in rose) and the truth line on the right (DATOS FICTICIOS · SIN CAMBIOS AZURE · LIVE DESHABILITADO). Fixed height, opaque, lifted. Counts and progress figures are Console Text; only the gate verdict takes its signal colour (PASS mint, DENY rose, PENDING honey, WAITING steel).
 
 ### MerlinOps mascot
 

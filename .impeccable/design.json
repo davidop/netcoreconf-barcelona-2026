@@ -119,8 +119,8 @@
       "text-muted": {
         "role": "neutral",
         "displayName": "Muted Lavender",
-        "canonical": "#d3c8f0",
-        "oklch": "oklch(85.4% 0.056 297.8)",
+        "canonical": "#e2d9f6",
+        "oklch": "oklch(90.1% 0.040 299.7)",
         "tonalRamp": [
           "#0d0817",
           "#272135",
@@ -135,8 +135,8 @@
       "sunset-amber": {
         "role": "primary",
         "displayName": "Sunset Amber",
-        "canonical": "#ffc78f",
-        "oklch": "oklch(86.7% 0.096 66.0)",
+        "canonical": "#ffd6a8",
+        "oklch": "oklch(90.0% 0.075 69.9)",
         "tonalRamp": [
           "#140800",
           "#381e01",
@@ -151,8 +151,8 @@
       "glow-pink": {
         "role": "secondary",
         "displayName": "Glow Pink",
-        "canonical": "#ffa6e4",
-        "oklch": "oklch(83.1% 0.130 338.8)",
+        "canonical": "#ffd0f2",
+        "oklch": "oklch(90.8% 0.068 336.2)",
         "tonalRamp": [
           "#1b0014",
           "#3f0e33",
@@ -690,7 +690,7 @@
       "refersTo": "glass-card",
       "description": "Stage card: translucent, hairline edge, backdrop blur, no shadow.",
       "html": "<div class=\"ds-glass-card\"><div class=\"ds-glass-card__role\">ÉRIKA · LA APRENDIZ</div><h2 class=\"ds-glass-card__title\">¿Y si mejoramos el workflow del agente?</h2><p class=\"ds-glass-card__body\">Experimentación guiada: hipótesis, mejora v2 y demostración.</p></div>",
-      "css": ".ds-glass-card{max-width:420px;padding:1.4rem;border-radius:16px;background:var(--nc-card, rgba(20,11,72,.58));border:1px solid var(--nc-card-border, rgba(255,255,255,.22));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--nc-text,#fff);font-family:'Open Sans','Segoe UI',Arial,sans-serif}.ds-glass-card__role{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;font-size:.78rem;letter-spacing:.06em;color:var(--nc-warm,#ffc78f)}.ds-glass-card__title{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;font-size:1.4rem;line-height:1.25;margin:.4rem 0 .5rem}.ds-glass-card__body{margin:0;color:var(--nc-text-2,#ece6fb);font-size:1.1rem;line-height:1.5}"
+      "css": ".ds-glass-card{max-width:420px;padding:1.4rem;border-radius:16px;background:var(--nc-card, rgba(20,11,72,.58));border:1px solid var(--nc-card-border, rgba(255,255,255,.22));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--nc-text,#fff);font-family:'Open Sans','Segoe UI',Arial,sans-serif}.ds-glass-card__role{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;font-size:.78rem;letter-spacing:.06em;color:var(--nc-warm,#ffd6a8)}.ds-glass-card__title{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;font-size:1.4rem;line-height:1.25;margin:.4rem 0 .5rem}.ds-glass-card__body{margin:0;color:var(--nc-text-2,#ece6fb);font-size:1.1rem;line-height:1.5}"
     },
     {
       "name": "Stage Metric",
@@ -698,7 +698,7 @@
       "refersTo": "glass-card",
       "description": "Evidence figure on stage: amber Poppins figure, muted caption that states provenance.",
       "html": "<div class=\"ds-metric\"><strong>9 → 4</strong><small>Llamadas locales contadas (fixture)</small></div>",
-      "css": ".ds-metric{display:flex;flex-direction:column;max-width:280px;padding:1.3rem;border-radius:14px;background:var(--nc-card, rgba(20,11,72,.58));border:1px solid var(--nc-card-border, rgba(255,255,255,.22));backdrop-filter:blur(6px)}.ds-metric strong{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;font-size:2rem;color:var(--nc-warm,#ffc78f)}.ds-metric small{margin-top:.5rem;color:var(--nc-muted,#d3c8f0);font-family:'Open Sans','Segoe UI',Arial,sans-serif;font-size:.88rem}"
+      "css": ".ds-metric{display:flex;flex-direction:column;max-width:280px;padding:1.3rem;border-radius:14px;background:var(--nc-card, rgba(20,11,72,.58));border:1px solid var(--nc-card-border, rgba(255,255,255,.22));backdrop-filter:blur(6px)}.ds-metric strong{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;font-size:2rem;color:var(--nc-warm,#ffd6a8)}.ds-metric small{margin-top:.5rem;color:var(--nc-muted,#e2d9f6);font-family:'Open Sans','Segoe UI',Arial,sans-serif;font-size:.88rem}"
     },
     {
       "name": "Console Button",
@@ -746,7 +746,7 @@
       "refersTo": null,
       "description": "Strip below the footer rule naming who drives the slide. Roles are fixed.",
       "html": "<div class=\"ds-cue\" role=\"note\"><span><b>Érika</b> · propone v2 y ejecuta la comparación</span><span class=\"ds-cue__sep\" aria-hidden=\"true\">✦</span><span><b>David</b> · contrasta calidad, trazas y 9 → 4</span></div>",
-      "css": ".ds-cue{display:flex;align-items:center;gap:10px;font:400 10px 'Open Sans','Segoe UI',Arial,sans-serif;color:var(--nc-text-2,#ece6fb);white-space:nowrap}.ds-cue b{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;color:var(--nc-warm,#ffc78f)}.ds-cue__sep{color:var(--nc-warm,#ffc78f);font-size:8px}"
+      "css": ".ds-cue{display:flex;align-items:center;gap:10px;font:400 10px 'Open Sans','Segoe UI',Arial,sans-serif;color:var(--nc-text-2,#ece6fb);white-space:nowrap}.ds-cue b{font-family:Poppins,'Segoe UI',Arial,sans-serif;font-weight:600;color:var(--nc-warm,#ffd6a8)}.ds-cue__sep{color:var(--nc-warm,#ffd6a8);font-size:8px}"
     }
   ],
   "narrative": {

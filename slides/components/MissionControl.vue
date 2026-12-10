@@ -29,6 +29,8 @@ let request:AbortController|undefined
 const visible = computed(() => currentEvents.value.slice(0,position.value))
 const last = computed(() => visible.value.at(-1))
 const gate = computed(() => [...visible.value].reverse().find(x => x.gate !== 'NONE'))
+/** Hue carries state only (DESIGN.md, State-Only Colour Rule): unknown or absent gates read as waiting, never as PASS. */
+const gateState = computed(() => ({ PASS:'pass', DENY:'deny', PENDING:'pending' } as Record<string,string>)[gate.value?.gate ?? ''] ?? 'waiting')
 const percent = computed(() => currentEvents.value.length ? Math.round(position.value/currentEvents.value.length*100) : 0)
 const visualState = computed(() => {
   const event = last.value
@@ -237,7 +239,7 @@ const shownLastSequence = computed(() => readOnly.value ? mirroredLastSequence.v
       <div class="telemetry">
         <div class="metric-row">
           <div><small>EVENTOS</small><strong>{{position}} / {{currentEvents.length}}</strong></div>
-          <div><small>QUALITY GATE</small><strong :class="{denied:gate?.gate==='DENY'}">{{gate?.gate || 'WAITING'}}</strong></div>
+          <div><small>QUALITY GATE</small><strong :class="['gate-value',gateState]">{{gate?.gate || 'WAITING'}}</strong></div>
           <div><small>PROGRESO</small><strong>{{percent}}%</strong></div>
         </div>
         <div class="track" role="progressbar" aria-label="Progreso del replay" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100"><span :style="{width:percent+'%'}"></span></div>
@@ -275,7 +277,7 @@ const shownLastSequence = computed(() => readOnly.value ? mirroredLastSequence.v
 .mission-commands button:focus-visible,.mission-commands select:focus-visible,.timeline:focus-visible{outline:2px solid #9bf6ff;outline-offset:2px}
 .mission-body{display:grid;grid-template-columns:36% 64%;height:291px}
 .agent-focus{border-right:1px solid #4a3a9e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px}.agent-label{text-align:center}.agent-label strong{display:block;font-size:18px}.agent-label small{color:#a3bfd9}.guardian-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0;list-style:none}.guardian-chips li{margin:0;font-size:9px;border:1px solid #2f7390;border-radius:12px;padding:3px 5px;color:#a8dbe9}
-.telemetry{padding:10px 15px;min-height:0;display:flex;flex-direction:column}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric-row>div{background:#2a1e74;border:1px solid #5a4ab0;padding:6px 8px;border-radius:8px}.metric-row small{display:block;color:#92b4c9;font-size:9px}.metric-row strong{font-size:15px;color:#b0f3ed}.metric-row strong.denied{color:#ff8e98}.track{height:5px;margin:8px 0;border-radius:10px;background:#3a2c88;overflow:hidden}.track span{display:block;background:#71decf;height:100%;transition:width .2s}
+.telemetry{padding:10px 15px;min-height:0;display:flex;flex-direction:column}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric-row>div{background:#2a1e74;border:1px solid #5a4ab0;padding:6px 8px;border-radius:8px}.metric-row small{display:block;color:#92b4c9;font-size:9px}.metric-row strong{font-size:15px;color:#e6f3ff}.gate-value.pass{color:#7cebcf}.gate-value.deny{color:#ffb1bb}.gate-value.pending{color:#ffe4a8}.gate-value.waiting{color:#d6dce5}.track{height:5px;margin:8px 0;border-radius:10px;background:#3a2c88;overflow:hidden}.track span{display:block;background:#71decf;height:100%;transition:width .2s}
 .timeline{flex:1;overflow:auto;min-height:0;scrollbar-color:#497fa4 transparent;border-radius:4px}.event-row{display:flex;gap:9px;align-items:start;border-bottom:1px solid #3b2f80;padding:5px 0;font-size:11px}.sequence{color:#68bce7;font-weight:700;font-family:monospace}.event-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.event-row b{color:#e2f2ff}.event-row p{margin:1px 0;color:#b7cce1;font-size:10px}.gate{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;color:#d6dce5;background:#304a6c}.gate.pass{background:#13493f;color:#7cebcf}.gate.deny{background:#5e2534;color:#ffb1bb}.gate.pending{background:#675424;color:#ffe4a8}.empty{color:#8fa8c9;margin:35px 0;text-align:center}
 .mission-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1e1460;border-top:1px solid #5a46b0;padding:9px 14px;font-size:9px;letter-spacing:.04em;color:#afcce1}.mission-truth{flex:none}
 .mission-reconnecting{flex:1;min-width:0;color:#ffe0ab;font-weight:700}
