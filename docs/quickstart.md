@@ -61,6 +61,8 @@ curl -X POST http://localhost:5080/api/runs/maf-simulate \
 
 Replace the scenario identifier with **policy-block** or **quality-rollback**. The response contains a run ID, mode SIMULATED and ordered events. To replay it, call **GET /api/runs/{id}/events** or **GET /api/runs/{id}/stream** (Server-Sent Events).
 
+To subscribe while the run is still executing (what Mission Control does), start it with **POST /api/runs/maf-stream** instead: it returns `202 Accepted` with the run ID and `status: RUNNING`, and **GET /api/runs/{id}/stream** delivers each event with `id:` = sequence. Send `Last-Event-ID: <n>` to resume after event *n*. The 300 ms gap between events is presentational pacing (`MerlinOps:StreamPacingMs`), not workflow latency.
+
 On Windows PowerShell, use **Invoke-RestMethod**:
 
 ~~~powershell
