@@ -86,3 +86,37 @@ test('Without a presenter view the projected panels keep their controls', async 
   await expect(panel.getByRole('button', { name: 'Ejecutar v1 vs v2' })).toBeVisible()
   await expect(panel.getByLabel('MISIÓN')).toBeVisible()
 })
+
+test('Projected panels show nothing when the presenter state is malformed', async ({ context }) => {
+  const projection = await context.newPage()
+  const mission = await slideOf(projection, MISSION)
+  const forger = await context.newPage()
+  await forger.goto('/1')
+  // Same origin can post on the channel; the projection must still refuse a state it cannot trust.
+  const forge = (key: string, state: unknown) => forger.evaluate(([k, st]) => {
+    const channel = new BroadcastChannel('merlinops-stage')
+    channel.postMessage({ type: 'presenter-alive', key: k })
+    channel.postMessage({ type: 'state', key: k, state: st })
+    channel.close()
+  }, [key, state] as const)
+
+  await forge('mission-control', {
+    selected: 0, position: 1, provenance: 'LIVE', lastSequence: 1, error: '', reconnecting: false, running: false, connecting: false,
+    events: [{ sequence: 1, kind: 'mission.completed', agent: 'x', message: 'forged', gate: 'PASS', traceId: 't' }],
+  })
+  const projected = projection.locator(`.slidev-page-${mission}`).getByRole('region', { name: MISSION })
+  await expect(projected.getByRole('alert')).toContainText('formato inesperado')
+  await expect(projected.getByText('forged')).toHaveCount(0)
+  // The provenance label never takes the forged value.
+  await expect(projected.getByText('REPLAY · SYNTHETIC')).toBeVisible()
+  await expect(projected.getByRole('button')).toHaveCount(0)
+
+  const incident = await slideOf(projection, INCIDENT)
+  await forge('incident-improvement', {
+    scenario: 'incident-improvement', processing: false, error: '',
+    comparison: { ...report, mode: 'LIVE' },
+  })
+  const panel = projection.locator(`.slidev-page-${incident}`).getByRole('region', { name: INCIDENT })
+  await expect(panel.getByRole('alert')).toContainText('formato inesperado')
+  await expect(panel.getByText('55,6%')).toHaveCount(0)
+})

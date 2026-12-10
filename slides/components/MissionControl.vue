@@ -155,12 +155,36 @@ onBeforeUnmount(() => { stop(); request?.abort() })
 type StageState = { selected:number, position:number, provenance:'REPLAY'|'SIMULATED', events:Event[]|null,
   error:string, reconnecting:boolean, lastSequence:number, running:boolean, connecting:boolean }
 const mirroredLastSequence = ref(0)
+const isCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0
+function isStageState(value: unknown): value is StageState {
+  const s = value as StageState
+  return !!s && Number.isInteger(s.selected) && s.selected >= 0 && s.selected < scenarios.length
+    && (s.provenance === 'REPLAY' || s.provenance === 'SIMULATED')
+    // SIMULATED events travel; REPLAY events come from the projected deck itself.
+    && (s.provenance === 'SIMULATED'
+      ? Array.isArray(s.events) && s.events.every(isMissionEvent)
+      : s.events === null)
+    && isCount(s.position) && isCount(s.lastSequence)
+    && typeof s.error === 'string' && typeof s.reconnecting === 'boolean'
+    && typeof s.running === 'boolean' && typeof s.connecting === 'boolean'
+}
 const { readOnly } = useStageSync<StageState>('mission-control', () => ({
   selected:selected.value, position:position.value, provenance:provenance.value,
   // Replay events are already in the projected deck; only SIMULATED events travel.
   events:provenance.value === 'SIMULATED' ? currentEvents.value : null,
   error:error.value, reconnecting:reconnecting.value, lastSequence, running:running.value, connecting:connecting.value,
 }), state => {
+  // Fail closed, like a direct API call: an unexpected payload shows no events and says so.
+  if(!isStageState(state)) {
+    provenance.value = 'REPLAY'
+    currentEvents.value = []
+    position.value = 0
+    reconnecting.value = false
+    running.value = false
+    connecting.value = false
+    error.value = 'Estado recibido de la vista de presentador con formato inesperado; no se muestra nada.'
+    return
+  }
   selected.value = state.selected
   provenance.value = state.provenance
   currentEvents.value = state.events ?? scenarios[state.selected]?.events ?? []
