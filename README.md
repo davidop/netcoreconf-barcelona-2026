@@ -100,7 +100,7 @@ More views (C4 context, execution modes, approval sequence, trust boundaries) ar
   On the hosted API, a Foundry model explains the deterministic decision. A hostile model answer cannot turn a DENY into an approval (covered by tests).
 
   - **Provenance on every result** <br/>
-  Mission Control labels each result **LIVE**, **REPLAY** or **SIMULATED**. Foundry tokens and cost stay `null` until real inference is verified.
+  Mission Control labels each result **LIVE**, **REPLAY** or **SIMULATED**. Model explanations report only the token counts in the model response; cost is never estimated or measured.
 
   - **Observable by design** <br/>
   MAF workflows and the Foundry explainer emit OpenTelemetry spans; each mission's `traceId` finds it in Application Insights when a connection string is set. Spans never carry users, prompts or model text.
@@ -189,9 +189,9 @@ Teams that let agents change their own workflows run into the same problems:
 
 | Mission | Question from Érika | What the current local engine proves |
 |---|---|---|
-| **01 · Aprende** | Did v2 really improve the workflow without losing quality? | v1 makes 9 counted local tool calls; v2 makes 4 against the same incident fixture; measured local elapsed time and full evidence trace |
-| **02 · El escudo** | What if the proposed retry budget exceeds policy? | Deterministic backend **DENY** before any human-approval or deployment events |
-| **03 · La reversión** | Can we prove recovery after a late regression? | Synthetic quality regression; actual on-disk **local** workflow manifest restored to v1, SHA-256 verified |
+| **Acto 1 · Menos vueltas** (01 · Aprende) | Did v2 really improve the workflow without losing quality? | v1 makes 9 counted local tool calls; v2 makes 4 against the same incident fixture; measured local elapsed time and full evidence trace |
+| **Acto 2 · Hasta aquí** (02 · El escudo) | What if the proposed retry budget exceeds policy? | Deterministic backend **DENY** before any human-approval or deployment events |
+| **Acto 3 · Vuelta a terreno seguro** (03 · La reversión) | Can we prove recovery after a late regression? | Synthetic quality regression; actual on-disk **local** workflow manifest restored to v1, SHA-256 verified |
 
 **Source provenance:** fixture values are synthetic, and local duration is observed in .NET using a Stopwatch (not real cloud latency). Since 2026-12-09 a Copilot Studio agent also sends the same synthetic incident to the hosted API, where a Foundry model explains the deterministic decision without changing it; Érika's own connection is still pending and workflow self-generation is not built ([status](docs/status.md)).
 
@@ -200,7 +200,7 @@ Teams that let agents change their own workflows run into the same problems:
 | MerlinOps | Mission Control |
 |---|---|
 | <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/7) |
-| Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 4](https://davidop.github.io/netcoreconf-barcelona-2026/4). |
+| Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 7](https://davidop.github.io/netcoreconf-barcelona-2026/7). |
 
 ![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
 
