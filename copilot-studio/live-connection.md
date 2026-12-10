@@ -85,7 +85,7 @@ The owner chose A2A as the talk's evaluation route. The REST tools stay: `ListPe
   - on the result, show the mission ID, decision, reason, outcome and human approval as received.
 
   Rules (1) and (5)–(8), including the review confirmation, were kept verbatim. The confirmation is instruction-based model behaviour, not a control: the API enforces the review.
-- **One turn instead of two.** The A2A reply already carries the decision, because the adapter waits up to 20 s for the result. It also carries the `traceId` once the API version that adds it is deployed. If it only acknowledges, the agent reads the mission with `GetMission`.
+- **One turn instead of two.** The A2A reply already carries the decision, because the adapter waits up to 20 s for the result. It also carries the `traceId` (deployed in `--0000010` and seen in the test pane on 2026-12-10). If it only acknowledges, the agent reads the mission with `GetMission`.
 
 | Check (test pane, David, 2026-12-10, draft) | Result |
 | --- | --- |
