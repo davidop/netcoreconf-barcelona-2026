@@ -10,6 +10,8 @@
 
 # MerlinOps · El aprendiz de agente
 
+**English** | [Español](docs/README.es.md)
+
 Welcome to **MerlinOps**, the demo behind *El aprendiz de agente*, a 45-minute talk by **Érika Cepeda** and **David Oliva Paredes** at **NetCoreConf Barcelona 2026**. It shows how to improve, measure and govern an AI agent workflow with **Microsoft Agent Framework (.NET 10)**, **Copilot Studio** and **Microsoft Foundry**.
 
 When teams hand work to AI agents, the first answer is rarely the hard part. The hard part is proving that a new version is really better, stopping a change that breaks policy before anyone approves it, and getting back to a known good state when quality drops late. **An AI recommendation is not permission to change anything.**
