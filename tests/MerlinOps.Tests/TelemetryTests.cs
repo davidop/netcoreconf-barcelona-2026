@@ -307,6 +307,32 @@ public sealed class TelemetryTests
         Assert.All(seen, t => Assert.Equal(["merlinops.review.decision", "merlinops.review.result"], t.Keys.Order(StringComparer.Ordinal).ToArray()));
     }
 
+    [Fact]
+    public async Task Review_start_failure_tags_the_evaluation_span_with_the_type_name_only()
+    {
+        var (listener, stopped) = Listen();
+        using var _ = listener;
+        using var service = new CopilotDelegationService(Local(),
+            Options.Create(new CopilotDelegationOptions { Enabled = true, MaxConcurrentMissions = 4, MissionTimeoutSeconds = 30 }),
+            new ThrowingStartWorkflow());
+
+        var missionId = await SubmitPassAsync(service, "corr-telemetry-start-1");
+
+        var span = Assert.Single(stopped, a => a.OperationName == "merlinops.mission.evaluate"
+            && (string?)a.GetTagItem("merlinops.mission.id") == missionId);
+        Assert.Equal("FAILED", span.GetTagItem("merlinops.review.start"));
+        Assert.Equal(nameof(InvalidOperationException), span.GetTagItem("error.type"));
+        Assert.Equal("NOT_REQUESTED", span.GetTagItem("merlinops.human_approval"));
+        Assert.DoesNotContain(span.TagObjects, t => t.Value?.ToString()?.Contains("synthetic start failure") == true);
+        Assert.DoesNotContain(span.TagObjects, t => t.Value?.ToString() is Actor or Reviewer or ReviewId or "corr-telemetry-start-1");
+    }
+
+    private sealed class ThrowingStartWorkflow : IMissionReviewWorkflow
+    {
+        public Task<IPendingReview> StartAsync(string missionId, string scenario, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("synthetic start failure");
+    }
+
     private sealed class ThrowingCompleteWorkflow : IMissionReviewWorkflow
     {
         public Task<IPendingReview> StartAsync(string missionId, string scenario, CancellationToken cancellationToken) =>

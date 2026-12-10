@@ -12,7 +12,7 @@ namespace MerlinOps.Api;
 /// <summary>
 /// Copilot Studio → MerlinOps delegation core (docs/copilot-studio-integration-design.md).
 /// Transport-agnostic: the REST fallback maps onto it now; the A2A skill will map onto the same command.
-/// Evidence is LOCAL + SYNTHETIC; Foundry may only explain the decision (FoundryExplainer.cs). No cloud writes, no approval. Disabled unless configured.
+/// Evidence is LOCAL + SYNTHETIC; Foundry may only explain the decision (FoundryExplainer.cs). No cloud writes; an approval is counted only after server-side verification and deploys nothing. Disabled unless configured.
 /// </summary>
 public sealed class CopilotDelegationOptions
 {
@@ -32,6 +32,10 @@ public sealed class CopilotDelegationOptions
     /// <summary>Object IDs (oid) of the demo users allowed to delegate. Empty means nobody.</summary>
     public string[] AllowedUsers { get; set; } = [];
 
+    /// <summary>
+    /// Entra app role that may list and review missions. The value is echoed as <c>reviewerRole</c>; the 0.4.0 contract
+    /// documents <c>MerlinOps.Operator</c>, so changing it requires a contract change.
+    /// </summary>
     public string OperatorRole { get; set; } = "MerlinOps.Operator";
 
     public int MaxConcurrentMissions { get; set; } = 1;
@@ -219,10 +223,10 @@ public sealed class CopilotDelegationService : IDisposable
             // Join the caller's W3C trace when there is one, so the mission view's traceId is the App Insights operation ID.
             var parent = Activity.Current?.Context ?? default;
             var mission = new Mission(
-                MissionId: "msn-" + Guid.NewGuid().ToString("N"),
-                TraceId: parent.TraceId != default ? parent.TraceId.ToHexString() : Guid.NewGuid().ToString("N"),
-                Actor: actor, PayloadHash: payloadHash, Scenario: request.Scenario,
-                AcceptedAt: _time.GetUtcNow(), Sequence: ++_sequence);
+                missionId: "msn-" + Guid.NewGuid().ToString("N"),
+                traceId: parent.TraceId != default ? parent.TraceId.ToHexString() : Guid.NewGuid().ToString("N"),
+                actor: actor, payloadHash: payloadHash, scenario: request.Scenario,
+                acceptedAt: _time.GetUtcNow(), sequence: ++_sequence);
             _byActorCorrelation[key] = mission;
             _byId[mission.MissionId] = mission;
             mission.Completion = RunAsync(mission, parent);
@@ -411,7 +415,13 @@ public sealed class CopilotDelegationService : IDisposable
             if (report.Outcome == AwaitingReview)
             {
                 try { pending = await _reviews.StartAsync(mission.MissionId, mission.Scenario, timeout.Token); }
-                catch (Exception) { pending = null; } // fail closed: the review stays NOT_REQUESTED
+                catch (Exception startFailure)
+                {
+                    // Fail closed: the review stays NOT_REQUESTED. Leave a diagnosable signal: the type name only, never the message.
+                    pending = null;
+                    activity?.SetTag("merlinops.review.start", "FAILED");
+                    activity?.SetTag("error.type", startFailure.GetType().Name);
+                }
             }
 
             await mission.ReviewLock.WaitAsync(CancellationToken.None);
@@ -511,9 +521,18 @@ public sealed class CopilotDelegationService : IDisposable
         _slots.Dispose();
     }
 
-    private sealed record Mission(string MissionId, string TraceId, string Actor, string PayloadHash, string Scenario,
-        DateTimeOffset AcceptedAt, long Sequence)
+    // A class, not a record: a record's synthesized ToString would print Actor (object ID) and ReviewId if ever logged.
+    private sealed class Mission(string missionId, string traceId, string actor, string payloadHash, string scenario,
+        DateTimeOffset acceptedAt, long sequence)
     {
+        public string MissionId { get; } = missionId;
+        public string TraceId { get; } = traceId;
+        public string Actor { get; } = actor;
+        public string PayloadHash { get; } = payloadHash;
+        public string Scenario { get; } = scenario;
+        public DateTimeOffset AcceptedAt { get; } = acceptedAt;
+        public long Sequence { get; } = sequence;
+
         public volatile string Status = "PENDING_EVALUATION";
         public IncidentImprovementReport? Report;
         public DateTimeOffset? CompletedAt;
