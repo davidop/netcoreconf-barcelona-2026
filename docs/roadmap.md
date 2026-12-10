@@ -28,7 +28,7 @@ The **78 original approved design decisions**, **17 additional case-design choic
 ## Level 2 — authenticated cloud adapters (requires separately authorized validation)
 
 - [ ] [#2 Entra-backed LIVE and RBAC](https://github.com/davidop/netcoreconf-barcelona-2026/issues/2): issuer/audience validation, role-scoped backend access, tenant boundary
-- [ ] [#3 Copilot Studio SDK compatibility](https://github.com/davidop/netcoreconf-barcelona-2026/issues/3): independently verify Microsoft 365 Agents SDK / GitHub Copilot Harness interoperability
+- [ ] [#3 Copilot Studio SDK compatibility](https://github.com/davidop/netcoreconf-barcelona-2026/issues/3): independently verify Microsoft 365 Agents SDK / GitHub Copilot Harness interoperability. Compatibility matrix drafted on 2026-12-10 ([matrix](copilot-studio-compatibility.md)); the SDK client test is still open.
 - [ ] [#4 Foundry FinOps evidence](https://github.com/davidop/netcoreconf-barcelona-2026/issues/4): real tokens, latency, evals and actual-versus-projected costs
 - [ ] [#8 Azure deployment authorization](https://github.com/davidop/netcoreconf-barcelona-2026/issues/8): explicitly approved Terraform plan, resource isolation, rollback and budget controls
 
