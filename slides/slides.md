@@ -138,7 +138,7 @@ layout: default
 </div>
 </div>
 
-<p class="footnote"><b>Pendiente:</b> medición de coste · eventos en directo · aprobación humana.</p>
+<p class="footnote"><b>Pendiente:</b> medición de coste · eventos en directo · probar la aprobación con dos cuentas.</p>
 
 <SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
 
@@ -291,7 +291,7 @@ clicks: 3
   <div class="loop-captures">
     <div><b>La puerta real: publicar</b><CaptureFrame id="publish-history" /></div>
     <div class="pass-notes">
-      <p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.</p>
+      <p class="approval-note">Aprobación en Teams con Entra: construida; la API impide aprobar lo propio. Falta probarla con dos cuentas.</p>
       <p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
     </div>
   </div>
@@ -304,7 +304,7 @@ clicks: 3
 
 <SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
 
-<!-- Clics: → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa. David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #12, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
+<!-- Clics: → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa. David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #12, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación está construida y publicada (herramientas ListPendingReviews y ReviewMission; el rol de revisor solo lo tiene David; la API bloquea la autorrevisión con 403), pero solo se ha verificado en el panel de prueba con la cuenta de David. Hasta la prueba conjunta del runbook no se escenifica ni se simula: el guion de #15 se decide con su resultado. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
 
 ---
 layout: default

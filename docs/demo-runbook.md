@@ -233,7 +233,7 @@ Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de 
 
 **Clics en #15:** → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa.
 
-**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
+**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «La aprobación ya está construida: en Teams, con Entra, y la API no deja que nadie apruebe su propia propuesta. Hoy no la enseñamos en directo: falta probarla con dos cuentas». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 
@@ -331,7 +331,7 @@ Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe s
 
 | Resultado | En escena |
 |---|---|
-| A, B con la identidad de Érika y C funcionan | Acto 2 en el agente, y Érika puede decir «con mi identidad». La revisión humana puede entrar en #15, pero antes hay que cambiar #15 y `docs/status.md` en una PR aparte: hoy #15 dice «Aquí no está construido». |
+| A, B con la identidad de Érika y C funcionan | Acto 2 en el agente, y Érika puede decir «con mi identidad». La revisión humana puede entrar en #15, pero antes hay que cambiar #15 y `docs/status.md` en una PR aparte: hoy #15 dice que la aprobación está construida pero falta probarla con dos cuentas. |
 | A y C funcionan, pero A2A lleva la identidad de David | Acto 2 en el agente, sin decir «con mi conexión» ni «con mi identidad». Si la revisión entra en #15, la misión de Érika se crea por REST, antes o durante la charla; decidirlo juntos y cambiar #15 en una PR aparte. |
 | A funciona, C no (o no da tiempo) | Modo A parcial tal como está en este runbook. #15 no cambia. |
 | A no funciona | Modo C: el acto 2 en #12 y la captura `appinsights-deny`. No se intenta reparar en la nube. |
