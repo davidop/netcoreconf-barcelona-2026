@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test'
 // Automated accessibility checks over the built deck (issue #26).
 // axe covers only part of WCAG 2.2 AA; manual keyboard and screen-reader
 // review is still required (docs/accessibility-audit.md).
-// 13 talk slides plus the three Q&A appendix slides (#14–#16).
-const SLIDES = Array.from({ length: 16 }, (_, i) => i + 1)
+// All 19 slides of the talk, from the cover to the thanks slide.
+const SLIDES = Array.from({ length: 19 }, (_, i) => i + 1)
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test.describe('axe on every projected slide (reduced motion)', () => {
@@ -36,18 +36,18 @@ async function axeViolations(page, slide: number) {
   return results.violations.map(v => `${v.id} (${v.impact}): ${v.nodes.map(n => n.target.join(' ')).join(' | ')}`)
 }
 
-test('Mission Control stays accessible while a synthetic replay plays (#7)', async ({ page }) => {
-  await page.goto('/7')
+test('Mission Control stays accessible while a synthetic replay plays (#11)', async ({ page }) => {
+  await page.goto('/11')
   const mission = page.getByRole('region', { name: 'Mission Control MerlinOps' })
   await mission.getByRole('button', { name: 'Reproducir', exact: true }).click()
   await expect(mission.getByRole('button', { name: 'Pausar', exact: true })).toBeEnabled()
   // Provenance is announced through a status region, not colour alone.
   await expect(mission.getByRole('status').first()).toContainText('SYNTHETIC')
-  expect(await axeViolations(page, 7)).toEqual([])
+  expect(await axeViolations(page, 11)).toEqual([])
 })
 
-test('Mission panel controls are keyboard operable with a visible focus ring (#8)', async ({ page }) => {
-  await page.goto('/8')
+test('Mission panel controls are keyboard operable with a visible focus ring (#12)', async ({ page }) => {
+  await page.goto('/12')
   const panel = page.getByRole('region', { name: 'MerlinOps: mejora supervisada de un workflow de incidencias' })
   const select = panel.getByLabel('MISIÓN')
   await select.focus()
@@ -61,12 +61,12 @@ test('Mission panel controls are keyboard operable with a visible focus ring (#8
     await page.keyboard.press('Enter')
     await expect(panel.getByRole('alert')).toBeVisible({ timeout: 15000 })
   }
-  expect(await axeViolations(page, 8)).toEqual([])
+  expect(await axeViolations(page, 12)).toEqual([])
 })
 
-test('Reduced motion swaps the 3D wizard for a named static image (#4)', async ({ page }) => {
+test('Reduced motion swaps the 3D wizard for a named static image (#6)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/4')
+  await page.goto('/6')
   const wizard = page.getByRole('img', { name: /^MerlinOps, mago tecnológico\. Estado:/ })
   await expect(wizard).toBeVisible()
   await expect(wizard.locator('svg.merlin-fallback')).toBeVisible()

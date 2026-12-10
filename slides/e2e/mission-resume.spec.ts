@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-// Mission Control (#7) resumes a dropped SIMULATED stream with Last-Event-ID instead of closing it.
+// Mission Control (#11) resumes a dropped SIMULATED stream with Last-Event-ID instead of closing it.
 // The POST is stubbed with page.route. The stream goes to a real local SSE server on an ephemeral port,
 // because Chromium adds Last-Event-ID below the layer page.route can observe. Synthetic events only.
 const API = 'http://localhost:5080'
@@ -42,7 +42,7 @@ async function startRun(page, streamUrl: string) {
     body: JSON.stringify({ id: RUN, scenario: 'finops-success', mode: 'SIMULATED', status: 'RUNNING' }),
   }))
   await page.route(`${API}/api/runs/${RUN}/stream`, route => route.continue({ url: `${streamUrl}/api/runs/${RUN}/stream` }))
-  await page.goto('/7')
+  await page.goto('/11')
   const mission = page.getByRole('region', { name: 'Mission Control MerlinOps' })
   await mission.getByRole('button', { name: 'SIMULATED SSE' }).click()
   return mission

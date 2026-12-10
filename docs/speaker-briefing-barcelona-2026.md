@@ -65,7 +65,7 @@ Requires local **LibreOffice** (`soffice`). The script:
 
 The primary demo remains **Copilot Studio → MAF → Foundry → evaluations → Slidev** as the LIVE target. Today only the local MAF workflow is verified; Copilot Studio/Foundry inference and private presenter controls remain pending. Follow [the 45-minute technical rehearsal](demo-runbook.md), enforce PASS ≠ human approval, and always distinguish local/SIMULATED from real cloud telemetry.
 
-**Conference tech dry run:** present at 16:9, test a local URL with stage connectivity disabled, rehearse slide #7 incident v1/v2, DENY and verified local rollback, projector legibility, speaker transitions, microphone/HDMI and offline fallback. **No production cloud writes are authorized.**
+**Conference tech dry run:** present at 16:9, test a local URL with stage connectivity disabled, rehearse slide #12 incident v1/v2, DENY and verified local rollback, projector legibility, speaker transitions, microphone/HDMI and offline fallback. **No production cloud writes are authorized.**
 
 ## External reference sources
 
