@@ -98,16 +98,22 @@
         ],
         "responses": {
           "200": { "description": "Review recorded, or the same review replayed", "schema": { "$ref": "#/definitions/MissionView" } },
-          "400": { "description": "Body violates the strict contract (INVALID_DECISION, INVALID_REVIEW_ID, UNKNOWN_FIELD, FIELD_NOT_STRING, BODY_NOT_OBJECT, BODY_TOO_LARGE or INVALID_JSON)" },
+          "400": { "description": "Body violates the strict contract (INVALID_DECISION, INVALID_REVIEW_ID, UNKNOWN_FIELD, FIELD_NOT_STRING, BODY_NOT_OBJECT, BODY_TOO_LARGE or INVALID_JSON)", "schema": { "$ref": "#/definitions/ErrorResponse" } },
           "401": { "description": "Missing or invalid Entra token" },
-          "403": { "description": "Neither the required scope nor the operator role, or SELF_REVIEW_FORBIDDEN: the reviewer submitted the mission" },
+          "403": { "description": "Neither the required scope nor the operator role, or SELF_REVIEW_FORBIDDEN: the reviewer submitted the mission", "schema": { "$ref": "#/definitions/ErrorResponse" } },
           "404": { "description": "Unknown mission" },
-          "409": { "description": "NOT_AWAITING_REVIEW, REVIEW_EXPIRED or ALREADY_REVIEWED" }
+          "409": { "description": "NOT_AWAITING_REVIEW, REVIEW_EXPIRED or ALREADY_REVIEWED", "schema": { "$ref": "#/definitions/ErrorResponse" } }
         }
       }
     }
   },
   "definitions": {
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "error": { "type": "string", "x-ms-summary": "Error code" }
+      }
+    },
     "ReviewRequest": {
       "type": "object",
       "additionalProperties": false,

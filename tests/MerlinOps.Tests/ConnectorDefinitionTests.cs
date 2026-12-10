@@ -84,6 +84,21 @@ public sealed class ConnectorDefinitionTests
     }
 
     [Fact]
+    public void Review_error_responses_carry_the_error_code_body_schema()
+    {
+        var swagger = Load("apiDefinition.swagger.json");
+        var responses = swagger.GetProperty("paths").GetProperty("/api/integrations/copilot/mission/{missionId}/review")
+            .GetProperty("post").GetProperty("responses");
+        foreach (var status in new[] { "400", "403", "409" })
+            Assert.Equal("#/definitions/ErrorResponse", responses.GetProperty(status).GetProperty("schema").GetProperty("$ref").GetString());
+
+        var error = swagger.GetProperty("definitions").GetProperty("ErrorResponse");
+        Assert.Equal("object", error.GetProperty("type").GetString());
+        Assert.Equal(["error"], Properties(error));
+        Assert.Equal("string", error.GetProperty("properties").GetProperty("error").GetProperty("type").GetString());
+    }
+
+    [Fact]
     public void Contract_and_connector_share_version_0_4_0()
     {
         Assert.Equal("0.4.0", Load("apiDefinition.swagger.json").GetProperty("info").GetProperty("version").GetString());
