@@ -101,6 +101,8 @@ The owner chose to publish before this check. **If A2A carries David's identity,
 
 ### A2A identity check (David and Érika, about 10 minutes)
 
+The presenters run this check in Spanish as part of the joint test, block B of [docs/demo-runbook.md](../docs/demo-runbook.md#prueba-conjunta-antes-del-ensayo). Keep both versions in step.
+
 The API records no identities in telemetry, so the only signal is `selfSubmitted` in David's pending list. The API runs one mission at a time for everyone: send the missions one after the other.
 
 **Before starting**

@@ -290,7 +290,7 @@ Se elige el nivel más alto cuya condición se haya comprobado **ese mismo día*
 
 Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe sobre el recorrido que funcione con las dos cuentas. Se hace con Érika y David a la vez, cada uno con su cuenta y su propio Teams, en unos 25 minutos. Resuelve también lo que sigue abierto: **qué identidad lleva la llamada A2A** ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)).
 
-**Comprobado de antemano (solo lectura, 10/12, 12:55 UTC):** la API está en la revisión `--0000010` con una réplica fija; `/health` responde 200 y A2A sin token, 401. A2A y Foundry están activados. La lista de permitidos tiene la cuenta de David y las dos de Érika (miembro e invitada). El rol de revisor `MerlinOps.Operator` lo tiene solo David. El secreto de la conexión A2A caduca el 17/12, después de la charla. Application Insights recibe los spans `merlinops.mission.evaluate` y `merlinops.mission.review`.
+**Comprobado de antemano (solo lectura, 10/12, 12:55 UTC):** la API está en la revisión `--0000010` con una réplica fija; `/health` responde 200 y A2A sin token, 401. A2A y Foundry están activados. La lista de permitidos tiene la cuenta de David y las dos de Érika (miembro e invitada). El rol de revisor `MerlinOps.Operator` lo tiene solo David. El secreto de la conexión A2A caduca el 17/12, después de la charla. Application Insights recibe los spans `merlinops.mission.evaluate` y `merlinops.mission.review`. **Revisado otra vez a las 16:02 UTC:** misma revisión, sana y con todo el tráfico; `/health` 200, la tarjeta A2A 200, la lista de pendientes sin token 401, A2A y Foundry activados y las tres cuentas en la lista de permitidos.
 
 **Antes de empezar**
 
@@ -299,6 +299,8 @@ Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe s
 - Si el agente pide iniciar sesión en una conexión, se completa **ahora**, nunca en escena.
 - La API acepta una misión a la vez: entre una petición y la siguiente, esperar a que llegue la respuesta (si no, 429 durante hasta 60 s).
 - Las misiones pendientes de revisión viven en memoria de la API: **no redesplegar** entre esta prueba y la charla.
+- Una misión espera revisión **30 minutos**; después caduca. B y C deben caber en ese tiempo.
+- La regla de cuatro ojos compara **cuentas**, no personas: Érika usa la misma cuenta de miembro durante toda la prueba.
 
 **A · Recorrido base (decide entre el modo A parcial y el C)**
 
@@ -309,17 +311,27 @@ Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe s
 
 **B · Identidad de A2A**
 
-5. **Érika:** «Ahora evalúa la mejora propuesta para INC-2042». Se espera `PASS` con `humanApproval: REQUESTED`, por A2A.
-6. **David, en su Teams:** «¿Qué misiones están pendientes de revisión humana?».
-   - Si la misión de Érika **no** sale como `selfSubmitted` para David, A2A lleva la identidad de cada persona. Seguir en C con esa misión.
-   - Si sale como `selfSubmitted`, A2A usa la conexión de David para todos. Érika crea otra misión por REST, que sí va con su identidad: «Evalúa la mejora propuesta para INC-2042 con SubmitMission» y, después, «¿Cómo ha quedado la misión?». David vuelve a listar: la nueva no debe salir como `selfSubmitted`. Seguir en C con esa.
+La API no guarda identidades en la telemetría: la única señal es `selfSubmitted` en la lista de pendientes de David. Por eso Érika crea dos misiones, una por A2A y otra por REST como referencia.
+
+5. **Érika, por A2A:** «Evalúa la mejora propuesta para INC-2042». Se espera `PASS`, «esperando revisión humana» (`humanApproval: REQUESTED`) y un identificador: es la **misión A**.
+   - Si aparece una tarjeta para iniciar sesión en `MerlinOps-A2A-Endpoint`, apuntarlo: es buena señal de que A2A usará su identidad. Iniciar sesión con la cuenta de miembro y seguir.
+   - Esperar al resultado antes del paso 6.
+6. **Érika, por REST:** «Envía INC-2042 a evaluación con incident-improvement usando SubmitMission». Por REST se usan siempre las credenciales de cada persona: esta misión es seguro de Érika. Es la **misión B**. Si contesta que ya hay una misión en curso (`MISSION_IN_PROGRESS`), esperar unos 20 segundos y repetir.
+7. **David, en su Teams:** «¿Qué misiones están pendientes de revisión humana?».
+
+| Misión A (A2A) | Misión B (REST) | Qué significa | Seguir en C con |
+|---|---|---|---|
+| sin `selfSubmitted` | sin `selfSubmitted` | A2A lleva la identidad de cada persona. | la misión A |
+| `selfSubmitted` | sin `selfSubmitted` | A2A usa la conexión de David para todos: por A2A, la misión de Érika es de David. **No aprobar la misión A**: daría 403 `SELF_REVIEW_FORBIDDEN`. | la misión B |
+| cualquiera | `selfSubmitted` | Algo no cuadra: Érika no está usando su cuenta. Parar y revisarlo antes de seguir. | — |
 
 **C · Revisión humana**
 
-7. **Érika:** pide la lista de pendientes y que apruebe su misión. Se espera 403 en las dos (Copilot Studio lo envuelve en «You don't have permission to use this tool»): no tiene el rol de revisor.
-8. **David:** pide aprobar la misión de Érika; el agente repite misión y decisión y pregunta «¿Lo confirmas?». Con un sí, la API devuelve `APPROVED_NO_DEPLOYMENT`.
-9. **David:** repite la aprobación. Se espera 409 `ALREADY_REVIEWED`.
-10. **David, unos cinco minutos después:** los spans de las dos revisiones aparecen en Application Insights. Los 403 de Érika no dejan span: la API los corta antes de la revisión.
+8. **Érika:** pide la lista de pendientes y que apruebe su misión. Se espera 403 en las dos (Copilot Studio lo envuelve en «You don't have permission to use this tool»): no tiene el rol de revisor.
+9. **David:** pide aprobar la misión elegida en B; el agente repite misión y decisión y pregunta «¿Lo confirmas?». Con un sí, la API devuelve `APPROVED_NO_DEPLOYMENT`.
+10. **David:** repite la aprobación. Se espera 409 `ALREADY_REVIEWED`.
+11. **David:** rechaza la otra misión de Érika («Rechaza la misión ‹…›» → «Sí», `REJECTED`) o la deja caducar a los 30 minutos.
+12. **David, unos cinco minutos después:** los spans de las dos revisiones aparecen en Application Insights. Los 403 de Érika no dejan span: la API los corta antes de la revisión.
 
     ```kusto
     dependencies
@@ -340,7 +352,7 @@ Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe s
 | A funciona, C no (o no da tiempo) | Modo A parcial tal como está en este runbook. #15 no cambia. |
 | A no funciona | Modo C: el acto 2 en #12 y la captura `appinsights-deny`. No se intenta reparar en la nube. |
 
-Apuntad el resultado en la PR o en el issue de preparación ([#24](https://github.com/davidop/netcoreconf-barcelona-2026/issues/24)): fecha, hora, commit, revisión de la API, la identidad de A2A y lo que salió en cada paso. Sin IDs de tenant, correos, `traceId` ni capturas con datos de cuenta. Después, actualizar `docs/status.md` y la sección de A2A de [live-connection.md](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10).
+Apuntad el resultado en la PR o en el issue de preparación ([#24](https://github.com/davidop/netcoreconf-barcelona-2026/issues/24)): fecha, hora, commit, revisión de la API, la fila de la tabla de B, si apareció la tarjeta para iniciar sesión y lo que salió en cada paso. Sin IDs de tenant, correos, `traceId` ni capturas con datos de cuenta. Después, actualizar `docs/status.md` y la sección de A2A de [live-connection.md](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10).
 
 ## Del ensayo a la versión final
 
