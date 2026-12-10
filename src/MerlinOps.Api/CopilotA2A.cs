@@ -155,7 +155,8 @@ public static partial class CopilotA2A
     {
         var text = new StringBuilder()
             .Append("Misión ").Append(view.MissionId).Append(" · ").Append(DelegationContract.IncidentId)
-            .Append(" · escenario ").Append(view.Scenario).Append(" · datos LOCAL + SYNTHETIC.");
+            .Append(" · escenario ").Append(view.Scenario).Append(" · traceId ").Append(view.TraceId)
+            .Append(" · datos LOCAL + SYNTHETIC.");
         switch (view.Status)
         {
             case "COMPLETED":
@@ -242,6 +243,8 @@ public static partial class CopilotA2A
         if (view is not null)
         {
             metadata["merlinops.missionId"] = view.MissionId;
+            // Same value the REST GetMission returns to the same caller: the App Insights operation ID, no user data.
+            metadata["merlinops.traceId"] = view.TraceId;
             metadata["merlinops.status"] = view.Status;
         }
 

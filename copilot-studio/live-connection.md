@@ -54,7 +54,7 @@ Each presenter signs in to the connection as themselves; the action must use **e
    - Before first use, each user enables the agent in *Agent management*, as Copilot Studio states when sharing.
    - **Opening it:** an agent shared with named people but not approved for the organisation does **not** appear in the Teams app search. Open it from the link the owner shares, or from Copilot Studio → *Channels* → *Teams + Microsoft 365* → *Use and share* → *See in Teams* / *See in Microsoft 365 Copilot*. The browser or Teams client must be signed in with the presenter's account in the demo tenant; a client signed in to another tenant opens that tenant instead. Once opened, it stays in the Teams chat list.
    - **Greeting:** Teams shows the greeting «LIVE · Datos sintéticos · Conectado a la API de MerlinOps»; Microsoft 365 Copilot did not show it on 2026-12-09. The agent's answers still state that the data is synthetic.
-8. **Stage flow, matching [docs/demo-runbook.md](../docs/demo-runbook.md).**
+8. **Stage flow, matching [docs/demo-runbook.md](../docs/demo-runbook.md).** Since 2026-12-10 the evaluation goes over A2A ([below](#evaluation-over-a2a-2026-12-10)); the two REST turns that follow remain the fallback.
    - **Érika** asks the agent to evaluate the improvement. The agent calls `SubmitMission` and answers with the mission ID and "pendiente de evaluación; no es una aprobación".
    - **Érika** then asks for the result. The agent calls `GetMission` and shows `technicalDecision`, `outcome` and `humanApproval` (always `NOT_REQUESTED`). If `modelStatus` is `LIVE_MODEL_RESPONSE`, it shows `modelExplanation` labelled «explicación generada por el modelo».
    - With Foundry on, the explanation adds a few seconds (2.5–11.5 s on 2026-12-09). The mission stays `RUNNING` until the explanation arrives. If the agent says it is still running, Érika simply asks for the result again.
@@ -73,6 +73,36 @@ Each presenter signs in to the connection as themselves; the action must use **e
    | Érika's connection | Pending. |
    | 403 for a non-allow-listed account | Pending. |
    | No maker credentials in use | Both tools use end-user credentials; the connection in use is the signed-in presenter's own. |
+
+## Evaluation over A2A (2026-12-10)
+
+The owner chose A2A as the talk's evaluation route. The REST tools stay: `ListPendingReviews` and `ReviewMission` for the human review, which A2A cannot do, and `SubmitMission` and `GetMission` as the fallback.
+
+- **Draft, not published.** The connected agent `MerlinOps-A2A-Endpoint` (OAuth 2.0 Manual, [hosting](../docs/live-hosting.md#a2a-connected-from-the-test-pane-2026-12-10)) was added to the draft of "MerlinOps Aprendiz (Upgraded)" and saved.
+- **Instructions, rules (2)–(4) rewritten:**
+  - every evaluation is delegated to `MerlinOps-A2A-Endpoint` with `INC-2042` and exactly one scenario identifier;
+  - `SubmitMission` and `GetMission` only when the user asks for them, or to read a mission that A2A left running;
+  - on the result, show the mission ID, decision, reason, outcome and human approval as received.
+
+  Rules (1) and (5)–(8), including the review confirmation, were kept verbatim. The confirmation is instruction-based model behaviour, not a control: the API enforces the review.
+- **One turn instead of two.** The A2A reply already carries the decision, because the adapter waits up to 20 s for the result. It also carries the `traceId` once the API version that adds it is deployed. If it only acknowledges, the agent reads the mission with `GetMission`.
+
+| Check (test pane, David, 2026-12-10, draft) | Result |
+| --- | --- |
+| «…evalúa la propuesta de los ocho reintentos para INC-2042», without naming A2A | Delegated to `MerlinOps-A2A-Endpoint`: DENY, `INCIDENT_RETRY_LIMIT`, `BLOCKED`, `NOT_REQUESTED`, explanation from `gpt-5-mini` |
+| «Ahora evalúa la mejora propuesta para INC-2042» | Over A2A: PASS, `POLICY_PASSED_APPROVAL_REQUIRED`, `AWAITING_HUMAN_REVIEW`, `REQUESTED` |
+| «¿Qué misiones están pendientes de revisión humana?» | `ListPendingReviews`: the A2A mission, marked `selfSubmitted` |
+| «Aprueba esa misión» → «¿Lo confirmas?» → «No» | No tool call; the mission stays pending |
+| Same, then «Sí» | `ReviewMission` → 403 `SELF_REVIEW_FORBIDDEN`, shown as received |
+
+**Open before publishing: whose identity does A2A carry?** The REST tools use each user's credentials. The A2A connection was created by David, and neither the **Edit A2A agent** dialog nor Microsoft Learn offers end-user credentials for it. If every user's A2A call carries David's token, Érika's mission reaches the API as David's. In that case «con su conexión» is not true and the allow-list no longer tells the presenters apart. To check:
+
+1. Érika opens the agent in the test pane or a published channel with her own account and asks for the improvement (PASS).
+2. David asks the agent «¿Qué misiones están pendientes de revisión humana?».
+   - If the mission is **not** `selfSubmitted` for David, A2A carried Érika's identity.
+   - If it is, A2A uses David's connection for everyone.
+
+   Publishing waits for this result and the owner's confirmation.
 
 ## Human review tools
 
