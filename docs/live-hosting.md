@@ -152,8 +152,30 @@ Two owner-confirmed deployments from `main` at about 02:00 UTC, by two sessions 
 | `POST /api/integrations/copilot/mission` and `GET …/missions/pending-review` without a token (02:24 UTC) | 401 / 401 |
 
 - **Smoke-test race, fixed in the script.** The script's own A2A check reported 404: it ran while the previous revision, which has no A2A, still answered, because `/health` passes on either revision. The script now waits until the new revision is healthy and takes all traffic before it checks. It also refuses to start while another operation is in progress.
-- **Not connected yet.** No Copilot Studio agent has called the A2A endpoint. A real token was not used against it. The next steps (client secret, redirect URI, connection, a mission from the test pane) each need the owner's confirmation ([A2A client secret](#a2a-client-secret)).
+- **Connected later the same day.** See [A2A connected from the test pane](#a2a-connected-from-the-test-pane-2026-12-10).
 - **Behaviour change for the published agent.** Since `--0000007`, a PASS mission returns `humanApproval: REQUESTED` (it was `NOT_REQUESTED`) and expires after 30 minutes without a review. The live connector is still 0.3.1, which declares no enum for that field. The agent's instructions still say "always `NOT_REQUESTED`" until the #77 rollout updates them.
+
+## A2A connected from the test pane (2026-12-10)
+
+With the owner's confirmation for each step, from about 02:30 to 02:58 UTC, on revision `--0000008` (no redeploy):
+
+1. **Client app.** A separate Entra app, "MerlinOps A2A client", used only by the A2A connector. Admin consent (all principals) for `incident.evaluate` and `offline_access`.
+2. **Secrets.** Two client secrets, both expiring on **2026-12-17**: `a2a-wizard` for the first connector, now unused, and `a2a-wizard-endpoint` for the one in use. Each was created straight into the clipboard, pasted once into the wizard's masked field, and the clipboard was then cleared. Neither value was printed, saved or shown on screen.
+3. **Connector and redirect URI.** Wizard with OAuth 2.0 Manual. The app has a single web redirect URI: the per-connector one for `MerlinOps-A2A-Endpoint`. The first connector's URI was removed.
+4. **Connection.** Created by David, with his own sign-in.
+5. **Connected agent.** `MerlinOps-A2A-Endpoint` was added under **Connected agents** in the demo agent's **draft**. **Not published.**
+
+| Check (test pane, one conversation) | Result |
+| --- | --- |
+| First attempt, URL = card URL | `GET` card 200, then `POST …/a2a/.well-known/agent-card.json` 405 twice; the tool call failed in about 170 ms. Cause: the connector posts to the URL that was entered ([finding](copilot-studio-compatibility.md#a2a-adapter-built-locally-2026-12-10)) |
+| Re-added with the endpoint URL | The wizard requested five card names under the endpoint, then the same names at the host root. `agent-card.json` and `agent.json` returned 200 and the rest 404, but name and description were not filled in |
+| "…evaluar INC-2042 con el escenario incident-improvement" | Trace: "Se usó una herramienta: MerlinOps-A2A-Endpoint". `POST …/a2a` 200 (11.4 s). Reply: PASS, `POLICY_PASSED_APPROVAL_REQUIRED`, tool calls 9 → 4, `AWAITING_HUMAN_REVIEW`, `humanApproval: REQUESTED`, and "this PASS is not an approval" |
+| Then, same conversation, "…incident-policy-block" | `POST …/a2a` 200 (3.1 s). Reply: DENY, `INCIDENT_RETRY_LIMIT`, `BLOCKED`, `humanApproval: NOT_REQUESTED`. Not refused as "two scenarios" |
+
+- **What this proves.** A draft agent on the Microsoft Copilot harness can delegate to the MerlinOps API over A2A, with Entra OAuth and the caller's identity, through the same gates as REST. It does not prove publishing, Microsoft 365 Copilot or Teams, or Érika's connection.
+- **The agent's own text.** The agent's reply restates the A2A reply in its own words; the fields above come from it and match the policy. Its instructions still name only the REST tools.
+- **Two routes in the draft.** The draft now has both the REST tools and the A2A agent. The orchestrator chose A2A here because the request named it. Before publishing, decide which route the talk uses and adjust the instructions.
+- **To clean up after the talk.** Delete both secrets (or the whole client app) and its redirect URI, and remove both A2A connectors and their connections from the environment.
 
 ## Deploying a new image, Foundry and telemetry
 
