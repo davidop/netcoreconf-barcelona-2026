@@ -26,25 +26,28 @@ git pull --ff-only origin main
 ./tools/conference-preflight.ps1
 ```
 
-Terminal A (la API bajo Aspire, con el dashboard que se usa en el acto 1, minuto 19–20):
+Una vez, desde la raíz (o si cambia `package-lock.json`):
+
+```powershell
+cd slides; npm ci; cd ..
+```
+
+Terminal A, con todo bajo Aspire: la API en `localhost:5080`, Slidev en `localhost:3030` y el dashboard que se usa en el acto 1, minuto 19–20:
 
 ```powershell
 dotnet run --project src/MerlinOps.AppHost
 ```
 
-Si el AppHost no arranca, usar `dotnet run --project src/MerlinOps.Api`: Slidev funciona igual y en el acto 1 se enseña la captura del dashboard. **No arrancar las dos a la vez**, porque ambas usan `localhost:5080`.
+El preflight con `-ExerciseLocal` es el recurso `preflight` del dashboard, debajo de `merlinops-api`: se lanza con **▶** y espera a que la API esté arriba. Al acabar pasa a «Finished» **tanto si pasa como si falla**: lo que cuenta es el código de salida 0 y que la consola termine en `[PASS] Tres casos ejecutados…`. Con cualquier otro código, el motivo está en su consola. El AppHost **no** ejecuta `npm install`.
 
-Terminal B:
-
-```powershell
-cd slides
-npm ci
-npm run dev
-```
-
-Terminal C, desde la raíz:
+**Plan B, si el AppHost no arranca:** las tres terminales de siempre. Slidev funciona igual y en el acto 1 se enseña la captura del dashboard. **No mezclar** el AppHost con estas terminales: comparten `localhost:5080` y `localhost:3030`.
 
 ```powershell
+# Terminal A
+dotnet run --project src/MerlinOps.Api
+# Terminal B
+cd slides; npm run dev
+# Terminal C, desde la raíz
 ./tools/conference-preflight.ps1 -ExerciseLocal
 ```
 
@@ -84,17 +87,17 @@ Abrir Slidev en `http://localhost:3030`. La charla sigue un hilo: **problema →
 **Va en el acto 1, en #12, justo después de que Érika ejecute v1 vs v2 (minuto 19–20, 45–60 s, David).** Decidido el 10/12; **pendiente de ensayo**. Detalles técnicos y límites en [dashboard de Aspire](aspire-dashboard.md).
 
 - **Qué aporta:** la traza de la ejecución local **al momento**, sin los cinco minutos de espera de Application Insights. Tras `POST /api/incident/compare` se ven en cascada los workflows `incident-guardians-v1` y `incident-guardians-v2`: IncidentPlanner y los cuatro Guardianes. Es la prueba de «cuatro Guardianes en un grafo MAF real». Para un público de .NET, el dashboard de Aspire es reconocible.
-- **Arranque:** la terminal A arranca el AppHost (ver arriba). La API sigue en `localhost:5080`, así que Slidev y `-ExerciseLocal` no cambian.
+- **Arranque:** la terminal A arranca el AppHost (ver arriba) con la API y Slidev. Las direcciones no cambian: `localhost:5080` y `localhost:3030`.
 - **No suma tiempo:** sustituye parte de la lectura de David en el acto 1; el acto sigue en 15–22.
-- **Calentar la API antes de salir a escena (David):** con el AppHost en marcha, ejecutar una vez la comparación (`./tools/conference-preflight.ps1 -ExerciseLocal` o ▶ en #12). Así la primera ejecución en escena no paga el arranque en frío. Aun así, no comparar duraciones.
+- **Calentar la API antes de salir a escena (David):** con el AppHost en marcha, ejecutar una vez la comparación (▶ en el recurso `preflight` del dashboard o ▶ en #12). Así la primera ejecución en escena no paga el arranque en frío. Aun así, no comparar duraciones.
 - **Qué decir y qué no:**
   - Los datos son **sintéticos** y la ejecución es local.
   - **No comparar las duraciones de v1 y v2**: v1 se ejecuta primero y paga el arranque en frío. No es una mejora.
   - Las «9 → 4 llamadas» no son spans.
   - El chip «Live run» del dashboard significa que el AppHost está en marcha, no el modo LIVE.
   - Las misiones del acto 2 no aparecen aquí: van a la API desplegada y a Application Insights.
-- **Antes de proyectar (David):** abrir la URL de inicio de sesión que imprime la consola en una ventana aparte, cerrar el aviso de actualización de Aspire y quedarse en «Seguimientos». **No abrir la ficha del recurso**: muestra la ruta local del proyecto con la carpeta del usuario. No revelar las variables de entorno. Captura de respaldo del waterfall: `slides/public/captures/aspire-trace.png` (registrada en `slides/data/captures.json`). Con Slidev en marcha, también se abre en `http://localhost:3030/captures/aspire-trace.png`.
-- **Ensayo:** el cambio Slidev → dashboard → Slidev, con el tiempo cronometrado y la legibilidad del waterfall en el proyector.
+- **Antes de proyectar (David):** abrir la URL de inicio de sesión que imprime la consola en una ventana aparte, cerrar el aviso de actualización de Aspire y quedarse en «Seguimientos». **No abrir la ficha de ningún recurso**: enseña la ruta local o la línea de comandos con la carpeta del usuario. No revelar las variables de entorno. Captura de respaldo del waterfall: `slides/public/captures/aspire-trace.png` (registrada en `slides/data/captures.json`). Con Slidev en marcha, también se abre en `http://localhost:3030/captures/aspire-trace.png`.
+- **Ensayo:** el cambio Slidev → dashboard → Slidev, con el tiempo cronometrado y la legibilidad del waterfall en el proyector. Ensayar también el arranque completo desde el AppHost (Slidev y ▶ del preflight) y el plan B de tres terminales.
 
 ## Frases de Érika: estado
 

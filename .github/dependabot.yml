@@ -30,6 +30,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 4
+  - package-ecosystem: "nuget"
+    directory: "/tests/MerlinOps.AppHost.Tests"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 4
   - package-ecosystem: "terraform"
     directory: "/infra"
     schedule:
