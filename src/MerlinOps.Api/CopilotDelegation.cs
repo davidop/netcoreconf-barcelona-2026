@@ -44,6 +44,15 @@ public sealed class CopilotDelegationOptions
 
     /// <summary>How long a PASS mission waits for a verified human review before it expires.</summary>
     public int ReviewWindowMinutes { get; set; } = 30;
+
+    /// <summary>A2A adapter (CopilotA2A.cs). Off by default; requires <see cref="Enabled"/>.</summary>
+    public bool A2AEnabled { get; set; }
+
+    /// <summary>Public HTTPS base URL the agent card advertises, e.g. the Container App FQDN. Never committed.</summary>
+    public string? A2APublicBaseUrl { get; set; }
+
+    /// <summary>How long an A2A reply waits for the mission result before it answers with the acknowledgement.</summary>
+    public int A2AResultWaitSeconds { get; set; } = 20;
 }
 
 public sealed record DelegationRequest(string IncidentId, string CorrelationId, string Scenario);

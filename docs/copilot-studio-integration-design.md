@@ -1,6 +1,6 @@
 # MerlinOps: diseño de integración con Copilot Studio
 
-**Estado a 9/12/2026:** la vía REST de este diseño está construida y conectada en el entorno de desarrollo: el agente publicado llama a la API desplegada con el conector y Entra, verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot; falta la de Érika ([conexión](../copilot-studio/live-connection.md), [estado](status.md)). A2A sigue sin construir. La diapositiva 8 ejecuta MAF local sobre datos sintéticos; la 7 es Replay. El resto de este documento es el diseño original y no autoriza nuevos cambios en el tenant.
+**Estado a 9/12/2026:** la vía REST de este diseño está construida y conectada en el entorno de desarrollo: el agente publicado llama a la API desplegada con el conector y Entra, verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot; falta la de Érika ([conexión](../copilot-studio/live-connection.md), [estado](status.md)). A2A está construido en local desde el 10/12/2026, desactivado por defecto y sin conectar ([adaptador A2A](copilot-studio-compatibility.md#a2a-adapter-built-locally-2026-12-10)). La diapositiva 8 ejecuta MAF local sobre datos sintéticos; la 7 es Replay. El resto de este documento es el diseño original y no autoriza nuevos cambios en el tenant.
 
 ## Decisión
 
