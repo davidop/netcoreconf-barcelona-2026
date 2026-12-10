@@ -61,6 +61,10 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
   // #7 replays a fixture written for the talk, never a recorded run (replay.json: SYNTHETIC_FIXTURE).
   assert.doesNotMatch(onScreen, /ejecución grabada/)
   assert.match(onScreen, /Repetición de un escenario sintético preparado · no es una ejecución actual\./)
+  // Érika's three act titles label the act steps of the cycle on #6.
+  assert.match(onScreen, /<span>Acto 1 <span class="loop-act-title">Menos vueltas<\/span><\/span>Evaluar/)
+  assert.match(onScreen, /<span>Acto 2 <span class="loop-act-title">Hasta aquí<\/span><\/span>Reglas/)
+  assert.match(onScreen, /<span>Acto 3 <span class="loop-act-title">Vuelta a terreno seguro<\/span><\/span>Volver atrás/)
 })
 
 // Pins the slide count: inserting a slide would renumber /7, /8, /9 and /13.

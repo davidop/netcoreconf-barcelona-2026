@@ -35,3 +35,7 @@ apm_modules/
 
 # Claude Code: local git worktrees
 .claude/worktrees/
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]

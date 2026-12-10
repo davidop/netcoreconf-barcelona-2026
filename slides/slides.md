@@ -123,12 +123,12 @@ layout: default
 <ol class="loop">
   <li>Medir</li>
   <li>Proponer</li>
-  <li class="loop-act"><span>Acto 1</span>Evaluar</li>
-  <li class="loop-act"><span>Acto 2</span>Reglas</li>
+  <li class="loop-act"><span>Acto 1 <span class="loop-act-title">Menos vueltas</span></span>Evaluar</li>
+  <li class="loop-act"><span>Acto 2 <span class="loop-act-title">Hasta aquí</span></span>Reglas</li>
   <li>Aprobar</li>
   <li>Publicar</li>
   <li>Vigilar</li>
-  <li class="loop-act"><span>Acto 3</span>Volver atrás</li>
+  <li class="loop-act"><span>Acto 3 <span class="loop-act-title">Vuelta a terreno seguro</span></span>Volver atrás</li>
 </ol>
 
 <div class="loop-captures">
