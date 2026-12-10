@@ -48,3 +48,20 @@ For every subsequent evaluation record date, commit, test environment, exact sco
 - Slidev's presenter view (`/presenter/…`), the overview and its own navigation controls are not audited; they are not projected.
 - The mission panel was audited without a running API. The PASS/DENY result states with real data were not audited in this run.
 - Not tested on the venue projector, with a clicker or on a device other than the one above.
+
+## Evaluation 2026-12-10 — architecture diagram (#5) and Q&A appendix (#14–#16)
+
+- **Base commit:** `7ecc495` (`main`) plus the changes in branch `feat/slides-use-case-concepts`.
+- **Environment:** Windows 11, Playwright 1.65.2 with Chromium, axe-core 4.14.1; built deck served with `vite preview`, synthetic data only, no local API running, no Azure access.
+- **Scope:** slides 1–16 (the 13 talk slides and the three appendix slides), same axe tags and reduced-motion emulation as the 2026-12-09 run; portrait reading mode (390 × 844) on all 16 slides; new `e2e/concepts.spec.ts`.
+- **Design choices for assistive technology:** the #5 diagram is a `figure` whose `figcaption` (visually hidden) states the whole flow, including that human approval is not implemented, and the visual layer is `aria-hidden`. The appendix use case is an ordered list read in flow order with decorative arrows. The scenario and "why" tables use `th scope` and a caption. Outcomes carry text and a symbol as well as colour (✓ PASS, ✕ DENY, ↩ back to v1).
+
+| # | Check | Where | Result |
+| --- | --- | --- | --- |
+| 1 | axe, WCAG 2.2 A/AA tags | Slides 1–16 | No violations |
+| 2 | Official icons load (no broken image), 7 on #5 | #5, #14 | Pass |
+| 3 | Text alternative of the diagram present and names the unimplemented approval | #5 | Pass |
+| 4 | Portrait reading mode without sideways scroll | Slides 1–16 | Pass |
+| 5 | Visual check at 1920 × 1080 and 1280 × 720, nothing past the footer rule or under the event logo | #5, #14–#16 | Pass after two layout fixes |
+
+**Not assessed:** screen-reader session on the new slides, contrast of the small labels over the template's gradient (manual), and projection on the venue projector.

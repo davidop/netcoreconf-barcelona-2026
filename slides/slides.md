@@ -87,18 +87,8 @@ layout: default
 
 # La arquitectura detrás del hechizo
 
-<div class="arch-reason">
-<div class="architecture">
-  <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>Agente en Teams y Microsoft 365 Copilot · conector con Entra</small></div>
-  <div class="arch-arrow">↓ misión de incidencias</div>
-  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos · trazas en Application Insights (API desplegada)</small></div>
-  <div class="arch-grid">
-    <div>📈 Telemetry</div><div>💶 FinOps</div><div>🧪 Quality</div><div>🛡️ Governance</div>
-  </div>
-  <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry</span><br><small>gpt-5-mini explica la decisión · no decide</small></div>
-  <div class="arch-arrow">↓ eventos de la API local o Replay</div>
-  <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
-</div>
+<div class="arch-stack">
+<ArchDiagram><template #local><b>Slidev · Mission Control</b> ↓ eventos de la API local o Replay · SIMULATED / REPLAY · no lee las trazas en Application Insights (API desplegada)</template></ArchDiagram>
 <div class="reason-box">
   <h2>¿Razonar o workflow?</h2>
   <p><b>v1</b> · pasos repetidos, como cuando se decide cada vez · 9 llamadas</p>
@@ -253,3 +243,64 @@ class: nc-official-slide
 <ConferenceThanks />
 
 <!-- Cierre original del organizador. La aprobación humana y Policy-as-Code siguen independientes del relato. -->
+
+---
+layout: default
+---
+
+# Anexo · Una incidencia, de Teams a la traza
+
+<UseCaseFlow />
+
+<SpeakerCue erika="cuenta la petición y lo que espera recibir" david="nombra cada salto y quién decide" />
+
+<!-- Anexo para preguntas: no forma parte del flujo de 45 minutos. Estado según docs/status.md a 9/12/2026: el agente publicado envía INC-2042 a la API desplegada por el conector REST con Entra; verificado con la conexión de David desde el panel de prueba, Teams y Microsoft 365 Copilot (la de Érika, pendiente). La política decide; gpt-5-mini explica la decisión ya tomada y no la cambia. Datos sintéticos, sin escrituras en la nube (cloudWritesEnabled=false). Teams y Microsoft 365 Copilot van como texto: no hay icono oficial en los paquetes de arquitectura (assets/brand/README.md). Porqué: diez decisiones #1 (MerlinOps mejora su propio workflow) y #6 (A2A preferido, REST protegido como respaldo; A2A no construido). -->
+
+---
+layout: default
+---
+
+# Anexo · Cuatro escenarios, cuatro resultados
+
+<div class="nc-table-wrap">
+<table class="nc-table">
+  <caption class="nc-sr-only">Cuatro escenarios sintéticos sobre INC-2042: qué pasa, qué resultado da el backend y qué no ocurre</caption>
+  <thead><tr><th scope="col">Escenario</th><th scope="col">Qué pasa</th><th scope="col">Resultado</th><th scope="col">Qué no ocurre</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">01 · Optimización supervisada</th><td>v1 9 → v2 4 llamadas locales · calidad ≥&nbsp;90&nbsp;%</td><td><span class="nc-out nc-out--pass"><span aria-hidden="true">✓</span> PASS → espera revisión</span></td><td>Nadie la aprueba ni se publica</td></tr>
+    <tr><th scope="row">02 · Ocho reintentos</th><td>Supera el límite de 3 reintentos</td><td><span class="nc-out nc-out--deny"><span aria-hidden="true">✕</span> DENY → BLOCKED</span></td><td>Ni aprobación ni despliegue</td></tr>
+    <tr><th scope="row">03 · Regresión</th><td>La calidad de v2 cae a 0,73</td><td><span class="nc-out nc-out--back"><span aria-hidden="true">↩</span> Vuelta a v1 · LOCAL</span></td><td>Ningún rollback en Azure</td></tr>
+    <tr><th scope="row">04 · Evidencia ausente</th><td>Falta la traza de correlación</td><td><span class="nc-out nc-out--deny"><span aria-hidden="true">✕</span> DENY → BLOCKED</span></td><td>No se decide sin pruebas</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="slide-caption">INC-2042 · datos sintéticos · la decisión es del backend, no del modelo</p>
+
+<SpeakerCue erika="pregunta qué pasa en cada caso" david="lee el resultado y lo que no ocurre" />
+
+<!-- Anexo para preguntas. Escenarios de IncidentImprovementEngine (src/MerlinOps.Api/IncidentImprovementEngine.cs): incident-improvement, incident-policy-block (max_incident_retries: 3 en policies/), incident-regression (calidad sintética 0,73; restauración del manifiesto local v2 → v1 con SHA-256, estado ROLLED_BACK_LOCAL) e incident-missing-evidence (MISSING_REQUIRED_TRACE). 9 → 4 son llamadas contadas a herramientas locales con un fixture sintético, no una mejora medida en Azure. Un PASS queda en AWAITING_HUMAN_REVIEW con humanApproval NOT_REQUESTED: la aprobación no está construida. Porqué: decisión 64 (tres escenarios conectados) y adicional 4 (ahorro, DENY y rollback). -->
+
+---
+layout: default
+---
+
+# Anexo · El modelo explica, la política decide
+
+<div class="nc-table-wrap">
+<table class="nc-table nc-table--why">
+  <caption class="nc-sr-only">Por qué la solución es así: problema, decisión y consecuencia de cuatro decisiones de diseño</caption>
+  <thead><tr><th scope="col"><span class="nc-sr-only">Pregunta</span></th><th scope="col">Problema</th><th scope="col">Decisión</th><th scope="col">Consecuencia</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><span aria-hidden="true">①</span> ¿Razonar o workflow?</th><td>Decidir cada paso repite llamadas</td><td>Workflow fijo para reunir evidencias; el modelo, solo para interpretar</td><td>9 → 4 llamadas en el caso sintético · ilustrativo</td></tr>
+    <tr><th scope="row"><span aria-hidden="true">②</span> ¿Quién decide?</th><td>A un modelo se le puede convencer</td><td>Política YAML fail-closed en el backend</td><td>DENY aunque el modelo opine lo contrario</td></tr>
+    <tr><th scope="row"><span aria-hidden="true">③</span> ¿Quién aprueba?</th><td>Pasar las pruebas no da permiso</td><td>PASS → espera revisión humana</td><td>Nadie aprueba su propia propuesta</td></tr>
+    <tr><th scope="row"><span aria-hidden="true">④</span> ¿Cómo se prueba?</th><td>Sin el mismo caso no hay comparación justa</td><td>Datos sintéticos y traza por traceId</td><td>Mismas evidencias para v1 y v2; sin costes inventados</td></tr>
+  </tbody>
+</table>
+</div>
+
+<SpeakerCue erika="pregunta por qué no dejar decidir al modelo" david="problema, decisión y consecuencia" />
+
+<!-- Anexo para preguntas. Origen de cada fila en docs/decisions.md y docs/adr/: ① decisiones adicionales 1 y 5 (workflow explícito para recoger evidencias, razonamiento selectivo); ② decisiones 52 y 53 (política YAML, fail-closed) y la recomendación de Érika de decidir en el backend; ③ decisión 6 (aprobación humana para cambios reales) y diez decisiones #9 (reasignada el 1/12: quien propone no aprueba); la aprobación en Teams o Power Automate no está construida; ④ ADR-0001 (simulación primero), ADR-0002 (eventos correlacionados) y diez decisiones #2. Coste de Foundry: no se mide. -->
+

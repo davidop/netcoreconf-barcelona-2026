@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test'
 // Automated accessibility checks over the built deck (issue #26).
 // axe covers only part of WCAG 2.2 AA; manual keyboard and screen-reader
 // review is still required (docs/accessibility-audit.md).
-const SLIDES = Array.from({ length: 13 }, (_, i) => i + 1)
+// 13 talk slides plus the three Q&A appendix slides (#14–#16).
+const SLIDES = Array.from({ length: 16 }, (_, i) => i + 1)
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test.describe('axe on every projected slide (reduced motion)', () => {

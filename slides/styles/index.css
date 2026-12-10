@@ -68,7 +68,7 @@
 .wand {text-shadow:0 0 16px #c58bff;}
 
 /* Shared card surface */
-.duel-pane,.scenario-card,.check-grid>div,.metrics-line>div,.arch-node,.arch-grid>div {
+.duel-pane,.scenario-card,.check-grid>div,.metrics-line>div {
   background: var(--nc-card); border: 1px solid var(--nc-card-border);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
@@ -97,24 +97,16 @@
 .guardian-principle{margin:.75rem 0 .45rem;font-size:.95rem;line-height:1.35}
 .guardian-principle strong{color:var(--nc-warm)}
 
-.architecture{display:flex;flex-direction:column;align-items:center;gap:.42rem;margin-top:.4rem}
-.arch-node{width:74%;text-align:center;padding:.4rem;border-radius:10px;font-weight:700}
-.arch-title{display:inline-flex;align-items:center;gap:8px}
 .nc-product-icon{flex:none;display:inline-block;vertical-align:middle}
-.arch-node small{color:var(--nc-muted);font-size:.66rem;font-weight:400}
-.arch-node.high{border-color:var(--nc-pink)}
-.arch-node.accent{border-color:var(--nc-warm)}
-.arch-arrow{color:var(--nc-warm);font-size:.68rem}
-.arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:77%;}
-.arch-grid div{border-radius:8px;padding:.5rem;text-align:center;font-size:.76rem}
 
-/* #5: architecture next to the "reason or workflow?" box. */
-.arch-reason{display:grid;grid-template-columns:1fr 32%;gap:1rem;align-items:center}
-.arch-reason .arch-node,.arch-reason .arch-grid{width:100%}
-.reason-box{border:1px solid var(--nc-warm);border-radius:14px;padding:1rem}
-.reason-box h2{font-size:1.15rem;margin:0 0 .5rem;color:var(--nc-warm)}
-.reason-box p{font-size:.82rem;margin:.3rem 0}
-.reason-box .reason-rule{font-weight:700;color:var(--nc-pink);margin-top:.7rem}
+/* #5: layered architecture (ArchDiagram.vue) over a "reason or workflow?" strip. */
+.arch-stack{display:flex;flex-direction:column;gap:.5rem}
+.reason-box{display:grid;grid-template-columns:auto auto auto 1fr;align-items:baseline;gap:.15rem 1.1rem;border:1px solid var(--nc-warm);border-radius:12px;padding:.4rem .9rem}
+.reason-box h2{font-size:1rem;margin:0;color:var(--nc-warm)}
+.reason-box p{font-size:.74rem;margin:0}
+.reason-box .reason-rule{font-weight:700;color:var(--nc-pink);text-align:right;white-space:nowrap}
+.arch-stack + .footnote{margin:.4rem 0 0}
+.reason-box small{grid-column:1 / -1;font-size:.62rem;color:var(--nc-muted)}
 
 /* #6 and #11: the governance loop and its captures. */
 .loop{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;list-style:none;padding:0;margin:1rem 0 .8rem;counter-reset:step}
@@ -129,6 +121,19 @@
 .loop-captures{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:.6rem}
 .loop-captures>div{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
 .approval-note{margin-top:1rem;font-weight:700;color:var(--nc-warm)}
+
+/* Appendix tables (scenarios, "why"): glass card, row headers, outcomes by text + symbol + colour. */
+.nc-table-wrap{margin-top:1.6rem}
+.nc-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--nc-card);border:1px solid var(--nc-card-border);border-radius:14px;overflow:hidden;font-size:.8rem}
+.nc-table th,.nc-table td{padding:.6rem .75rem;text-align:left;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.14);color:var(--nc-text-2);line-height:1.3}
+.nc-table tbody tr:last-child>*{border-bottom:0}
+.nc-table thead th{font-family:var(--nc-font-title);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--nc-warm);background:rgba(16,8,58,.45)}
+.nc-table tbody th{font-family:var(--nc-font-title);font-weight:600;color:var(--nc-text);white-space:nowrap}
+.nc-out{display:inline-block;padding:2px 7px;border-radius:5px;font-weight:700;white-space:nowrap}
+.nc-out--pass{background:#675424;color:#ffe4a8}
+.nc-out--deny{background:#5e2534;color:#ffb1bb}
+.nc-out--back{background:#13493f;color:#7cebcf}
+.nc-table--why tbody th{color:var(--nc-warm)}
 
 /* Kept left of the event logo, which reaches below the header rule. */
 .demo-context{font-size:.7rem;line-height:1.35;color:var(--nc-text-2);max-width:740px;margin:0 0 .4rem}
