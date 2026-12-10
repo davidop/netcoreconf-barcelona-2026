@@ -65,6 +65,8 @@ jobs:
         run: dotnet run --project src/MerlinOps.AgentFrameworkAdapter/MerlinOps.AgentFrameworkAdapter.csproj -c Release
       - name: Build Aspire AppHost
         run: dotnet build src/MerlinOps.AppHost/MerlinOps.AppHost.csproj -c Release
+      - name: Test the AppHost model (no processes started)
+        run: dotnet test tests/MerlinOps.AppHost.Tests/MerlinOps.AppHost.Tests.csproj -c Release --logger 'console;verbosity=normal'
 
   slidev:
     runs-on: ubuntu-latest

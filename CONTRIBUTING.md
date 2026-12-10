@@ -16,6 +16,7 @@ Thanks for making this community sample more reproducible and safe.
 
 ~~~bash
 dotnet test tests/MerlinOps.Tests/MerlinOps.Tests.csproj
+dotnet test tests/MerlinOps.AppHost.Tests/MerlinOps.AppHost.Tests.csproj
 python3 -m unittest discover -s tools/tests -v
 python3 tools/check_docs.py
 cd slides && npm install && npm test && npm run build
