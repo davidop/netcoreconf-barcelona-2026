@@ -27,12 +27,12 @@
    python "$SKILL/scripts/fetch_icons.py" "$ICONS" "aca:azure/container-apps" "acr:azure/container-registries" \
      "appi:azure/application-insights" slidev sqlite "ghactions:githubactions" \
      "replay:lucide/file-json" "incident:lucide/triangle-alert" "connector:lucide/plug" "blocked:lucide/octagon-x" \
-     "awaiting:lucide/hourglass" "policy:lucide/file-check" "laptop:lucide/laptop" "pages:lucide/globe" \
+     "awaiting:lucide/hourglass" "reviewer:lucide/user-check" "policy:lucide/file-check" "laptop:lucide/laptop" "pages:lucide/globe" \
      "maf=https://raw.githubusercontent.com/microsoft/agent-framework/main/docs/assets/SVG/Microsoft%20Foundry%20Agent%20Framework%20-%20Color.svg"
    ```
 
 2. Copy the repository's own files: `assets/brand/{azure,dotnet,github,terraform}.svg` under the same names, `assets/brand/microsoft-mark.svg` as `msmark.svg`, `slides/public/brand/microsoft-copilot-studio.svg` as `copilot.svg`, `slides/public/brand/microsoft-foundry.svg` as `foundry.svg` and `assets/mascot/merlinops.svg` as `merlin.svg`.
-3. From Microsoft's official packs, extract *Microsoft Entra ID color icon.svg* ([Entra architecture icons](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons)) as `entra.svg` and *Power Platform/PowerAutomate_scalable.svg* ([Power Platform icons](https://learn.microsoft.com/en-us/power-platform/guidance/icons)) as `pautomate.svg`.
+3. From Microsoft's official pack, extract *Microsoft Entra ID color icon.svg* ([Entra architecture icons](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons)) as `entra.svg`.
 4. Check every icon against the SHA-256 prefixes in the [brand README](../../assets/brand/README.md#icons-embedded-in-the-architecture-diagram). A different hash means the upstream file changed: review it before use.
 5. Inline the brand fonts (run `npm ci` in `slides/` first), build, then render both themes. `$DRAFT` is a scratch file outside the repository:
 

@@ -33,7 +33,7 @@ MerlinOps coordina cuatro Guardianes (Telemetría, FinOps, Calidad y Gobernanza)
 <br/>
 
 > [!IMPORTANT]
-> **Ejemplo de la comunidad, no es un repositorio oficial de Microsoft.** Tal cual, este proyecto **no** despliega en Azure, no llama a modelos de Foundry ni se conecta a Copilot Studio; la configuración LIVE parcial del propietario en un tenant de desarrollo se describe más abajo y en [docs/status.md](status.md). Nunca autoriza aprobaciones reales en Teams ni ejecuta reversiones reales. Los datos públicos de la demo están marcados explícitamente como **SIMULATED** o **REPLAY**. Crear o modificar recursos de Azure sigue prohibido sin una autorización explícita aparte.
+> **Ejemplo de la comunidad, no es un repositorio oficial de Microsoft.** Tal cual, este proyecto **no** despliega en Azure, no llama a modelos de Foundry ni se conecta a Copilot Studio; la configuración LIVE parcial del propietario en un tenant de desarrollo se describe más abajo y en [docs/status.md](status.md). Una revisión humana aprueba o rechaza una misión, pero nunca despliega nada, y nunca se ejecuta una reversión real. Los datos públicos de la demo están marcados explícitamente como **SIMULATED** o **REPLAY**. Crear o modificar recursos de Azure sigue prohibido sin una autorización explícita aparte.
 
 > [!NOTE]
 > **IA responsable:** si construyes sobre este ejemplo, eres responsable de evaluar sus riesgos para tu caso y de cumplir las leyes y normas que te apliquen. Lee la [FAQ de transparencia](transparency-faq.md) (en inglés) y la documentación de transparencia de Microsoft sobre [Azure OpenAI en Foundry Models](https://learn.microsoft.com/es-es/azure/foundry/responsible-ai/openai/transparency-note), [Copilot Studio](https://learn.microsoft.com/es-es/microsoft-copilot-studio/responsible-ai-overview) y [Agent Framework](https://github.com/microsoft/agent-framework/blob/main/TRANSPARENCY_FAQ.md).
@@ -46,14 +46,14 @@ La parte que funciona hoy es una **API local en .NET 10** que ejecuta un grafo d
 
 ### Arquitectura de la solución
 
-|![Stack de MerlinOps a 9/12/2026: Slidev y la API se ejecutan en local; el núcleo de decisión compartido en .NET 10 convierte DENY en BLOCKED y PASS en AWAITING_HUMAN_REVIEW; Azure Container Apps aloja la API detrás de Microsoft Entra ID, con la telemetría en Application Insights; el agente publicado de Copilot Studio llama a la API mediante el conector personalizado desde Teams y Microsoft 365 Copilot; un modelo de Foundry explica cada decisión pero no la toma; la aprobación humana no está implementada](../assets/diagrams/merlinops-stack.png)|
+|![Stack de MerlinOps a 10/12/2026: Slidev y la API se ejecutan en local; el núcleo de decisión compartido en .NET 10 convierte DENY en BLOCKED y PASS en AWAITING_HUMAN_REVIEW; Azure Container Apps aloja la API detrás de Microsoft Entra ID, con la telemetría en Application Insights; el agente publicado de Copilot Studio llama a la API mediante el conector personalizado desde Teams y Microsoft 365 Copilot; un modelo de Foundry explica cada decisión pero no la toma; una línea discontinua lleva de AWAITING_HUMAN_REVIEW a la revisión humana, con cuatro ojos y sin despliegue, verificada solo en el panel de prueba de Copilot Studio y pendiente en Teams](../assets/diagrams/merlinops-stack.png)|
 |---|
 
-Estado a 9/12/2026: las líneas continuas funcionan hoy; la línea de puntos está NO IMPLEMENTADA. La [versión HTML](../assets/diagrams/merlinops-stack.html) incluye una descripción textual completa.
+Estado a 10/12/2026: las líneas continuas funcionan hoy; la línea discontinua (revisión humana) funciona, pero solo se ha verificado en el panel de prueba de Copilot Studio y falta comprobarla en Teams. La [versión HTML](../assets/diagrams/merlinops-stack.html) incluye una descripción textual completa.
 
 ### Arquitectura agéntica
 
-Una misión entra desde Mission Control (local) o desde el agente de Copilot Studio (API alojada). MAF reparte el trabajo entre los cuatro Guardianes; la puerta de política convierte sus resultados en una decisión. **DENY se convierte en `BLOCKED`. PASS se convierte en `AWAITING_HUMAN_REVIEW`, nunca en una aprobación.** En la API alojada, un modelo de Foundry explica la decisión después; la aprobación humana no está construida.
+Una misión entra desde Mission Control (local) o desde el agente de Copilot Studio (API alojada). MAF reparte el trabajo entre los cuatro Guardianes; la puerta de política convierte sus resultados en una decisión. **DENY se convierte en `BLOCKED`. PASS se convierte en `AWAITING_HUMAN_REVIEW`, nunca en una aprobación.** En la API alojada, un modelo de Foundry explica la decisión después. Un PASS delegado espera entonces hasta 30 minutos una **revisión humana**: alguien con el rol `MerlinOps.Operator`, distinto de quien lo envió, lo aprueba o lo rechaza desde el agente de Copilot Studio, y una aprobación no despliega nada. Esta revisión está verificada en el panel de prueba del agente; falta comprobarla en Teams.
 
 ~~~mermaid
 flowchart TB
@@ -65,7 +65,9 @@ flowchart TB
   Gate -->|DENY| B["BLOCKED"]
   Gate -->|PASS| A["AWAITING_HUMAN_REVIEW"]
   B & A -.->|explica, nunca decide| FM["Modelo de Foundry<br/>solo API alojada"]
-  A -.-> H["Aprobación humana<br/>NO IMPLEMENTADA"]
+  A -->|REQUESTED · 30 min| H{"Revisión humana · cuatro ojos<br/>agente de Copilot Studio"}
+  H -->|APPROVE| AP["APPROVED_NO_DEPLOYMENT<br/>no se despliega nada"]
+  H -->|REJECT| RJ["REJECTED"]
 ~~~
 
 Hay más vistas (contexto C4, modos de ejecución, secuencia de aprobación, fronteras de confianza) en los [seis diagramas de arquitectura](diagrams/README.md) (en inglés).
@@ -106,6 +108,9 @@ Hay más vistas (contexto C4, modos de ejecución, secuencia de aprobación, fro
 
   - **El modelo explica, nunca decide** <br/>
   En la API alojada, un modelo de Foundry explica la decisión determinista. Una respuesta hostil del modelo no puede convertir un DENY en una aprobación (cubierto por tests).
+
+  - **Revisión humana con cuatro ojos** <br/>
+  Un PASS delegado espera a que una persona con el rol de revisor, nunca la que lo envió, lo apruebe o lo rechace desde el agente de Copilot Studio. Una aprobación es `APPROVED_NO_DEPLOYMENT`: registra una decisión y no despliega nada. Verificada en el panel de prueba del agente; falta Teams.
 
   - **Procedencia en cada resultado** <br/>
   Mission Control etiqueta cada resultado como **LIVE**, **REPLAY** o **SIMULATED**. Las explicaciones del modelo solo informan de los recuentos de tokens que vienen en la respuesta del modelo; el coste nunca se estima ni se mide.
@@ -279,7 +284,7 @@ Los equipos que dejan que los agentes cambien sus propios workflows se encuentra
   Versiona la definición del workflow y verifica qué se está ejecutando después de una reversión.
 
   - **Mantén a las personas en la decisión** <br/>
-  Trata un PASS técnico como "pendiente de revisión". En tu empresa, la aprobación pertenece a Teams o Power Automate con Entra; aquí no está construida.
+  Trata un PASS técnico como "pendiente de revisión" y deja que lo apruebe otra persona con un rol explícito. Aquí la revisión pasa por el agente de Copilot Studio, la API la comprueba y una aprobación no despliega nada.
 
   - **Etiqueta lo que es real** <br/>
   Indica si cada cifra es LIVE, REPLAY o SIMULATED, para que nadie confunda datos sintéticos con ahorros.
@@ -308,7 +313,7 @@ La documentación enlazada está en inglés, salvo el runbook del ponente y Conf
 
 ### Pautas de seguridad
 
-- La API alojada solo expone `/health` y la ruta de delegación, detrás de **Microsoft Entra ID** con el permiso `incident.evaluate` y una lista de permitidos; cualquier otro endpoint devuelve 404. El adaptador de Foundry usa solo Entra (sin claves de API) y una identidad administrada en la aplicación alojada.
+- La API alojada solo expone `/health`, la tarjeta de agente A2A y las rutas de Copilot (delegación, revisión humana y A2A), detrás de **Microsoft Entra ID** con el permiso `incident.evaluate` y una lista de permitidos; las rutas de revisión exigen además el rol de aplicación `MerlinOps.Operator`. Cualquier otro endpoint devuelve 404. El adaptador de Foundry usa solo Entra (sin claves de API) y una identidad administrada en la aplicación alojada.
 - Las políticas son YAML versionado que **falla en cerrado**; la política por defecto deniega las escrituras en la nube. Una aprobación simulada no es un permiso, y un PASS técnico no es una aprobación.
 - El repositorio nunca incluye IDs de tenant, IDs de suscripción, nombres de entorno, referencias de conexión, endpoints, credenciales, prompts privados, datos reales de usuarios ni telemetría sin procesar.
 - Nunca expongas públicamente la API local sin autenticación y sin una revisión de seguridad.
@@ -380,7 +385,7 @@ La procedencia es una funcionalidad, no una nota al pie. Cada resultado de la de
 |---|---|---|---|
 | **REPLAY** | JSON sintético bajo control de versiones | ✅ Web pública | Narrativa reproducible; **no es evidencia real de Azure** |
 | **SIMULATED** | Workflow local .NET/MAF + SSE | ✅ Localhost | Mecánica real del workflow; **datos y aprobación ficticios** |
-| **LIVE (parcial)** | Agente de Copilot Studio → API alojada detrás de Entra → decisión determinista sobre datos sintéticos, explicada por un modelo de Foundry | ⚠️ Solo en el tenant de desarrollo del propietario (9/12/2026) | Identidad, delegación y explicación del modelo reales; **sin** flujo de eventos en vivo, métricas de coste ni aprobación humana |
+| **LIVE (parcial)** | Agente de Copilot Studio → API alojada detrás de Entra → decisión determinista sobre datos sintéticos, explicada por un modelo de Foundry | ⚠️ Solo en el tenant de desarrollo del propietario (9/12/2026; revisión humana 10/12/2026) | Identidad, delegación y explicación del modelo reales; revisión humana verificada solo en el panel de prueba de Copilot Studio, falta Teams; **sin** flujo de eventos en vivo ni métricas de coste |
 
 La web pública en GitHub Pages sirve Slidev estático y fixtures sintéticos de Replay; **no** accede a ninguna API privilegiada. Los datos sintéticos siempre están etiquetados, y ningún ahorro, token, latencia o coste se presenta como real salvo que esté verificado.
 

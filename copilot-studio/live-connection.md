@@ -78,14 +78,14 @@ Each presenter signs in to the connection as themselves; the action must use **e
 
 The owner chose A2A as the talk's evaluation route. The REST tools stay: `ListPendingReviews` and `ReviewMission` for the human review, which A2A cannot do, and `SubmitMission` and `GetMission` as the fallback.
 
-- **Draft, not published.** The connected agent `MerlinOps-A2A-Endpoint` (OAuth 2.0 Manual, [hosting](../docs/live-hosting.md#a2a-connected-from-the-test-pane-2026-12-10)) was added to the draft of "MerlinOps Aprendiz (Upgraded)" and saved.
+- **Published 2026-12-10, 12:25 UTC, before the identity check below** (owner's decision; Teams + Microsoft 365 Copilot, shared only with the presenters). Rules (5)–(8) were compared character by character with the human review version before publishing. The connected agent `MerlinOps-A2A-Endpoint` (OAuth 2.0 Manual, [hosting](../docs/live-hosting.md#a2a-connected-from-the-test-pane-2026-12-10)) was added to the draft of "MerlinOps Aprendiz (Upgraded)" and saved.
 - **Instructions, rules (2)–(4) rewritten:**
   - every evaluation is delegated to `MerlinOps-A2A-Endpoint` with `INC-2042` and exactly one scenario identifier;
   - `SubmitMission` and `GetMission` only when the user asks for them, or to read a mission that A2A left running;
   - on the result, show the mission ID, decision, reason, outcome and human approval as received.
 
   Rules (1) and (5)–(8), including the review confirmation, were kept verbatim. The confirmation is instruction-based model behaviour, not a control: the API enforces the review.
-- **One turn instead of two.** The A2A reply already carries the decision, because the adapter waits up to 20 s for the result. It also carries the `traceId` once the API version that adds it is deployed. If it only acknowledges, the agent reads the mission with `GetMission`.
+- **One turn instead of two.** The A2A reply already carries the decision, because the adapter waits up to 20 s for the result. It also carries the `traceId` (deployed in `--0000010` and seen in the test pane on 2026-12-10). If it only acknowledges, the agent reads the mission with `GetMission`.
 
 | Check (test pane, David, 2026-12-10, draft) | Result |
 | --- | --- |
@@ -95,21 +95,21 @@ The owner chose A2A as the talk's evaluation route. The REST tools stay: `ListPe
 | «Aprueba esa misión» → «¿Lo confirmas?» → «No» | No tool call; the mission stays pending |
 | Same, then «Sí» | `ReviewMission` → 403 `SELF_REVIEW_FORBIDDEN`, shown as received |
 
-**Open before publishing: whose identity does A2A carry?** The REST tools use each user's credentials. The A2A connection was created by David, and neither the **Edit A2A agent** dialog nor Microsoft Learn offers end-user credentials for it. If every user's A2A call carries David's token, Érika's mission reaches the API as David's. In that case «con su conexión» is not true and the allow-list no longer tells the presenters apart. To check:
+**Open, and blocking for the stage review path: whose identity does A2A carry?** The REST tools use each user's credentials. The A2A connection was created by David, and neither the **Edit A2A agent** dialog nor Microsoft Learn offers end-user credentials for it. If every user's A2A call carries David's token, Érika's mission reaches the API as David's. In that case «con su conexión» is not true and the allow-list no longer tells the presenters apart. To check:
 
 1. Érika opens the agent in the test pane or a published channel with her own account and asks for the improvement (PASS).
 2. David asks the agent «¿Qué misiones están pendientes de revisión humana?».
    - If the mission is **not** `selfSubmitted` for David, A2A carried Érika's identity.
    - If it is, A2A uses David's connection for everyone.
 
-   Publishing waits for this result and the owner's confirmation.
+   The owner chose to publish before this check. **If A2A carries David's identity, the stage path breaks:** Érika's A2A mission reaches the API as David's, so David's approval gets 403 `SELF_REVIEW_FORBIDDEN`, and the allow-list no longer tells the presenters apart. Until the check passes, do not rely on an A2A mission for the human review on stage; the REST tools carry each user's own credentials (`SubmitMission` when the user asks for it explicitly).
 
 ## Human review tools
 
 **Status (2026-12-10): applied and published, verified from the test pane; verification in Teams with both presenters is pending.** Each step below had the owner's confirmation for that specific action, in the designated development tenant and Copilot Studio environment. Design: [human approval from Teams](../docs/superpowers/specs/2026-12-09-human-approval-teams-design.md).
 
 1. **API redeployed** with `tools/deploy-merlinops-api.ps1 -Apply` (contract 0.4.0; see [live hosting](../docs/live-hosting.md)). Done.
-2. **Custom connector updated to 0.4.0** with `pac connector update`, passing the connector's current settings from `pac connector download` as `--api-properties-file` so the federated credential and redirect are kept (as in step 5 above). Done. The add-tool catalog did not offer the two new operations until an invalid operation-level `x-ms-summary` was removed from the definition (PR #94; `ConnectorDefinitionTests` now rejects it).
+2. **Custom connector updated to 0.4.0** with `pac connector update`, passing the connector's current settings from `pac connector download` as `--api-properties-file` so the federated credential and redirect are kept (as in step 5 above). Done. The add-tool catalog did not offer the two new operations until an invalid operation-level `x-ms-summary` was removed from the definition (PR #94; `ConnectorDefinitionTests` now rejects it). Connector **0.4.1** (PR #101, applied the same day) only changes descriptions: `ReviewMission`'s no longer asks to configure a confirmation that does not exist. The agent stores no description of its own for the tool, yet right after the update its tool details still showed the 0.4.0 text, most likely a metadata cache; check it again before relying on it.
 3. **`ListPendingReviews` and `ReviewMission` added** to "MerlinOps Aprendiz (Upgraded)", both with *Authentication: end-user credentials*. `ReviewMission` inputs: `missionId`, `decision` and `reviewId` (the agent fills it as `rv-<8 hex>`). Done. **The agent's harness has no *ask the user to confirm before running* setting for custom connector tools.**
 4. **Instructions updated.** The agent calls `ReviewMission` only when the user explicitly says to approve or reject a given mission, never on its own initiative and never inferring a decision from a PASS. Before the call it repeats the mission ID and the decision and asks «¿Lo confirmas?», and it calls only after a yes. It flags `selfSubmitted` missions, reports the API's answer (403 and 409 included) without reinterpreting it, and repeats that an approval deploys nothing. Done.
 5. **Published** to Teams + Microsoft 365 Copilot. Done.

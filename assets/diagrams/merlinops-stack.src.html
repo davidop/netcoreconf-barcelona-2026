@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arquitectura de MerlinOps: camino LIVE previsto y estado real (9 dic 2026)</title>
+<title>Arquitectura de MerlinOps: camino LIVE previsto y estado real (10 dic 2026)</title>
 <style>
 /* engineered-paper theme (cool near-white, one accent, DESIGN.md brand type)
  * All colors/fonts flow through the :root tokens — tweak tokens, not scattered values. */
@@ -161,7 +161,8 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 /* WCAG AA: the template muted/accent tokens measure 4.2-4.45:1 on paper; darken them in the light theme only */
 :root:not([data-theme="dark"]) { --color-muted: oklch(52% 0.013 255); --color-accent: oklch(52% 0.20 256); --color-accent-soft: oklch(52% 0.20 256 / .45); }
 [data-theme="dark"] { --color-warn: oklch(80% 0.11 65); }
-.noimpl { stroke: var(--color-muted); stroke-width:1.8; fill:none; stroke-dasharray:0.5 5; stroke-linecap:round; }
+/* deployed and published, verified only from the Copilot Studio test pane: own dash pattern + text label */
+.partial { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:8 4; }
 .el.w { fill: var(--color-warn); font-weight:600; }
 .el.m { fill: var(--color-muted); font-weight:600; }
 .group.plain { border:1.5px solid var(--color-rule-2); background: var(--color-paper-2); }
@@ -183,10 +184,10 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 
   <header class="head">
     <div>
-      <div class="kicker">MerlinOps · NetCoreConf Barcelona 2026 · estado a 9 dic 2026 · tarde</div>
+      <div class="kicker">MerlinOps · NetCoreConf Barcelona 2026 · estado a 10 dic 2026</div>
       <h1>Camino LIVE previsto y qué es real hoy</h1>
     </div>
-    <p class="lede">Las líneas continuas funcionan hoy. La decisión es determinista y local; el modelo solo la explica. Incidente y Replay son datos SYNTHETIC.</p>
+    <p class="lede">Las líneas continuas funcionan hoy; la discontinua solo se ha verificado en el panel de prueba. La decisión es determinista; el modelo solo la explica. Incidente y Replay son datos SYNTHETIC.</p>
   </header>
 
   <div class="scroller">
@@ -253,9 +254,9 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <text class="el a" x="515" y="654" text-anchor="middle">DENY</text>
       <path class="e" d="M610 626 V660 H760 V696" marker-end="url(#ar)"/>
       <text class="el a" x="685" y="654" text-anchor="middle">PASS</text>
-      <!-- human approval: not implemented -->
-      <path class="noimpl" d="M796 730 H964" marker-end="url(#ar)"/>
-      <text class="el m" x="880" y="722" text-anchor="middle">NO IMPLEMENTADO</text>
+      <!-- human review: deployed and published, verified only from the Copilot Studio test pane; Teams pending -->
+      <path class="partial" d="M796 730 H964" marker-end="url(#ar)"/>
+      <text class="el w" x="880" y="722" text-anchor="middle">REQUESTED · 30 min</text>
       <!-- deploy and CI -->
       <path class="n" d="M1500 696 V626" marker-end="url(#ar)"/>
       <text class="el" x="1510" y="690">provisiona</text>
@@ -318,7 +319,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
     </div>
     <div class="node w152" style="left:1084px;top:350px">
       <div class="tile"><img src="%%ICON_aca%%" alt=""></div>
-      <div class="name"><span>Azure Container Apps</span></div><div class="role"><span>API MerlinOps · /health + delegación</span></div>
+      <div class="name"><span>Azure Container Apps</span></div><div class="role"><span>API MerlinOps · /health, delegación y revisión</span></div>
     </div>
     <div class="node w152" style="left:1264px;top:350px">
       <div class="tile"><img src="%%ICON_entra%%" alt=""></div>
@@ -337,8 +338,8 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <div class="name"><span>Application Insights</span></div><div class="role"><span>telemetría OTel</span></div>
     </div>
     <div class="node w152" style="left:924px;top:700px">
-      <div class="tile pending"><img src="%%ICON_pautomate%%" alt=""></div>
-      <div class="name"><span>Microsoft Power Automate</span></div><div class="role"><span>aprobación humana · Teams</span></div>
+      <div class="tile"><img src="%%ICON_reviewer%%" alt=""></div>
+      <div class="name"><span>Revisión humana</span></div><div class="role"><span>cuatro ojos · no despliega</span><br><span>Teams pendiente</span></div>
     </div>
     <div class="node" style="left:1434px;top:700px">
       <div class="tile"><img src="%%ICON_terraform%%" alt=""></div>
@@ -351,7 +352,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
   <div class="legend">
     <span><svg width="34" height="6" aria-hidden="true"><path class="e" d="M1 3 H33"/></svg>flujo de misión · funciona hoy</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="n" d="M1 3 H33"/></svg>interno / despliegue · funciona hoy</span>
-    <span><svg width="34" height="6" aria-hidden="true"><path class="noimpl" d="M1 3 H33"/></svg>NO IMPLEMENTADO</span>
+    <span><svg width="34" height="6" aria-hidden="true"><path class="partial" d="M1 3 H33"/></svg>solo verificado en el panel de prueba · Teams pendiente</span>
   </div>
 
   <details class="desc">
@@ -359,18 +360,18 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
     <ul>
       <li>Funciona hoy, en local: Slidev Mission Control lanza misiones SIMULATED contra la API MerlinOps en el portátil del ponente y reproduce fixtures Replay SYNTHETIC.</li>
       <li>Núcleo de decisión (.NET 10, mismo código en local y en Azure): Microsoft Agent Framework ejecuta 4 Guardian deterministas sobre un incidente SYNTHETIC; las políticas YAML fail-closed deciden; el resultado se guarda en SQLite. DENY termina en BLOCKED; PASS termina en AWAITING_HUMAN_REVIEW, que no es una aprobación.</li>
-      <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.3.1) con imagen de Azure Container Registry y solo expone /health y la delegación; Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
+      <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.4.0) con imagen de Azure Container Registry y solo expone /health y las rutas de Copilot (delegación, revisión humana y la tarjeta A2A); Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
       <li>Conector personalizado: importado en el entorno de la demo; la conexión de David con OAuth de Entra envía y consulta misiones contra la API.</li>
-      <li>Funciona hoy, desde el panel de prueba, Microsoft 365 Copilot y Teams: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; las misiones PASS quedan en AWAITING_HUMAN_REVIEW y las DENY en BLOCKED, sin aprobación humana. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika y la prueba del 403.</li>
+      <li>Funciona hoy, desde el panel de prueba, Microsoft 365 Copilot y Teams: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; las misiones PASS quedan en AWAITING_HUMAN_REVIEW y las DENY en BLOCKED. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika y la prueba del 403.</li>
       <li>Funciona hoy, en local y en Azure: Microsoft Agent Framework → Microsoft Foundry (gpt-5-mini, respaldo gpt-5-nano). La app alojada llama al modelo con su identidad administrada (rol Foundry User). El modelo solo explica la decisión ya tomada; nunca la aprueba ni cambia un DENY. No se mide el coste.</li>
-      <li>No implementado: aprobación humana con Microsoft Power Automate y Teams.</li>
+      <li>Desplegado y publicado, verificado solo en el panel de prueba de Copilot Studio (Teams pendiente): revisión humana. Una misión PASS pasa a humanApproval REQUESTED y espera 30 minutos. Con las herramientas ListPendingReviews y ReviewMission del agente, una persona con el rol MerlinOps.Operator la aprueba (APPROVED_NO_DEPLOYMENT) o la rechaza (REJECTED); si nadie la revisa, caduca (REVIEW_EXPIRED). Quien envió la misión no puede revisarla (403 SELF_REVIEW_FORBIDDEN). Una aprobación no despliega nada. Las revisiones pendientes viven en memoria: un redespliegue las borra.</li>
       <li>GitHub Actions ejecuta la CI y publica en GitHub Pages una copia estática de Slidev (modo REPLAY).</li>
     </ul>
   </details>
 
   <div class="foot">
     <span>Fuente: docs/status.md · sin IDs, endpoints ni nombres de recursos · marcas de sus titulares</span>
-    <span>iconos: logos del repositorio (Devicon, iconos oficiales de Microsoft) / Azure Public Service Icons / Microsoft Entra architecture icons / Power Platform icons / logo de Microsoft Agent Framework (microsoft/agent-framework) / svgl / gilbarbara/logos / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
+    <span>iconos: logos del repositorio (Devicon, iconos oficiales de Microsoft) / Azure Public Service Icons / Microsoft Entra architecture icons / logo de Microsoft Agent Framework (microsoft/agent-framework) / svgl / gilbarbara/logos / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
   </div>
 
 </div>
