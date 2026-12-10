@@ -2,8 +2,8 @@
   "swagger": "2.0",
   "info": {
     "title": "MerlinOps Delegation",
-    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Derived from contracts/copilot-delegation.openapi.yaml 0.3.1. The host is a placeholder: set the real Container App host at import time and never commit it.",
-    "version": "0.3.1"
+    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Since 0.4.0 an operator can list the missions awaiting review and record a verified review; an approval deploys nothing and only the API decides whether a review counts. Configure ReviewMission in Copilot Studio to ask the user to confirm before it runs. Derived from contracts/copilot-delegation.openapi.yaml 0.4.0. The host is a placeholder: set the real Container App host at import time and never commit it.",
+    "version": "0.4.0"
   },
   "host": "merlinops.example.invalid",
   "basePath": "/",
@@ -58,9 +58,94 @@
           "404": { "description": "Unknown mission, or not owned by the caller" }
         }
       }
+    },
+    "/api/integrations/copilot/missions/pending-review": {
+      "get": {
+        "operationId": "ListPendingReviews",
+        "x-ms-summary": "List missions awaiting review",
+        "summary": "List missions awaiting human review",
+        "description": "Lists the missions whose human review is requested and still inside its window, newest first. Requires the incident.evaluate scope and the MerlinOps.Operator role. Each item says only whether the caller submitted it, never who did. Reading this list approves nothing and an approval deploys nothing.",
+        "x-ms-visibility": "important",
+        "responses": {
+          "200": { "description": "Missions awaiting review", "schema": { "$ref": "#/definitions/PendingReviewList" } },
+          "401": { "description": "Missing or invalid Entra token" },
+          "403": { "description": "Neither the required scope nor the operator role" }
+        }
+      }
+    },
+    "/api/integrations/copilot/mission/{missionId}/review": {
+      "post": {
+        "operationId": "ReviewMission",
+        "x-ms-summary": "Review a mission",
+        "summary": "Approve or reject a mission awaiting review",
+        "description": "Records a human review of a mission awaiting review. Requires the incident.evaluate scope and the MerlinOps.Operator role, and the reviewer cannot be the submitter (four-eyes). Only the API decides whether a review counts: it checks the role, the review window and the mission state. An approval is recorded as APPROVED_NO_DEPLOYMENT and deploys nothing. In Copilot Studio, configure this operation to ask the user to confirm before it runs.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "name": "missionId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Mission ID",
+            "description": "The missionId from ListPendingReviews."
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/ReviewRequest" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Review recorded, or the same review replayed", "schema": { "$ref": "#/definitions/MissionView" } },
+          "400": { "description": "Body violates the strict contract (INVALID_DECISION, INVALID_REVIEW_ID, UNKNOWN_FIELD, FIELD_NOT_STRING, BODY_NOT_OBJECT, BODY_TOO_LARGE or INVALID_JSON)" },
+          "401": { "description": "Missing or invalid Entra token" },
+          "403": { "description": "Neither the required scope nor the operator role, or SELF_REVIEW_FORBIDDEN: the reviewer submitted the mission" },
+          "404": { "description": "Unknown mission" },
+          "409": { "description": "NOT_AWAITING_REVIEW, REVIEW_EXPIRED or ALREADY_REVIEWED" }
+        }
+      }
     }
   },
   "definitions": {
+    "ReviewRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reviewId"],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": ["APPROVE", "REJECT"],
+          "x-ms-summary": "Decision",
+          "description": "APPROVE or REJECT. An approval deploys nothing."
+        },
+        "reviewId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80,
+          "x-ms-summary": "Review ID",
+          "description": "Idempotency key chosen by the caller, 8-80 characters. Repeating the same review with it returns the same result."
+        }
+      }
+    },
+    "PendingReviewView": {
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "string", "x-ms-summary": "Mission ID" },
+        "scenario": { "type": "string", "x-ms-summary": "Scenario" },
+        "technicalDecision": { "type": "string", "x-ms-summary": "Technical decision", "description": "PASS or DENY from deterministic policy. A PASS is not an approval." },
+        "decisionReason": { "type": "string", "x-nullable": true, "x-ms-summary": "Decision reason" },
+        "acceptedAt": { "type": "string", "x-ms-summary": "Accepted at", "description": "ISO 8601 timestamp, plain text." },
+        "reviewExpiresAt": { "type": "string", "x-ms-summary": "Review expires at", "description": "ISO 8601 timestamp, plain text; the review no longer counts after it." },
+        "selfSubmitted": { "type": "boolean", "x-ms-summary": "Submitted by the caller", "description": "True when the caller submitted the mission and therefore cannot review it." }
+      }
+    },
+    "PendingReviewList": {
+      "type": "object",
+      "properties": {
+        "missions": { "type": "array", "items": { "$ref": "#/definitions/PendingReviewView" }, "x-ms-summary": "Missions" }
+      }
+    },
     "DelegationRequest": {
       "type": "object",
       "required": ["incidentId", "correlationId"],
