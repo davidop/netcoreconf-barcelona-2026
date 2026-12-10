@@ -105,6 +105,8 @@ npx playwright install chromium
 npx playwright test
 ~~~
 
+The suite builds the deck and serves it on port 3030. If that port is taken, for example by another worktree running its own E2E, set `PW_PORT`: `PW_PORT=3032 npx playwright test` (PowerShell: `$env:PW_PORT=3032; npx playwright test`). Outside CI, Playwright reuses a server already listening on the port, so a server from another worktree would test the wrong code.
+
 The automated CI jobs are [MerlinOps CI](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/ci.yml) and [Slidev Browser E2E](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml).
 
 ## Troubleshooting
