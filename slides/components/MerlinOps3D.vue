@@ -27,7 +27,9 @@ onMounted(()=>{
     const el = host.value
     scene = new THREE.Scene()
     camera = new THREE.PerspectiveCamera(32,1,.1,100)
-    camera.position.set(0,1.1,8.6)
+    // Centred on the figure (hat tip y≈2.4, cloak tip y≈-1.8, ±0.1 bob): at
+    // y=1.1 the 32° view stopped at y≈-1.37 and cut the cloak off on every slide.
+    camera.position.set(0,.32,8.6)
     // A small looping scene: the integrated GPU is plenty and saves battery on stage.
     renderer = new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
     renderer.outputColorSpace=THREE.SRGBColorSpace

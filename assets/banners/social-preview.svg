@@ -14,8 +14,8 @@
 <text x="66" y="221" fill="#f8faff" font-family="Segoe UI, Arial" font-size="73" font-weight="900">EL APRENDIZ</text>
 <text x="66" y="304" fill="url(#aqua)" font-family="Segoe UI, Arial" font-size="74" font-weight="900">DE AGENTE</text>
 <text x="72" y="368" fill="#d7e6ff" font-family="Segoe UI, Arial" font-size="29">Magia, telemetría y gobernanza bajo control</text>
-<rect x="72" y="411" width="482" height="50" rx="12" fill="#173564" stroke="#5394bf"/>
-<text x="91" y="443" fill="#9ceafe" font-family="Segoe UI, Arial" font-size="21">.NET 10 · MAF · Slidev · Azure roadmap</text>
+<rect x="72" y="411" width="601" height="50" rx="12" fill="#173564" stroke="#5394bf"/>
+<text x="91" y="443" fill="#9ceafe" font-family="Segoe UI, Arial" font-size="21">.NET 10 · Agent Framework · Copilot Studio · Foundry</text>
 <text x="72" y="565" fill="#eef4ff" font-family="Segoe UI, Arial" font-size="26">NetCoreConf Barcelona 2026</text>
 <text x="72" y="604" fill="#acc0e0" font-family="Segoe UI, Arial" font-size="21">Érika Cepeda × David Oliva Paredes</text>
 <g transform="translate(994 355) scale(0.88)">
