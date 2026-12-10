@@ -30,12 +30,14 @@ const current = computed(() => presenting.value ? props.items[$clicks.value - 1]
 <style scoped>
 .evidence-zoom {
   position: absolute;
-  inset: 4.4rem 2.2rem 1.4rem;
+  /* Top edge below the event logo of the official artwork (it ends at y = 75 canvas px), so the
+     enlarged capture never covers the organiser's branding. */
+  inset: 5.2rem 2.2rem 1.1rem;
   z-index: 20;
   display: flex;
   flex-direction: column;
   gap: .45rem;
-  padding: .8rem 1rem .6rem;
+  padding: .6rem 1rem .45rem;
   border: 1px solid var(--nc-warm, #ffd69b);
   border-radius: 14px;
   /* Opaque: the slide underneath must not show through the enlarged capture. */
@@ -62,4 +64,10 @@ const current = computed(() => presenting.value ? props.items[$clicks.value - 1]
   .evidence-zoom { animation: evidence-zoom-in .18s ease-out; }
   @keyframes evidence-zoom-in { from { opacity: 0; transform: scale(.97); } }
 }
+</style>
+
+<style>
+/* While a capture is enlarged, the slide underneath is hidden (the title stays): the panel starts
+   below the event logo, and without this the content behind it shows through the gap. */
+.slidev-layout:has(> .evidence-zoom) > :not(h1, .evidence-zoom) { visibility: hidden; }
 </style>

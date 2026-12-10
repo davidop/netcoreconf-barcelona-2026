@@ -84,7 +84,7 @@ typography:
     fontWeight: 400
   console-label:
     fontFamily: "Open Sans, Segoe UI, Arial, sans-serif"
-    fontSize: "10px"
+    fontSize: "11px"
     fontWeight: 700
 rounded:
   control: "7px"
@@ -201,7 +201,7 @@ A night-violet stage lit by sunset amber and magenta glow, with a separate indig
 
 ### Named Rules
 
-**The State-Only Colour Rule.** Inside a console, hue carries state and nothing else: mint passes, rose denies, honey waits, steel is simulated, amber names provenance. Never use a signal colour for decoration or emphasis.
+**The State-Only Colour Rule.** Inside a console, hue carries state and nothing else: mint passes, rose denies, honey is pending, steel is neutral (simulated or still waiting), amber names provenance. Never use a signal colour for decoration or emphasis.
 
 **The Shared Verdict Rule.** PASS and DENY mean the same on stage and in a console. Stage uses `pass-mint` / `deny-coral` at display size; consoles use `signal-pass` / `signal-deny` on their fills.
 
@@ -227,7 +227,7 @@ A night-violet stage lit by sunset amber and magenta glow, with a separate indig
 - **Body** (400, 1.1rem, 1.5): paragraphs on stage, in Lavender Text.
 - **Body Small** (400, 0.85rem): card copy and captions.
 - **Label** (600, 0.78rem, 0.06em, authored in capitals): speaker role attributions and tag lines.
-- **Console Body / Console Label** (400 13px / 700 9–10px): readings and labels inside instruments. 9 canvas px is the floor (about 18 px on a 1080p projector).
+- **Console Body / Console Label** (400 13px / 700 11px): readings and labels inside instruments. 11 canvas px is the floor for anything projected, on stage or in a console (about 22 px on a 1080p projector, 14 px on a 720p one); only the presenter-view speaker cue and the YAML tile, which stands in for an icon in a 34 px tile, sit below it.
 
 ### Named Rules
 
@@ -239,7 +239,7 @@ A night-violet stage lit by sunset amber and magenta glow, with a separate indig
 
 A fixed 980 × 551.25 canvas reproducing the template's PPTX geometry. Content slides pad 66 px top, 42 px sides, 38 px bottom. The header band holds the title (top 13 px, left 42 px, 200 px kept clear on the right for the event logo); the header rule runs at y = 55 (744 px wide), the footer rule at y = 520 (897 px wide). The speaker cue sits in the band below the footer rule. Context lines under a title stay within 740 px so they clear the logo, which reaches below the header rule.
 
-Body compositions are simple grids: two columns for dialogue (the apprentice and Merlín side by side), three for scenarios and metrics, a 38 / 62 split for mascot + text, a 30 / 70 split for verdict word + explanation, a centred stack for the architecture. Gaps are 1–1.1 rem between cards. Consoles fill the body field at a fixed height (410–448 px) and lay out internally with 7–8 px gaps.
+Body compositions are simple grids: two columns for dialogue (the apprentice and Merlín side by side), three for scenarios and metrics, a 38 / 62 split for mascot + text, a 30 / 70 split for verdict word + explanation, a centred stack for the architecture. Gaps are 1–1.1 rem between cards. Consoles fill the body field at a fixed height (410–448 px) and lay out internally with 6–8 px gaps.
 
 The canvas scales as a whole on every landscape screen: projector, laptop, tablet and phone turned sideways (about 0.7× on a phone). The one breakpoint is a phone held upright (`orientation: portrait` and at most 640 px wide), where a 16:9 strip would leave text at 3–5 px. There the main slide drops Slidev's scale transform and becomes a reading mode (`slides/styles/reading.css`, plus matching blocks in the two consoles):
 
@@ -285,12 +285,12 @@ Precise instruments: compact, thin-edged, no ornament.
 
 ### Status chips
 
-- **Style:** small bold label on its signal fill (PASS, DENY, PENDING, SIMULATED), 5 px radius, 2 px × 5 px padding, 9 px.
+- **Style:** small bold label on its signal fill (PASS, DENY, PENDING, SIMULATED), 5 px radius, 2 px × 5 px padding, 11 px.
 - **Use:** one chip per event or decision; never as decoration.
 
 ### Provenance pill
 
-- **Style:** Provenance Amber text on transparent, 1 px Provenance Edge, 18 px radius, bold 10 px.
+- **Style:** Provenance Amber text on transparent, 1 px Provenance Edge, 18 px radius, bold 11 px.
 - **Use:** top-right of every console (REPLAY · SYNTHETIC, LOCAL · SIMULATED). Announced to assistive technology as a status.
 
 ### Cards / Containers (stage)

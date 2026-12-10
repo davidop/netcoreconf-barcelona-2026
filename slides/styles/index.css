@@ -44,7 +44,8 @@
     linear-gradient(var(--nc-rule), var(--nc-rule)) 42px 520px / 897px 1px no-repeat,
     radial-gradient(circle at 30% 30%, rgba(160, 58, 190, .75) 0, transparent 27%),
     radial-gradient(circle at 7% 84%, rgba(196, 26, 122, .8) 0, transparent 24%),
-    radial-gradient(circle at 96% 80%, rgba(150, 70, 215, .7) 0, transparent 26%),
+    /* .55, not the template's .7: at .7 this glow's centre held accent text to 4.3:1. */
+    radial-gradient(circle at 96% 80%, rgba(150, 70, 215, .55) 0, transparent 26%),
     radial-gradient(circle at 78% 6%, rgba(170, 40, 160, .75) 0, transparent 22%),
     linear-gradient(90deg, #170b40 0%, #24187c 36%, #2c2db2 64%, #6230c0 100%);
 }
@@ -110,7 +111,7 @@
 .reason-box p{font-size:.74rem;margin:0}
 .reason-box .reason-rule{grid-column:3;grid-row:2;font-weight:700;color:var(--nc-pink);text-align:right;white-space:nowrap}
 .arch-stack + .footnote{margin:.4rem 0 0}
-.reason-box small{grid-column:1 / 3;grid-row:2;font-size:.68rem;color:var(--nc-muted)}
+.reason-box small{grid-column:1 / 3;grid-row:2;font-size:.7rem;color:var(--nc-muted)}
 
 /* #6 and #11: the governance loop and its captures. */
 .loop{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;list-style:none;padding:0;margin:1rem 0 .8rem;counter-reset:step}
@@ -118,7 +119,7 @@
 .slidev-layout ol.loop li{margin:0}
 /* Steps sit at the bottom so act cells can carry Érika's act title above the step. */
 .loop li{display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem;border:1px solid var(--nc-muted);border-radius:10px;padding:.45rem .3rem .5rem;text-align:center;font-size:.78rem;font-weight:700}
-.loop li span{font-size:.62rem;line-height:1.2;color:var(--nc-pink);letter-spacing:.04em}
+.loop li span{font-size:.7rem;line-height:1.2;color:var(--nc-pink);letter-spacing:.04em}
 /* Act number on one line, Érika's act title on the next. */
 .loop li .loop-act-title{display:block}
 .loop li.loop-act{border-color:var(--nc-warm)}
@@ -141,7 +142,7 @@
 .nc-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--nc-card);border:1px solid var(--nc-card-border);border-radius:14px;overflow:hidden;font-size:.8rem}
 .nc-table th,.nc-table td{padding:.6rem .75rem;text-align:left;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.14);color:var(--nc-text-2);line-height:1.3}
 .nc-table tbody tr:last-child>*{border-bottom:0}
-.nc-table thead th{font-family:var(--nc-font-title);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--nc-warm);background:rgba(16,8,58,.45)}
+.nc-table thead th{font-family:var(--nc-font-title);font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--nc-warm);background:rgba(16,8,58,.45)}
 .nc-table tbody th{font-family:var(--nc-font-title);font-weight:600;color:var(--nc-text);white-space:nowrap}
 .nc-out{display:inline-block;padding:2px 7px;border-radius:5px;font-weight:700;white-space:nowrap}
 .nc-out--pass{background:#675424;color:#ffe4a8}

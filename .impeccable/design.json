@@ -623,7 +623,7 @@
       },
       "console-label": {
         "displayName": "Console Label",
-        "purpose": "Tile labels, chips and footers inside instruments; 9 canvas px floor."
+        "purpose": "Tile labels, chips and footers inside instruments; 11 canvas px floor."
       }
     },
     "shadows": [
@@ -738,7 +738,7 @@
       "refersTo": "console-panel",
       "description": "Signature instrument: opaque, lifted, header band with provenance, truth line in the footer.",
       "html": "<section class=\"ds-console\" aria-label=\"Mission Control\"><header class=\"ds-console__head\"><strong>MERLINOPS</strong><span class=\"ds-console__pill\">REPLAY · SYNTHETIC</span></header><div class=\"ds-console__tiles\"><div><small>EVENTOS</small><b>12 / 12</b></div><div><small>QUALITY GATE</small><b>PASS</b></div><div><small>PROGRESO</small><b>100%</b></div></div><footer class=\"ds-console__foot\"><span>mission.completed</span><span>DATOS FICTICIOS · SIN CAMBIOS AZURE</span></footer></section>",
-      "css": ".ds-console{max-width:560px;background:linear-gradient(135deg,#170c4f,#22186e);border:1px solid #7a62d6;border-radius:18px;overflow:hidden;box-shadow:0 25px 50px #0b04288f;color:#e6f3ff;font:400 13px 'Open Sans','Segoe UI',Arial,sans-serif}.ds-console__head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#2a1d78;border-bottom:1px solid #5a46b0}.ds-console__head strong{color:#78e7f7;letter-spacing:.14em}.ds-console__pill{font-size:10px;font-weight:700;color:#ffe0ab;border:1px solid #b48354;padding:5px 9px;border-radius:18px}.ds-console__tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}.ds-console__tiles div{background:#2a1e74;border:1px solid #5a4ab0;border-radius:8px;padding:6px 8px}.ds-console__tiles small{display:block;font-size:9px;color:#92b4c9}.ds-console__tiles b{font-size:15px;color:#b0f3ed}.ds-console__foot{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;background:#1e1460;border-top:1px solid #5a46b0;font-size:9px;letter-spacing:.04em;color:#afcce1}"
+      "css": ".ds-console{max-width:560px;background:linear-gradient(135deg,#170c4f,#22186e);border:1px solid #7a62d6;border-radius:18px;overflow:hidden;box-shadow:0 25px 50px #0b04288f;color:#e6f3ff;font:400 13px 'Open Sans','Segoe UI',Arial,sans-serif}.ds-console__head{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;background:#2a1d78;border-bottom:1px solid #5a46b0}.ds-console__head strong{color:#78e7f7;letter-spacing:.14em}.ds-console__pill{font-size:11px;font-weight:700;color:#ffe0ab;border:1px solid #b48354;padding:5px 9px;border-radius:18px}.ds-console__tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}.ds-console__tiles div{background:#2a1e74;border:1px solid #5a4ab0;border-radius:8px;padding:6px 8px}.ds-console__tiles small{display:block;font-size:11px;color:#92b4c9}.ds-console__tiles b{font-size:15px;color:#e6f3ff}.ds-console__foot{display:flex;justify-content:space-between;gap:12px;padding:7px 14px;background:#1e1460;border-top:1px solid #5a46b0;font-size:11px;letter-spacing:.04em;color:#afcce1}"
     },
     {
       "name": "Speaker Cue",
@@ -762,7 +762,7 @@
     "rules": [
       {
         "name": "The State-Only Colour Rule",
-        "body": "Inside a console, hue carries state and nothing else: mint passes, rose denies, honey waits, steel is simulated, amber names provenance. Never use a signal colour for decoration or emphasis.",
+        "body": "Inside a console, hue carries state and nothing else: mint passes, rose denies, honey is pending, steel is neutral (simulated or still waiting), amber names provenance. Never use a signal colour for decoration or emphasis.",
         "section": "colors"
       },
       {
@@ -801,7 +801,7 @@
       "**Do** keep slide titles in the header band, left of the event logo, with the 200 px logo zone clear.",
       "**Do** label every synthetic number and run with its provenance (REPLAY, SIMULATED, SYNTHETIC, fixture) on the surface that shows it.",
       "**Do** use glass cards on the stage and opaque, lifted panels for anything interactive.",
-      "**Do** keep console text at 9 canvas px or larger, and keep stage body text at 1.1 rem.",
+      "**Do** keep projected text, console text included, at 11 canvas px or larger, and keep stage body text at 1.1 rem.",
       "**Do** self-host every font and asset the deck needs; the venue may be offline."
     ],
     "donts": [
