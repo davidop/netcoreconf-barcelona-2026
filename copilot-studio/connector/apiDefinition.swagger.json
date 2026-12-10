@@ -62,7 +62,6 @@
     "/api/integrations/copilot/missions/pending-review": {
       "get": {
         "operationId": "ListPendingReviews",
-        "x-ms-summary": "List missions awaiting review",
         "summary": "List missions awaiting human review",
         "description": "Lists the missions whose human review is requested and still inside its window, newest first. Requires the incident.evaluate scope and the MerlinOps.Operator role. Each item says only whether the caller submitted it, never who did. Reading this list approves nothing and an approval deploys nothing.",
         "x-ms-visibility": "important",
@@ -76,7 +75,6 @@
     "/api/integrations/copilot/mission/{missionId}/review": {
       "post": {
         "operationId": "ReviewMission",
-        "x-ms-summary": "Review a mission",
         "summary": "Approve or reject a mission awaiting review",
         "description": "Records a human review of a mission awaiting review. Requires the incident.evaluate scope and the MerlinOps.Operator role, and the reviewer cannot be the submitter (four-eyes). Only the API decides whether a review counts: it checks the role, the review window and the mission state. An approval is recorded as APPROVED_NO_DEPLOYMENT and deploys nothing. In Copilot Studio, configure this operation to ask the user to confirm before it runs.",
         "x-ms-visibility": "important",
