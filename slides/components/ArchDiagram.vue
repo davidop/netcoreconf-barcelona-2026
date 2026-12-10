@@ -114,7 +114,7 @@
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 8px; background: #fff;
 }
-.ad-tile--text { font-family: Consolas, monospace; font-size: .56rem; font-weight: 700; color: #241358; }
+.ad-tile--text { font-family: var(--nc-font-title); font-size: .56rem; font-weight: 700; color: #241358; }
 .ad-inline-arrow { flex: none; color: var(--nc-warm); font-size: .9rem; }
 .ad-outcomes { display: flex; flex-direction: column; gap: .3rem; }
 .ad-chip { padding: 2px 7px; border-radius: 5px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
