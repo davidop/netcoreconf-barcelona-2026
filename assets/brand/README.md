@@ -25,7 +25,6 @@ The logos in this directory are for *technology identification* in a community c
 | --- | --- | --- | --- |
 | Microsoft Agent Framework | `docs/assets/SVG/Microsoft Foundry Agent Framework - Color.svg` from [microsoft/agent-framework](https://github.com/microsoft/agent-framework) | `3f78eaa2e1fd3c49` | Microsoft trademark; identification only |
 | Microsoft Entra ID | `Microsoft Entra ID color icon.svg` from the [Microsoft Entra architecture icons](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons) pack (Oct 2023) | `efd9f54562bfb78b` | Microsoft icon terms (below) |
-| Microsoft Power Automate | `Power Platform/PowerAutomate_scalable.svg` from the [Microsoft Power Platform icons](https://learn.microsoft.com/en-us/power-platform/guidance/icons) pack | `2025db7bb3feec49` | Microsoft icon terms (below) |
 | Azure Container Apps | `Icons/other/02989-icon-service-Container-Apps-Environments.svg` from the [Azure architecture icons](https://learn.microsoft.com/en-us/azure/architecture/icons/) pack V25 | `3cf4ba9242e31496` | Microsoft icon terms (below) |
 | Azure Container Registry | `Icons/containers/10105-icon-service-Container-Registries.svg`, same pack | `c134b0a442f203a7` | Microsoft icon terms (below) |
 | Application Insights | `Icons/devops/00012-icon-service-Application-Insights.svg`, same pack | `36c73dea8b1598fb` | Microsoft icon terms (below) |
@@ -33,7 +32,7 @@ The logos in this directory are for *technology identification* in a community c
 | SQLite | `sqlite.svg` from [svgl](https://svgl.app) | `f58b28cbded13fcc` | Mark owned by its holder |
 | GitHub Actions | `icons/githubactions/githubactions-original.svg` from [Devicon](https://github.com/devicons/devicon) | `3a2524052ccf301d` | Mark owned by its holder |
 
-The diagram also reuses the repository's own `azure.svg`, `dotnet.svg`, `github.svg`, `terraform.svg`, `microsoft-mark.svg`, the Copilot Studio and Foundry icons above and the MerlinOps mascot. Generic pictograms (replay file, incident, connector, policy, outcomes, laptop, globe) come from [Lucide](https://lucide.dev) (ISC licence).
+The diagram also reuses the repository's own `azure.svg`, `dotnet.svg`, `github.svg`, `terraform.svg`, `microsoft-mark.svg`, the Copilot Studio and Foundry icons above and the MerlinOps mascot. Generic pictograms (replay file, incident, connector, policy, outcomes, human review, laptop, globe) come from [Lucide](https://lucide.dev) (ISC licence).
 
 **Microsoft icon terms:** the Entra, Power Platform and Azure packs permit these icons in architectural diagrams, training materials or documentation only. Don't crop, flip, rotate, distort or recolour them; always show the full product name next to the icon; never use them to represent MerlinOps or any non-Microsoft product. Microsoft reserves all other rights.
 

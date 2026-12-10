@@ -30,7 +30,7 @@ MerlinOps coordinates four Guardians (Telemetry, FinOps, Quality and Governance)
 <br/>
 
 > [!IMPORTANT]
-> **Community sample — not an official Microsoft repository.** Out of the box, this project does **not** deploy to Azure, call Foundry models or connect to Copilot Studio; the owner's partial LIVE setup in a development tenant is described below and in [docs/status.md](docs/status.md). It never authorizes real Teams approvals or performs real rollbacks. Public demo data is explicitly **SIMULATED** or **REPLAY**. Azure creation and modification remain prohibited without separate explicit authorization.
+> **Community sample — not an official Microsoft repository.** Out of the box, this project does **not** deploy to Azure, call Foundry models or connect to Copilot Studio; the owner's partial LIVE setup in a development tenant is described below and in [docs/status.md](docs/status.md). A human review approves or rejects a mission but never deploys anything, and no real rollback is ever performed. Public demo data is explicitly **SIMULATED** or **REPLAY**. Azure creation and modification remain prohibited without separate explicit authorization.
 
 > [!NOTE]
 > **Responsible AI:** if you build on this sample, you are responsible for assessing its risks for your use and for complying with the laws and standards that apply to you. Read the [transparency FAQ](docs/transparency-faq.md) and Microsoft's transparency documentation for [Azure OpenAI in Foundry Models](https://learn.microsoft.com/azure/foundry/responsible-ai/openai/transparency-note), [Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/responsible-ai-overview) and [Agent Framework](https://github.com/microsoft/agent-framework/blob/main/TRANSPARENCY_FAQ.md).
@@ -43,14 +43,14 @@ The current working slice is a local **.NET 10 API** that runs a real **Microsof
 
 ### Solution architecture
 
-|![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; human approval is not implemented](assets/diagrams/merlinops-stack.png)|
+|![MerlinOps stack on 2026-12-10: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; a dashed line leads from AWAITING_HUMAN_REVIEW to the human review, with four eyes and no deployment, verified only from the Copilot Studio test pane, with Teams pending](assets/diagrams/merlinops-stack.png)|
 |---|
 
-State on 2026-12-09: solid lines work today; the dotted line is NO IMPLEMENTADO. Labels are in Spanish; the [HTML version](assets/diagrams/merlinops-stack.html) carries a full text description.
+State on 2026-12-10: solid lines work today; the dashed line (human review) works but is verified only from the Copilot Studio test pane, with Teams pending. Labels are in Spanish; the [HTML version](assets/diagrams/merlinops-stack.html) carries a full text description.
 
 ### Agentic architecture
 
-A mission enters from Mission Control (local) or from the Copilot Studio agent (hosted API). MAF fans out to the four Guardians; the policy gate turns their results into a decision. **DENY becomes `BLOCKED`. PASS becomes `AWAITING_HUMAN_REVIEW`, never an approval.** On the hosted API, a Foundry model explains the decision afterwards; human approval is not built.
+A mission enters from Mission Control (local) or from the Copilot Studio agent (hosted API). MAF fans out to the four Guardians; the policy gate turns their results into a decision. **DENY becomes `BLOCKED`. PASS becomes `AWAITING_HUMAN_REVIEW`, never an approval.** On the hosted API, a Foundry model explains the decision afterwards. A delegated PASS then waits up to 30 minutes for a **human review**: someone with the `MerlinOps.Operator` role, other than whoever submitted it, approves or rejects it through the Copilot Studio agent, and an approval deploys nothing. This review is verified from the agent's test pane; verification in Teams is pending.
 
 ~~~mermaid
 flowchart TB
@@ -62,7 +62,9 @@ flowchart TB
   Gate -->|DENY| B["BLOCKED"]
   Gate -->|PASS| A["AWAITING_HUMAN_REVIEW"]
   B & A -.->|explains, never decides| FM["Foundry model<br/>hosted API only"]
-  A -.-> H["Human approval<br/>NOT IMPLEMENTED"]
+  A -->|REQUESTED · 30 min| H{"Human review · four eyes<br/>Copilot Studio agent"}
+  H -->|APPROVE| AP["APPROVED_NO_DEPLOYMENT<br/>nothing is deployed"]
+  H -->|REJECT| RJ["REJECTED"]
 ~~~
 
 More views (C4 context, execution modes, approval sequence, trust boundaries) are in the [six architecture diagrams](docs/diagrams/README.md).
@@ -103,6 +105,9 @@ More views (C4 context, execution modes, approval sequence, trust boundaries) ar
 
   - **The model explains, it never decides** <br/>
   On the hosted API, a Foundry model explains the deterministic decision. A hostile model answer cannot turn a DENY into an approval (covered by tests).
+
+  - **Human review with four eyes** <br/>
+  A delegated PASS waits for a person with the reviewer role, never the one who submitted it, to approve or reject it from the Copilot Studio agent. An approval is `APPROVED_NO_DEPLOYMENT`: it records a decision and deploys nothing. Verified from the agent's test pane; Teams pending.
 
   - **Provenance on every result** <br/>
   Mission Control labels each result **LIVE**, **REPLAY** or **SIMULATED**. Model explanations report only the token counts in the model response; cost is never estimated or measured.
@@ -276,7 +281,7 @@ Teams that let agents change their own workflows run into the same problems:
   Version the workflow definition and verify what is running after a rollback.
 
   - **Keep humans in the decision** <br/>
-  Treat a technical PASS as "awaiting review". In your company, approval belongs in Teams or Power Automate with Entra; here it is not built.
+  Treat a technical PASS as "awaiting review", and let a different person with an explicit role approve it. Here the review runs through the Copilot Studio agent, checked by the API, and an approval deploys nothing.
 
   - **Label what is real** <br/>
   Show whether every number is LIVE, REPLAY or SIMULATED, so nobody mistakes synthetic data for savings.
@@ -303,7 +308,7 @@ Teams that let agents change their own workflows run into the same problems:
 
 ### Security guidelines
 
-- The hosted API exposes only `/health` and the delegation route, behind **Microsoft Entra ID** with the `incident.evaluate` permission and an allow list; every other endpoint returns 404. The Foundry adapter uses Entra only (no API keys) and a managed identity on the hosted app.
+- The hosted API exposes only `/health`, the A2A agent card and the Copilot routes (delegation, human review and A2A), behind **Microsoft Entra ID** with the `incident.evaluate` permission and an allow list; the review routes also require the `MerlinOps.Operator` app role. Every other endpoint returns 404. The Foundry adapter uses Entra only (no API keys) and a managed identity on the hosted app.
 - Policies are versioned YAML that **fail closed**; the default policy denies cloud writes. A simulated approval is not permission, and a technical PASS is not approval.
 - The repository never commits tenant IDs, subscription IDs, environment names, connection references, endpoints, credentials, private prompts, real user data or raw telemetry.
 - Never expose the local API publicly without authentication and a security review.
@@ -375,7 +380,7 @@ Provenance is a feature, not a footnote. Every result in the demo says where it 
 |---|---|---|---|
 | **REPLAY** | Synthetic, version-controlled JSON | ✅ Public web | Reproducible narrative; **not real Azure evidence** |
 | **SIMULATED** | Local .NET/MAF workflow + SSE | ✅ Localhost | Real workflow mechanics; **fictional data and approval** |
-| **LIVE (partial)** | Copilot Studio agent → hosted API behind Entra → deterministic decision on synthetic data, explained by a Foundry model | ⚠️ Owner's development tenant only (2026-12-09) | Real identity, delegation and model explanation; **no** live event stream, cost metrics or human approval |
+| **LIVE (partial)** | Copilot Studio agent → hosted API behind Entra → deterministic decision on synthetic data, explained by a Foundry model | ⚠️ Owner's development tenant only (2026-12-09; human review 2026-12-10) | Real identity, delegation and model explanation; human review verified from the Copilot Studio test pane only, Teams pending; **no** live event stream or cost metrics |
 
 The public site on GitHub Pages serves static Slidev and synthetic Replay fixtures; it does **not** access a privileged API. Synthetic data is always labelled, and no savings, tokens, latency or cost are presented as real unless verified.
 
