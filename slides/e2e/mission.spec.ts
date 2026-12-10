@@ -246,3 +246,37 @@ test('En #10 y #15 cada clic amplía una captura y el último vuelve a la diapos
     await expect(page).toHaveURL(new RegExp(`/${slide}(\\?|$)`))
   }
 })
+
+test('Act 3 on #12 shows the quality drop and both SHA-256 fingerprints, not «calidad 100%»', async ({ page }) => {
+  // Synthetic stub of the local API: what the audience must read when v2 regresses and v1 comes back.
+  const hash = 'b41e5b70b64a71c0f0b7f9b586ee14aad6ff548a42c25b87247941b09cac96c2'
+  const version = (v: string, calls: number) => ({ version: v, toolCalls: calls, observedLocalDurationMs: 60, durationProvenance: 'LOCAL',
+    qualityScore: 1, mafGuardiansCompleted: 4, toolTrace: [] })
+  const report = {
+    id: 'cmp-e2e-regression', caseId: 'incident-regression', incidentId: 'INC-2042', service: 'order-processing',
+    mode: 'SIMULATED', evidenceSha256: 'e2e', v1: version('v1', 9), v2: version('v2', 4), toolCallReductionPercent: 55.6,
+    technicalDecision: 'PASS', decisionReason: 'POLICY_PASSED_APPROVAL_REQUIRED', proposedChange: 'Sustituir las consultas duplicadas.',
+    outcome: 'ROLLED_BACK_LOCAL', humanApproval: 'NOT_REQUESTED', regressionQualityScore: 0.73,
+    foundry: { provider: 'none', plannedProject: 'none', status: 'NOT_CONNECTED', inputTokens: null, outputTokens: null },
+    rollback: { restoredVersion: 'v1', expectedSha256: hash, actualSha256: hash, verified: true },
+    audit: [{ sequence: 1, kind: 'rollback.verified', message: 'e2e', gate: 'PASS', provenance: 'SIMULATED' }],
+  }
+  await page.route('http://localhost:5080/api/incident/compare', route => route.fulfill({
+    status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(report),
+  }))
+  await page.goto('/12')
+  await page.waitForLoadState('networkidle')
+  const panel = page.getByRole('region', { name: 'MerlinOps: mejora supervisada de un workflow de incidencias' }).first()
+  await panel.getByLabel('MISIÓN').selectOption('incident-regression')
+  await panel.getByRole('button', { name: 'Ejecutar v1 vs v2' }).click()
+  const recovery = panel.getByRole('group', { name: 'Vuelta atrás local' })
+  await expect(recovery).toContainText('73%')
+  await expect(recovery).toContainText('b41e5b70…96c2')
+  await expect(recovery).toContainText('coinciden')
+  // 0.99, not 1: the deck is scaled to the window, so sub-pixel rounding reports 0.9999 for a fully visible box.
+  await expect(recovery).toBeInViewport({ ratio: 0.99 })
+  // The decision box must not need scrolling: on a projector nobody scrolls it.
+  const decision = panel.getByLabel('Decisión técnica')
+  expect(await decision.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  await expect(panel.getByText('calidad 100%', { exact: false })).toHaveCount(0)
+})

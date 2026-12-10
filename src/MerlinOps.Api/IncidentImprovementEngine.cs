@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -13,6 +14,9 @@ namespace MerlinOps.Api;
 /// </summary>
 public sealed class IncidentImprovementEngine(PolicyEngine policy)
 {
+    /// <summary>Synthetic quality of v2 after it goes live in the regression case: below the 0.90 gate.</summary>
+    public const double SyntheticRegressionQuality = 0.73;
+
     public static readonly string[] Cases =
         ["incident-improvement", "incident-policy-block", "incident-regression", "incident-missing-evidence"];
 
@@ -44,9 +48,10 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
         var callReduction = Math.Round(100.0 * (v1.ToolCalls - v2.ToolCalls) / v1.ToolCalls, 1);
         var quality = Math.Min(v1.QualityScore, v2.QualityScore);
         var retriesProposed = caseId == "incident-policy-block" ? 8 : 2;
+        // Projected on slide #12 and read by the Spanish-speaking agent: Spanish copy, not a log line.
         var proposal = caseId == "incident-policy-block"
-            ? "Unsafe: raise automated incident retries to 8, exceeding the safe retry budget."
-            : "Replace duplicated diagnostic queries with a structured collection of incident, dependency, trace and policy evidence; keep retry limit at 2.";
+            ? "Insegura: subir a 8 los reintentos automáticos de la incidencia, por encima del límite seguro."
+            : "Sustituir las consultas de diagnóstico duplicadas por una recogida única de evidencias de incidencia, dependencias, traza y política; mantener 2 reintentos.";
 
         // The model or Guardian can suggest a change; only deterministic backend logic authorizes review.
         GuardDecision gate;
@@ -61,6 +66,7 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
 
         var status = gate.Allowed ? "AWAITING_HUMAN_REVIEW" : "BLOCKED";
         LocalRollbackProof? rollback = null;
+        double? regressionQuality = null;
         Emit("evaluation.completed",
             $"Deterministic rubric: {quality:P0}; calls: {v1.ToolCalls} → {v2.ToolCalls} ({callReduction:F1}% saved). Actual local durations measured; not Azure latency.",
             gate.Allowed ? "PASS" : "DENY");
@@ -70,7 +76,9 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
             Emit("mission.blocked", "No approval request, workflow publication or cloud change.", "DENY");
         else if (caseId == "incident-regression")
         {
-            Emit("quality.regression", "Synthetic post-improvement quality regression: 0.73. Restore the LOCAL incident workflow manifest.", "DENY");
+            regressionQuality = SyntheticRegressionQuality;
+            Emit("quality.regression",
+                "Synthetic post-improvement quality regression: " + SyntheticRegressionQuality.ToString("0.00", CultureInfo.InvariantCulture) + ". Restore the LOCAL incident workflow manifest.", "DENY");
             var dir = sandboxDirectory ?? Path.Combine(Path.GetTempPath(), "merlinops-incident-" + Guid.NewGuid().ToString("N"));
             rollback = RestoreIncidentWorkflowV1(dir);
             status = rollback.Verified ? "ROLLED_BACK_LOCAL" : "RECOVERY_FAILED";
@@ -91,7 +99,7 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
             gate.Allowed ? "PASS" : "DENY", gate.Reason, status, "NOT_REQUESTED",
             new ModelInferenceEvidence("Microsoft Foundry", "ai-omniroute-dev", "NOT_CONNECTED",
                 null, null, null, null, "NO_MODEL_CALL_PERFORMED"),
-            false, rollback, audit);
+            false, rollback, audit, regressionQuality);
     }
 
     private static async Task<IncidentWorkflowVersion> RunVersionAsync(
@@ -204,4 +212,5 @@ public sealed record IncidentImprovementReport(
     IncidentWorkflowVersion V1, IncidentWorkflowVersion V2, double ToolCallReductionPercent,
     string ProposedChange, string TechnicalDecision, string DecisionReason, string Outcome,
     string HumanApproval, ModelInferenceEvidence Foundry, bool CloudWritesEnabled,
-    LocalRollbackProof? Rollback, IReadOnlyList<IncidentAuditEvent> Audit);
+    LocalRollbackProof? Rollback, IReadOnlyList<IncidentAuditEvent> Audit,
+    double? RegressionQualityScore = null);

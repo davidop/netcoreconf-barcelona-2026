@@ -71,6 +71,49 @@ public sealed class IncidentImprovementTests
     }
 
     [Fact]
+    public async Task Regression_reports_the_degraded_quality_as_a_field_below_the_gate()
+    {
+        // Slide #12 shows this value in Act 3: the audience must see the drop, not the pre-change 100 %.
+        var dir = Path.Combine(Path.GetTempPath(), "merlinops-incident-quality-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var report = await Create().CompareAsync("incident-regression", dir);
+            Assert.Equal(0.73, report.RegressionQualityScore);
+            Assert.True(report.RegressionQualityScore < report.V2.QualityScore);
+            Assert.Contains(report.Audit, e => e.Kind == "quality.regression" && e.Message.Contains("0.73", StringComparison.Ordinal));
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("incident-improvement")]
+    [InlineData("incident-policy-block")]
+    [InlineData("incident-missing-evidence")]
+    public async Task Only_the_regression_case_reports_a_regression_quality(string caseId)
+    {
+        var report = await Create().CompareAsync(caseId);
+        Assert.Null(report.RegressionQualityScore);
+    }
+
+    [Theory]
+    [InlineData("incident-improvement")]
+    [InlineData("incident-policy-block")]
+    [InlineData("incident-regression")]
+    [InlineData("incident-missing-evidence")]
+    public async Task Proposed_change_is_spanish_because_slide_12_projects_it(string caseId)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "merlinops-incident-es-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var report = await Create().CompareAsync(caseId, dir);
+            Assert.Contains("reintentos", report.ProposedChange, StringComparison.Ordinal);
+            Assert.DoesNotContain("retr", report.ProposedChange, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Replace", report.ProposedChange, StringComparison.Ordinal);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); }
+    }
+
+    [Fact]
     public async Task All_cases_emit_monotonic_audit_events_with_truthful_source()
     {
         foreach (var testCase in IncidentImprovementEngine.Cases)
