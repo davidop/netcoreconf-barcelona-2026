@@ -8,46 +8,59 @@
 <img alt="SIMULATED and REPLAY" src="https://img.shields.io/badge/demo-SIMULATED%20%2B%20REPLAY-0891b2?style=flat-square"/>
 </p>
 
-<p align="center"><strong>NETCORECONF BARCELONA 2026 · 45 MIN · ÉRIKA CEPEDA × DAVID OLIVA PAREDES</strong></p>
-<p align="center">
-<a href="https://davidop.github.io/netcoreconf-barcelona-2026/"><strong>▶ ABRIR PRESENTACIÓN INTERACTIVA</strong></a> ·
-<a href="docs/quickstart.md">⚡ Quickstart</a> ·
-<a href="docs/diagrams/README.md">🧭 Arquitectura</a> ·
-<a href="docs/scenarios.md">🧪 Escenarios</a> ·
-<a href="docs/roadmap.md">🗺️ Roadmap</a>
-</p>
+# MerlinOps · El aprendiz de agente
 
----
+Welcome to **MerlinOps**, the demo behind *El aprendiz de agente*, a 45-minute talk by **Érika Cepeda** and **David Oliva Paredes** at **NetCoreConf Barcelona 2026**. It shows how to improve, measure and govern an AI agent workflow with **Microsoft Agent Framework (.NET 10)**, **Copilot Studio** and **Microsoft Foundry**.
 
-## 🎨 Editable Slidev conference cover
-The first slide uses the official 16:9 brand artwork with **editable text, speaker portraits, two Microsoft MVP badges and an offline-capable GitHub QR**. The second is the **unmodified original sponsor slide**; the closing slide reuses the official thank-you artwork. Roles: **Érika = the apprentice**; **David = Merlin**. The conference assets are **not the original organiser PowerPoint**; see [asset packaging and provenance](docs/conference-branding.md). The exported conference artwork, speaker portraits and MVP badge are committed for GitHub Pages and are [not covered by the MIT licence](assets/brand/README.md#conference-artwork-speaker-portraits-and-mvp-badge).
+When teams hand work to AI agents, the first answer is rarely the hard part. The hard part is proving that a new version is really better, stopping a change that breaks policy before anyone approves it, and getting back to a known good state when quality drops late. **An AI recommendation is not permission to change anything.**
 
-## 🎤 NetCoreConf Barcelona 2026 — speaker requirements (28 Nov)
+MerlinOps coordinates four Guardians (Telemetry, FinOps, Quality and Governance) over one synthetic incident. Érika, the apprentice, proposes and runs an improvement to MerlinOps' own incident workflow; David, as Merlín, demands the evidence, reveals the policy **DENY** and checks the rollback. Every result carries its provenance: **LIVE**, **REPLAY** or **SIMULATED**.
 
-The organiser requires the **original conference cover AND sponsor slide** in the talk. They are wired into Slidev and the conference image assets have been committed under `slides/public/conference/` on `main`; the original organiser PPTX remains outside Git. Verify artwork, projector readability and any organiser permission for redistribution before public promotion (see [conference branding](docs/conference-branding.md)). A local, privacy-safe PDF packager now combines the actual official PowerPoint slides with MerlinOps Slidev content, retaining the original brand artwork. No private speaker registration links or original PPTX are committed to this repository.
+<br/>
 
-**Speaker deadlines: 6 December 2026** (exclusive Eventbrite registration and speaker-dinner RSVP). Dinner is **Friday 11 December**; conference is **Saturday 12 December** in Centre Urquinaona, Barcelona. Individual slot is still to be confirmed in the agenda.
+<div align="center">
 
-[Speaker briefing, deadlines and private/public boundaries](docs/speaker-briefing-barcelona-2026.md) · [Exact-template PDF assembler](tools/assemble_speaker_deck.py) · [Official deck packaging checks](tests/test_speaker_deck.py)
+[**SOLUTION OVERVIEW**](#solution-overview) \| [**QUICK START**](#quick-start) \| [**TALK SCENARIO**](#talk-scenario) \| [**SUPPORTING DOCUMENTATION**](#supporting-documentation)
 
-## 🎭 Conference Mode: Érika propone y ejecuta, David (Merlín) comprueba
+<a href="https://davidop.github.io/netcoreconf-barcelona-2026/"><strong>▶ ABRIR PRESENTACIÓN INTERACTIVA</strong></a>
 
-**Diez decisiones escénicas confirmadas (7 de diciembre de 2026).** Érika es Microsoft MVP especialista en M365 Copilot y Copilot Studio: describe el problema de negocio, delegación, experiencia de agente, criterios de calidad, privacidad y adopción. Su papel de **aprendiz** se refiere a descubrir la ingeniería de MerlinOps, **no** a desconocer Copilot Studio. En escena, Érika ejecuta cada acto en Slidev. David es **Merlín**: prepara el entorno .NET/MAF, explica los cuatro Guardianes, Policy-as-Code, pruebas de seguridad y reversión, y revela el DENY.
-
-La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 llamadas **locales**, **DENY** y rollback **local** verificado. El objetivo elegido de autogeneración del workflow y FULL LIVE Copilot Studio→MAF→Foundry permanece **pendiente de implementación y verificación**. Desde el 9/12/2026 hay un tramo LIVE parcial en el tenant de desarrollo: el agente de Copilot Studio envía la incidencia sintética a la API desplegada y un modelo de Foundry explica la decisión, sin tomarla. Nada de ello autoriza inferencia de pago ni cambios cloud.
-
-- [**Conference Mode**: perfil, las diez decisiones, reparto, 45 min y criterios GO/NO-GO](docs/conference-mode.md)
-- [**Runbook**: frases y clics de Érika, comprobaciones de David, 3 actos y fallbacks A/B/C/D](docs/demo-runbook.md)
-- [**Preflight PowerShell** de assets y ejecución local segura](tools/conference-preflight.ps1): `./tools/conference-preflight.ps1` (sin API) o `-ExerciseLocal` (con API).
-
-## 🪄 What is MerlinOps?
-
-**El aprendiz de agente** es una demo de ingeniería de agentes: **Érika** interpreta a la aprendiz y propone y ejecuta la optimización; **David** interpreta a Merlín y guía arquitectura, evidencias y gobernanza. **MerlinOps** coordina cuatro Guardianes —Telemetría, FinOps, Calidad y Gobernanza— y demuestra que **una recomendación de IA no equivale a autorización para ejecutar cambios**.
-
-La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (MAF)**: delegación paralela a cuatro ejecutores deterministas locales y evaluación de Quality Gates mediante código. Los datos son **sintéticos**. En el tenant de desarrollo, la API desplegada recibe misiones de un agente de Copilot Studio y usa un modelo de Microsoft Foundry solo para explicar cada decisión; la ejecución local no usa la nube. El estado verificado está en [docs/status.md](docs/status.md).
+</div>
+<br/>
 
 > [!IMPORTANT]
 > **Community sample — not an official Microsoft repository.** Out of the box, this project does **not** deploy to Azure, call Foundry models or connect to Copilot Studio; the owner's partial LIVE setup in a development tenant is described below and in [docs/status.md](docs/status.md). It never authorizes real Teams approvals or performs real rollbacks. Public demo data is explicitly **SIMULATED** or **REPLAY**. Azure creation and modification remain prohibited without separate explicit authorization.
+
+<br/>
+
+## Solution overview
+
+The current working slice is a local **.NET 10 API** that runs a real **Microsoft Agent Framework (MAF)** workflow graph: parallel delegation to four deterministic Guardians, a fail-closed YAML policy, a SQLite snapshot and SSE events (or a synthetic Replay) shown in **Slidev Mission Control**. In the owner's development tenant, the same decision core also runs on **Azure Container Apps** behind **Microsoft Entra ID**: a published **Copilot Studio** agent sends missions to it through a custom connector, and a **Foundry** model (`gpt-5-mini`) explains each decision without making it. The data is always **synthetic**. The verified state lives in [docs/status.md](docs/status.md); where this README and `status.md` disagree, `status.md` wins.
+
+### Solution architecture
+
+|![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; human approval is not implemented](assets/diagrams/merlinops-stack.png)|
+|---|
+
+State on 2026-12-09: solid lines work today; the dotted line is NO IMPLEMENTADO. Labels are in Spanish; the [HTML version](assets/diagrams/merlinops-stack.html) carries a full text description.
+
+### Agentic architecture
+
+A mission enters from Mission Control (local) or from the Copilot Studio agent (hosted API). MAF fans out to the four Guardians; the policy gate turns their results into a decision. **DENY becomes `BLOCKED`. PASS becomes `AWAITING_HUMAN_REVIEW`, never an approval.** On the hosted API, a Foundry model explains the decision afterwards; human approval is not built.
+
+~~~mermaid
+flowchart LR
+  CS["Copilot Studio agent<br/>Teams · Microsoft 365 Copilot"] -->|custom connector · Entra ID| API["MerlinOps API<br/>.NET 10"]
+  UI["Slidev Mission Control"] -->|REST / SSE| API
+  API --> MAF["MAF workflow graph"]
+  MAF --> T["Telemetry Guardian"] & F["FinOps Guardian"] & Q["Quality Guardian"] & G["Governance Guardian"]
+  T & F & Q & G --> Gate{"Fail-closed<br/>YAML policy"}
+  Gate -->|DENY| B["BLOCKED"]
+  Gate -->|PASS| A["AWAITING_HUMAN_REVIEW"]
+  B & A -.->|explains, never decides| FM["Foundry model<br/>hosted API only"]
+  A -.-> H["Human approval<br/>NOT IMPLEMENTED"]
+~~~
+
+More views (C4 context, execution modes, approval sequence, trust boundaries) are in the [six architecture diagrams](docs/diagrams/README.md).
 
 ### Technology at a glance
 
@@ -60,64 +73,48 @@ La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (
 <td align="center"><img src="assets/brand/terraform.svg" alt="Terraform" height="42"/><br/><sub>Terraform (opt-in)</sub></td>
 </tr></table>
 
-**Microsoft Agent Framework** · **Copilot Studio** · **Microsoft Foundry** · **OpenTelemetry → Application Insights** (tenant de desarrollo)
+### Additional resources
 
-## 🎯 Érika-first: MerlinOps improves its own incident workflow
+- [Microsoft Agent Framework documentation](https://learn.microsoft.com/en-us/agent-framework/)
+- [Microsoft Copilot Studio documentation](https://learn.microsoft.com/en-us/microsoft-copilot-studio/)
+- [Microsoft Foundry documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/)
+- [Azure Container Apps documentation](https://learn.microsoft.com/azure/container-apps/)
+- [OpenTelemetry with Azure Monitor Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable)
+- [Slidev](https://sli.dev/)
 
-**Priority for NetCoreConf:** connect **Copilot Studio + Microsoft Agent Framework (.NET 10) + Microsoft Foundry**; use a concrete synthetic Container Apps diagnostic *only as sample data*, optimize v1/v2 using comparable evidence, apply backend governance and demonstrate a verified **local** workflow rollback. No Container App creation is required. This is **supervised improvement inspired by self-learning**, not a claim of Microsoft's native self-learning feature.
+### Key features
 
-The primary incident workflow now runs **real local MAF orchestration** with four Guardians and **9 local diagnostic calls in v1 vs 4 in v2** using the same **synthetic** incident evidence; its local execution duration is observed with Stopwatch (not real cloud latency). The earlier Container Apps comparator remains a secondary example with modeled durations. A critical policy or missing latency blocks approval; PASS means only **awaiting human review**.
+<details open>
+  <summary>Click to learn more about the key features this demo shows</summary>
 
-[Ten final decisions and actual integration status](docs/ten-decisions-implementation.md) · [Three-product architecture](docs/demo-core-architecture.md) · [Run Érika's first slice](docs/erika-first-slice.md) · [Track Slidev orchestration](docs/live-orchestration.md) · [Optional read-only Azure evidence](docs/azure-readonly-evidence.md)
+  - **Evidence before applause** <br/>
+  v1 and v2 of the incident workflow run against the same versioned synthetic incident: **9 counted local tool calls vs 4**, with the measured local elapsed time and the full evidence trace. Counts are local tool operations, not Azure API calls.
 
-**No real Azure data has been read through this implementation yet.** The opt-in diagnostic script never uses Azure write operations; it does not claim p95 latency or actual per-app billing without authoritative data. Public Slidev remains a synthetic Replay demonstration.
+  - **Policy as code that fails closed** <br/>
+  A retry budget above policy gets a deterministic backend **DENY** before any human-approval or deployment event. A critical policy or a missing latency blocks approval.
 
-## 🎬 See the experience
+  - **Verified local rollback** <br/>
+  After a synthetic late regression, the on-disk **local** workflow manifest is restored to v1 and checked with SHA-256.
 
-| MerlinOps | Mission Control |
-|---|---|
-| <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/7) |
-| Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 4](https://davidop.github.io/netcoreconf-barcelona-2026/4). |
+  - **The model explains, it never decides** <br/>
+  On the hosted API, a Foundry model explains the deterministic decision. A hostile model answer cannot turn a DENY into an approval (covered by tests).
 
-![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
+  - **Provenance on every result** <br/>
+  Mission Control labels each result **LIVE**, **REPLAY** or **SIMULATED**. Foundry tokens and cost stay `null` until real inference is verified.
 
-**Authentic screenshots:** download the test artifacts from the passing [Slidev Browser E2E workflow](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml). Illustrations are never presented as actual captures.
+  - **Observable by design** <br/>
+  MAF workflows and the Foundry explainer emit OpenTelemetry spans; each mission's `traceId` finds it in Application Insights when a connection string is set. Spans never carry users, prompts or model text.
 
-## 🧱 Architecture at a glance
+  - **Accessible presentation** <br/>
+  An accessible static fallback for the 3D scenes; keyboard access, text equivalents for 3D and telemetry and reduced motion are audit priorities. WCAG 2.2 AA is a target, [not a conformance claim](ACCESSIBILITY.md).
 
-![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; human approval is not implemented](assets/diagrams/merlinops-stack.png)
+</details>
 
-State on 2026-12-09: solid lines work today; the dotted line is NO IMPLEMENTADO. Labels are in Spanish; the [HTML version](assets/diagrams/merlinops-stack.html) carries a full text description. Where the diagram and [docs/status.md](docs/status.md) disagree, `status.md` wins.
+<br/>
 
-**Current working slice:** local .NET 10 API → MAF workflow graph → four deterministic Guardians → fail-closed YAML policy → SQLite snapshot → SSE/Replay in Slidev.
+## Quick start
 
-**Public site:** GitHub Pages serves static Slidev and synthetic Replay fixtures; it does **not** access a privileged API.
-
-**LIVE in the development tenant:** the MerlinOps API runs on Azure Container Apps behind Entra, a Copilot Studio agent published to Teams and Microsoft 365 Copilot calls it through a custom connector, and a Foundry model (`gpt-5-mini`) explains each decision. The decision itself stays deterministic, local to the API and based on synthetic data. **Not connected:** model cost measurement, live event streaming, verified human approval and Teams approval flows. Current evidence is in [docs/status.md](docs/status.md). Explore [six architecture diagrams](docs/diagrams/README.md) and [security boundaries](docs/security.md).
-
-## 🏗️ Infrastructure as code — Terraform, not manual Azure setup
-
-**Microsoft Foundry is optional to run MAF.** For the agreed three-product LIVE talk, it is the managed inference provider. The preferred choice is to **reuse** the existing `ai-omniroute-dev` project, without creating a second Foundry project or accepting Terraform ownership of existing shared resources.
-
-The `infra/` Terraform template supports **none / existing / create** modes; it is completely disabled by default. It can describe a new Foundry account, project and explicitly selected model deployments for an approved future deployment; Azure Container Apps hosting remains independently optional and off. The current GitHub CI only runs `fmt`, `init -backend=false` and `validate`, **never `apply`**.
-
-Copilot Studio agent definitions have a separate, versioned **Power Platform ALM** lifecycle; the initial [agent design specification](copilot-studio/agent.spec.yaml) is intentionally not a deployable agent. [Terraform architecture, toggles and approval boundaries](infra/README.md) · [Copilot Studio agent ALM](copilot-studio/README.md).
-
-## 🧑‍🚀 Three MerlinOps missions — same synthetic incident
-
-**Conference protagonist:** MerlinOps improves **its own** incident-resolution workflow. The engine runs real MAF Guardian orchestration. Since 2026-12-09 a Copilot Studio agent also sends the same synthetic incident to the hosted API, where a Foundry model explains the deterministic decision without changing it; Érika's own connection is still pending and workflow self-generation is not built ([status](docs/status.md)).
-
-| Mission | Question from Érika | What the current local engine proves |
-|---|---|---|
-| **01 · Aprende** | Did v2 really improve the workflow without losing quality? | v1 makes 9 counted local tool calls; v2 makes 4 against the same incident fixture; measured local elapsed time and full evidence trace |
-| **02 · El escudo** | What if the proposed retry budget exceeds policy? | Deterministic backend **DENY** before any human-approval or deployment events |
-| **03 · La reversión** | Can we prove recovery after a late regression? | Synthetic quality regression; actual on-disk **local** workflow manifest restored to v1, SHA-256 verified |
-
-**Source provenance:** fixture values are synthetic, and local duration is observed in .NET using a Stopwatch. Counts are local tool operations, **not Azure API calls**. Foundry tokens/cost are `null` until actual inference is verified. Technical PASS does not mean human approval.
-
-[10 final scope decisions](docs/ten-decisions-implementation.md) · [Érika-first code and tests](docs/erika-first-slice.md)
-
-## ⚡ Quickstart — no Azure subscription needed
+### Run it locally — no Azure subscription needed
 
 **Prerequisites:** .NET 10 SDK, Node.js 22+, npm. No Azure credentials, Foundry API keys or Copilot Studio tenant are required for local execution.
 
@@ -146,9 +143,203 @@ curl -X POST http://localhost:5080/api/incident/compare \
 dotnet test tests/MerlinOps.Tests/MerlinOps.Tests.csproj
 ~~~
 
-[Detailed quickstart](docs/quickstart.md) · [Presenter runbook](docs/demo-runbook.md)
+[Detailed quickstart](docs/quickstart.md) · [Presenter runbook](docs/demo-runbook.md) · [Conference preflight](tools/conference-preflight.ps1): `./tools/conference-preflight.ps1` (no API) or `-ExerciseLocal` (with API).
 
-## 🔐 Provenance is a feature, not a footnote
+### LIVE setup in a development tenant
+
+The partial LIVE path runs only in the owner's development tenant and is **not** needed to run the demo. Every Azure resource creation, model deployment, Copilot Studio publish, connection change or `terraform apply` needs explicit owner confirmation for that specific action.
+
+- **Infrastructure as code:** the [`infra/` Terraform template](infra/README.md) supports **none / existing / create** modes and is completely disabled by default. GitHub CI only runs `fmt`, `init -backend=false` and `validate`, **never `apply`**.
+- **Hosting:** [MerlinOps API on Azure Container Apps](docs/live-hosting.md), deployed with [`tools/deploy-merlinops-api.ps1`](tools/deploy-merlinops-api.ps1) (read-only plan by default).
+- **Copilot Studio:** [custom connector and agent runbook](copilot-studio/live-connection.md) and [agent ALM](copilot-studio/README.md); the [integration design](docs/copilot-studio-integration-design.md) and the [delegation contract](contracts/copilot-delegation.openapi.yaml).
+- **Foundry:** [adapter that explains decisions](docs/foundry-adapter.md), Entra only (no keys), off by default.
+
+> [!NOTE]
+> No real Azure data has been read through this implementation. The opt-in [read-only diagnostic](docs/azure-readonly-evidence.md) never uses Azure write operations and does not claim p95 latency or per-app billing without authoritative data.
+
+### Prerequisites and costs
+
+Running locally costs nothing. A LIVE setup needs an Azure subscription and a Copilot Studio environment where you can create resources. Pricing varies by region and usage, so this repository does **not** estimate costs and does **not** measure model cost; use the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/) for your own setup.
+
+| Product | Description | Cost |
+|---|---|---|
+| [Microsoft Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/) | Agent published to Teams and Microsoft 365 Copilot; calls the API through a custom connector | [Pricing](https://www.microsoft.com/microsoft-copilot/microsoft-copilot-studio#Pricing) |
+| [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/) | Model that explains each decision (`gpt-5-mini`, `gpt-5-nano` fallback) | [Pricing](https://azure.microsoft.com/pricing/details/microsoft-foundry/) |
+| [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/) | Hosts the MerlinOps API behind Entra ID | [Pricing](https://azure.microsoft.com/pricing/details/container-apps/) |
+| [Azure Container Registry](https://learn.microsoft.com/azure/container-registry/) | Stores the API image (Basic tier) | [Pricing](https://azure.microsoft.com/pricing/details/container-registry/) |
+| [Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview) | Traces and metrics for missions and model explanations | [Pricing](https://azure.microsoft.com/pricing/details/monitor/) |
+
+> [!WARNING]
+> Azure Container Registry has a fixed daily cost. To avoid unnecessary costs, [tear down](docs/live-hosting.md#tear-down) the LIVE resources when you no longer need them (`terraform destroy` in `infra/`).
+
+<br/>
+
+## Talk scenario
+
+![Three scenario cards: optimization, policy block and rollback](assets/scenarios/three-scenarios.svg)
+
+**Conference protagonist:** MerlinOps improves **its own** incident-resolution workflow. A concrete synthetic Container Apps diagnostic is used *only as sample data*; no Container App creation is required. This is **supervised improvement inspired by self-learning**, not a claim of Microsoft's native self-learning feature.
+
+Teams that let agents change their own workflows run into the same problems:
+
+- A new version "feels" faster, but nobody compared it with the old one on the same input
+- A proposal that breaks policy is easy to approve by accident when it looks like a win
+- A regression shows up late, and nobody can prove which version is running now
+- A technical PASS gets read as permission, without a human ever approving it
+
+### Three missions — same synthetic incident
+
+| Mission | Question from Érika | What the current local engine proves |
+|---|---|---|
+| **01 · Aprende** | Did v2 really improve the workflow without losing quality? | v1 makes 9 counted local tool calls; v2 makes 4 against the same incident fixture; measured local elapsed time and full evidence trace |
+| **02 · El escudo** | What if the proposed retry budget exceeds policy? | Deterministic backend **DENY** before any human-approval or deployment events |
+| **03 · La reversión** | Can we prove recovery after a late regression? | Synthetic quality regression; actual on-disk **local** workflow manifest restored to v1, SHA-256 verified |
+
+**Source provenance:** fixture values are synthetic, and local duration is observed in .NET using a Stopwatch (not real cloud latency). Since 2026-12-09 a Copilot Studio agent also sends the same synthetic incident to the hosted API, where a Foundry model explains the deterministic decision without changing it; Érika's own connection is still pending and workflow self-generation is not built ([status](docs/status.md)).
+
+### See the experience
+
+| MerlinOps | Mission Control |
+|---|---|
+| <img src="assets/mascot/merlinops.svg" alt="MerlinOps original wizard mascot illustration" width="260" /> | [![Mission Control illustration (not screenshot)](assets/previews/mission-control-illustration.svg)](https://davidop.github.io/netcoreconf-barcelona-2026/7) |
+| Original reusable wizard mascot | **UI illustration, not a captured screenshot.** [Open actual slide 4](https://davidop.github.io/netcoreconf-barcelona-2026/4). |
+
+**Authentic screenshots:** download the test artifacts from the passing [Slidev Browser E2E workflow](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml). Illustrations are never presented as actual captures.
+
+### Conference Mode: Érika propone y ejecuta, David (Merlín) comprueba
+
+<details>
+  <summary>Click to learn more about the roles on stage</summary>
+
+  **Diez decisiones escénicas confirmadas (7 de diciembre de 2026).** Érika es Microsoft MVP especialista en M365 Copilot y Copilot Studio: describe el problema de negocio, delegación, experiencia de agente, criterios de calidad, privacidad y adopción. Su papel de **aprendiz** se refiere a descubrir la ingeniería de MerlinOps, **no** a desconocer Copilot Studio. En escena, Érika ejecuta cada acto y nunca aprueba su propia propuesta. David es **Merlín**: prepara el entorno .NET/MAF, explica los cuatro Guardianes, Policy-as-Code, pruebas de seguridad y reversión, y revela el DENY.
+
+  La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 llamadas **locales**, **DENY** y rollback **local** verificado. El objetivo elegido de autogeneración del workflow y FULL LIVE Copilot Studio→MAF→Foundry permanece **pendiente de implementación y verificación**. Desde el 9/12/2026 hay un tramo LIVE parcial en el tenant de desarrollo: el agente de Copilot Studio envía la incidencia sintética a la API desplegada y un modelo de Foundry explica la decisión, sin tomarla. Nada de ello autoriza inferencia de pago ni cambios cloud.
+
+  - [**Conference Mode**: perfil, las diez decisiones, reparto, 45 min y criterios GO/NO-GO](docs/conference-mode.md)
+  - [**Runbook**: frases y clics de Érika, comprobaciones de David, 3 actos y fallbacks A/B/C/D](docs/demo-runbook.md)
+
+</details>
+
+### Conference details
+
+<details>
+  <summary>Click to learn more about the event and the official slides</summary>
+
+  - **When and where:** Saturday 12 December 2026, Centre Urquinaona, Barcelona. Speaker dinner on Friday 11 December. Check the conference agenda for the time slot.
+  - **Official slides:** the first slide uses the official 16:9 brand artwork with **editable text, speaker portraits, two Microsoft MVP badges and an offline-capable GitHub QR**. The second is the **unmodified original sponsor slide**; the closing slide reuses the official thank-you artwork. The conference assets are **not the original organiser PowerPoint**; see [asset packaging and provenance](docs/conference-branding.md).
+  - **Speaker deck:** a local, privacy-safe PDF packager combines the official PowerPoint slides with MerlinOps Slidev content ([assembler](tools/assemble_speaker_deck.py) · [packaging checks](tests/test_speaker_deck.py)). No private speaker registration links or original PPTX are committed.
+  - [Speaker briefing, deadlines and private/public boundaries](docs/speaker-briefing-barcelona-2026.md)
+
+</details>
+
+### Value for your team
+
+<details>
+  <summary>Click to learn more about what you can take home</summary>
+
+  - **Compare before you celebrate** <br/>
+  Run the old and the new version on the same input and keep the evidence trace, not just a feeling of speed.
+
+  - **Let policy say no first** <br/>
+  Put the hard limits in versioned, fail-closed policy that runs before any approval step.
+
+  - **Make rollback boring** <br/>
+  Version the workflow definition and verify what is running after a rollback.
+
+  - **Keep humans in the decision** <br/>
+  Treat a technical PASS as "awaiting review". In your company, approval belongs in Teams or Power Automate with Entra; here it is not built.
+
+  - **Label what is real** <br/>
+  Show whether every number is LIVE, REPLAY or SIMULATED, so nobody mistakes synthetic data for savings.
+
+</details>
+
+### Use cases
+
+<details>
+  <summary>Click to learn more about the use cases this demo covers</summary>
+
+| Use case | Persona | Challenge | What the demo shows |
+|---|---|---|---|
+| Improve an agent workflow | Copilot Studio maker | A new workflow version looks better, but there is no fair comparison with the old one. | v1 and v2 run on the same synthetic incident with counted tool calls, measured local time and a full evidence trace. |
+| Block a change that breaks policy | Platform or governance owner | A proposal that exceeds a limit (here, eight retries) can slip through when it looks like an improvement. | A deterministic backend DENY marks the mission `BLOCKED` before any approval or deployment event. |
+| Recover from a late regression | Operations / SRE | Quality drops after the change, and nobody can prove which version is running. | The local workflow manifest is restored to v1 and verified with SHA-256. |
+| Explain a decision to a business user | Agent owner | People ask the agent "why?", and a model answer must not become the decision. | On the hosted API, a Foundry model explains the deterministic decision; the policy decides. |
+
+</details>
+
+<br/>
+
+## Supporting documentation
+
+### Security guidelines
+
+- The hosted API exposes only `/health` and the delegation route, behind **Microsoft Entra ID** with the `incident.evaluate` permission and an allow list; every other endpoint returns 404. The Foundry adapter uses Entra only (no API keys) and a managed identity on the hosted app.
+- Policies are versioned YAML that **fail closed**; the default policy denies cloud writes. A simulated approval is not permission, and a technical PASS is not approval.
+- The repository never commits tenant IDs, subscription IDs, environment names, connection references, endpoints, credentials, private prompts, real user data or raw telemetry.
+- Never expose the local API publicly without authentication and a security review.
+
+> [!CAUTION]
+> A fictional approval never authorizes a deployment. GitHub Actions does **not** run Terraform apply.
+
+If you build on this sample, enable [GitHub secret scanning](https://docs.github.com/code-security/secret-scanning/about-secret-scanning) and consider [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/). Read the [security boundaries](docs/security.md), the [threat model](docs/threat-model.md) and how to [report a vulnerability](SECURITY.md).
+
+### Documentation and navigation
+
+| Resource | Use it for |
+|---|---|
+| [Getting started](docs/quickstart.md) | Prerequisites, commands and local checks |
+| [Architecture](docs/architecture.md) and [six diagrams](docs/diagrams/README.md) | C4, modes, sequence, Guardian orchestration and trust boundaries |
+| [Three-product architecture](docs/demo-core-architecture.md) | How Copilot Studio, MAF and Foundry fit together |
+| [Scenario playbook](docs/scenarios.md) | FinOps, critical-risk denial, and rollback |
+| [Érika-first slice](docs/erika-first-slice.md) and [Slidev orchestration](docs/live-orchestration.md) | Code and tests behind the three missions |
+| [Security](docs/security.md) | Threat boundaries, known gaps and governance |
+| [Implementation status](docs/status.md) | Verified, simulated, scaffold and unverified features |
+| [Ten final decisions](docs/ten-decisions-implementation.md) and [design decision register](docs/decisions.md) | Scope baseline and all **78 approved decisions** |
+| [Coding assistants (APM)](docs/agent-tooling.md) | Shared instructions, skills and MCP servers for Copilot, Claude Code and Codex |
+| [Presenter runbook](docs/demo-runbook.md) | Frases de Érika, acciones de David y ensayo escénico de 45 minutos |
+| [Conference Mode](docs/conference-mode.md) | Diez decisiones, perfil de Érika, gates LIVE y contingencias |
+| [Roadmap](docs/roadmap.md) | Backlog and graduation gates |
+| [Media kit](docs/media-kit.md) and [brand guide](docs/brand-guidelines.md) | Original reusable visual assets and trademark conditions |
+| [Agent engineering](docs/engineering.md) | GitHub Copilot, Claude Code and Codex specialization |
+| [Accessibility](ACCESSIBILITY.md) and [audit](docs/accessibility-audit.md) | Target, known limitations and how to report a barrier |
+| [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) | PR workflow and reporting channels |
+
+### Repository map
+
+~~~text
+assets/                 Hero, social cards, wizard, illustrations and attributed logos
+contracts/              Copilot Studio delegation contract (OpenAPI)
+copilot-studio/         Agent spec, ALM notes and the LIVE connector runbook
+docs/diagrams/          C4 context, event sequence, execution modes and security
+slides/                 Slidev, Mission Control and procedural MerlinOps 3D
+src/MerlinOps.Api/      .NET 10 MAF API, YAML policy, SQLite, SSE, Entra delegation
+src/MerlinOps.AppHost/  Local .NET Aspire orchestration
+src/MerlinOps.AgentFrameworkAdapter/   SDK smoke test
+tests/                  xUnit behavior and guardrail tests, speaker deck checks
+policies/               Versioned fail-closed YAML rules
+tools/                  Preflight, deploy plan, replay sanitization and doc checks
+infra/                  Opt-in Terraform template, never automatically applied
+.apm/                   Agent instructions and skills (APM source for Copilot, Claude Code, Codex)
+.github/workflows/      CI, E2E screenshot evidence, manual Pages publication
+~~~
+
+### Cross references
+
+Related Microsoft samples and guidance:
+
+| Resource | Description |
+|---|---|
+| [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | The framework MerlinOps uses for its workflow graph, with official .NET and Python samples |
+| [Copilot Studio samples](https://github.com/microsoft/CopilotStudioSamples) | Official samples for extending and integrating Copilot Studio agents |
+| [Multi-Agent Custom Automation Engine](https://github.com/microsoft/Multi-Agent-Custom-Automation-Engine-Solution-Accelerator) | Microsoft solution accelerator for multi-agent task automation on Azure |
+| [AI playbook](https://learn.microsoft.com/en-us/ai/playbook/) | Engineering guidance for building real-world AI solutions |
+
+<br/>
+
+## Provenance and responsible AI
+
+Provenance is a feature, not a footnote. Every result in the demo says where it comes from.
 
 | Mode | Source | Available | Claim |
 |---|---|---|---|
@@ -156,50 +347,24 @@ dotnet test tests/MerlinOps.Tests/MerlinOps.Tests.csproj
 | **SIMULATED** | Local .NET/MAF workflow + SSE | ✅ Localhost | Real workflow mechanics; **fictional data and approval** |
 | **LIVE (partial)** | Copilot Studio agent → hosted API behind Entra → deterministic decision on synthetic data, explained by a Foundry model | ⚠️ Owner's development tenant only (2026-12-09) | Real identity, delegation and model explanation; **no** live event stream, cost metrics or human approval |
 
-> [!CAUTION]
-> A fictional approval never authorizes a deployment. Default policy denies cloud writes. GitHub Actions does **not** run Terraform apply.
+The public site on GitHub Pages serves static Slidev and synthetic Replay fixtures; it does **not** access a privileged API. Synthetic data is always labelled, and no savings, tokens, latency or cost are presented as real unless verified.
 
-## 📚 Documentation and navigation
+<br/>
 
-| Resource | Use it for |
-|---|---|
-| [Getting started](docs/quickstart.md) | Prerequisites, commands and local checks |
-| [Architecture](docs/architecture.md) and [six diagrams](docs/diagrams/README.md) | C4, modes, sequence, Guardian orchestration and trust boundaries |
-| [Scenario playbook](docs/scenarios.md) | FinOps, critical-risk denial, and rollback |
-| [Security](docs/security.md) | Threat boundaries, known gaps and governance |
-| [Implementation status](docs/status.md) | Verified, simulated, scaffold and unverified features |
-| [Design decision register](docs/decisions.md) | All **78 approved decisions** |
-| [Coding assistants (APM)](docs/agent-tooling.md) | Shared instructions, skills and MCP servers for Copilot, Claude Code and Codex |
-| [Presenter runbook](docs/demo-runbook.md) | Frases de Érika, acciones de David y ensayo escénico de 45 minutos |
-| [Conference Mode](docs/conference-mode.md) | Diez decisiones, perfil de Érika, gates LIVE y contingencias |
-| [Roadmap](docs/roadmap.md) | Backlog and graduation gates |
-| [Media kit](docs/media-kit.md) and [brand guide](docs/brand-guidelines.md) | Original reusable visual assets and trademark conditions |
-| [Agent engineering](docs/engineering.md) | GitHub Copilot, Claude Code and Codex specialization |
-| [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) | PR workflow and reporting channels |
+## Provide feedback
 
-## 🗂️ Repository map
+Have a question, found a bug or want to suggest an improvement? [Open an issue](https://github.com/davidop/netcoreconf-barcelona-2026/issues) or read [Support](SUPPORT.md). Accessibility barriers can be [reported here](ACCESSIBILITY.md#reporting-a-barrier).
 
-~~~text
-assets/                 Hero, social cards, wizard, illustrations and attributed logos
-docs/diagrams/          C4 context, event sequence, execution modes and security
-slides/                 Slidev, Mission Control and procedural MerlinOps 3D
-src/MerlinOps.Api/      .NET 10 MAF simulation API, YAML policy, SQLite, SSE
-src/MerlinOps.AppHost/  Local .NET Aspire orchestration
-src/MerlinOps.AgentFrameworkAdapter/   SDK smoke test
-tests/                  xUnit behavior and guardrail tests
-policies/               Versioned fail-closed YAML rules
-tools/                  Replay candidate sanitization with manual review
-infra/                  Opt-in Terraform template, never automatically applied
-.apm/                   Agent instructions and skills (APM source for Copilot, Claude Code, Codex)
-.github/workflows/      CI, E2E screenshot evidence, manual Pages publication
-~~~
+This repository documents **78 approved decisions**, not 78 completed features. Follow the [roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md); changes must preserve truthful labels, pass quality gates, and never create or modify Azure resources without separate user authorization.
 
-## 🤝 Community sample and contributions
+<br/>
 
-This repository documents **78 approved decisions**, not 78 completed features. Follow the [roadmap](docs/roadmap.md) and [GitHub Issues](https://github.com/davidop/netcoreconf-barcelona-2026/issues); changes must preserve truthful labels, pass quality gates, and never create or modify Azure resources without separate user authorization.
+## Disclaimers
 
-The project is a community conference sample by **Érika Cepeda and David Oliva Paredes**, **not a Microsoft product or official Microsoft sample**.
+This project is a community conference sample by **Érika Cepeda and David Oliva Paredes**. It is **not a Microsoft product or official Microsoft sample**, and it is not production software.
 
-**License:** [MIT for original code and original artwork](LICENSE). Third-party logos and trademarks remain subject to [their owners' conditions](assets/brand/README.md). [Social preview PNG](assets/banners/social-preview.png) · [Repository presentation setup](docs/repository-setup.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md).
+All incident data is **synthetic**. Model explanations may be wrong or incomplete, and they never make or change a decision. Local durations and call counts describe this demo only; they are not measured savings, cloud latency or cost.
+
+**License:** [MIT for original code and original artwork](LICENSE). The exported conference artwork, speaker portraits and MVP badge are [not covered by the MIT licence](assets/brand/README.md#conference-artwork-speaker-portraits-and-mvp-badge). Third-party logos and trademarks remain subject to [their owners' conditions](assets/brand/README.md). [Social preview PNG](assets/banners/social-preview.png) · [Repository presentation setup](docs/repository-setup.md) · [Changelog](CHANGELOG.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md).
 
 <p align="center"><strong>Magia sí. Observabilidad siempre. Cambios sin autorización, nunca. 🪄</strong></p>
