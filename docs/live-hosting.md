@@ -194,6 +194,19 @@ Two other sessions were warned first. One was testing reviews on the live API, s
 - **No Copilot Studio change was needed.** The URL is unchanged, so the A2A connection and the REST connector kept working.
 - **Side effect of the advisory.** Since 01:42 UTC, `dotnet restore` fails with NU1903 (warnings as errors) on any commit before #92, so older commits can no longer be rebuilt as they are.
 
+## Redeployed with the traceId in the A2A reply (2026-12-10)
+
+#103 makes the A2A reply carry the mission's `traceId`, both in the text and as `merlinops.traceId` in the message metadata. It is the same value the REST `GetMission` returns to the same caller: the Application Insights operation ID, with no user data. With the owner's confirmation, the app was rebuilt from `main` at `0cc586b` (which includes #103) with `-EnableA2A`.
+
+| Check (2026-12-10, about 12:05 UTC) | Result |
+| --- | --- |
+| Revision `--0000010`, image `20261210-0cc586b` | Healthy, 100 % of traffic. `--0000009` was deactivated by single-revision mode (checked later: inactive, stopped, 0 replicas) |
+| Script smoke test | `/health` 200, `/api/config` 404, A2A card 200 advertising this app, anonymous A2A call 401 |
+| From outside, without a token | `/health` 200, `…/a2a/.well-known/agent.json` 200; `POST …/a2a`, `POST …/mission` and `GET …/missions/pending-review` 401 |
+| `traceId` in a live A2A reply | **Pending.** Covered by the unit test (`A2A_03_…` checks a 32-hex `traceId` in the text equals `merlinops.traceId`), not yet seen in the test pane: the browser extension disconnected after the deploy |
+
+- **No Copilot Studio change was needed.** The URL is unchanged.
+
 ## Deploying a new image, Foundry and telemetry
 
 [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) is **read-only by default**. It checks that Azure CLI is signed in to the expected tenant, then reports the current image, the app's managed identity, whether that identity holds an inference role on the Foundry account and whether App Insights is reachable, and prints the plan. Nothing changes without `-Apply`, which needs the owner's confirmation for that specific deployment.
