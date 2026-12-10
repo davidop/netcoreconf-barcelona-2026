@@ -160,7 +160,7 @@ Two owner-confirmed deployments from `main` at about 02:00 UTC, by two sessions 
 With the owner's confirmation for each step, from about 02:30 to 02:58 UTC, on revision `--0000008` (no redeploy):
 
 1. **Client app.** A separate Entra app, "MerlinOps A2A client", used only by the A2A connector. Admin consent (all principals) for `incident.evaluate` and `offline_access`.
-2. **Secrets.** Two client secrets, both expiring on **2026-12-17**: `a2a-wizard` for the first connector, now unused, and `a2a-wizard-endpoint` for the one in use. Each was created straight into the clipboard, pasted once into the wizard's masked field, and the clipboard was then cleared. Neither value was printed, saved or shown on screen.
+2. **Secret.** One client secret, `a2a-wizard-endpoint`, expiring on **2026-12-17**. A first secret, `a2a-wizard`, made for the first connector, was deleted the same day (see cleanup below). Each was created straight into the clipboard, pasted once into the wizard's masked field, and the clipboard was then cleared. Neither value was printed, saved or shown on screen.
 3. **Connector and redirect URI.** Wizard with OAuth 2.0 Manual. The app has a single web redirect URI: the per-connector one for `MerlinOps-A2A-Endpoint`. The first connector's URI was removed.
 4. **Connection.** Created by David, with his own sign-in.
 5. **Connected agent.** `MerlinOps-A2A-Endpoint` was added under **Connected agents** in the demo agent's **draft**. **Not published.**
@@ -175,7 +175,8 @@ With the owner's confirmation for each step, from about 02:30 to 02:58 UTC, on r
 - **What this proves.** A draft agent on the Microsoft Copilot harness can delegate to the MerlinOps API over A2A, with Entra OAuth and the caller's identity, through the same gates as REST. It does not prove publishing, Microsoft 365 Copilot or Teams, or Érika's connection.
 - **The agent's own text.** The agent's reply restates the A2A reply in its own words; the fields above come from it and match the policy. Its instructions still name only the REST tools.
 - **Two routes in the draft.** The draft now has both the REST tools and the A2A agent. The orchestrator chose A2A here because the request named it. Before publishing, decide which route the talk uses and adjust the instructions.
-- **To clean up after the talk.** Delete both secrets (or the whole client app) and its redirect URI, and remove both A2A connectors and their connections from the environment.
+- **Cleaned up the same day (owner-confirmed).** The unused secret `a2a-wizard` was deleted from the client app, and the first custom connector, `MerlinOps-A2A`, was deleted from the environment together with its connection. Left: the custom connectors `MerlinOps Delegation` (REST) and `MerlinOps-A2A-Endpoint`, and their connections, all connected.
+- **To clean up after the talk.** Delete the secret (or the whole client app) and its redirect URI, and remove the `MerlinOps-A2A-Endpoint` connector and its connection from the environment.
 
 ## Deploying a new image, Foundry and telemetry
 
