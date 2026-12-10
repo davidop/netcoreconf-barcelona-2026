@@ -203,7 +203,7 @@ Two other sessions were warned first. One was testing reviews on the live API, s
 | Revision `--0000010`, image `20261210-0cc586b` | Healthy, 100 % of traffic. `--0000009` was deactivated by single-revision mode (checked later: inactive, stopped, 0 replicas) |
 | Script smoke test | `/health` 200, `/api/config` 404, A2A card 200 advertising this app, anonymous A2A call 401 |
 | From outside, without a token | `/health` 200, `…/a2a/.well-known/agent.json` 200; `POST …/a2a`, `POST …/mission` and `GET …/missions/pending-review` 401 |
-| `traceId` in a live A2A reply | **Pending.** Covered by the unit test (`A2A_03_…` checks a 32-hex `traceId` in the text equals `merlinops.traceId`), not yet seen in the test pane: the browser extension disconnected after the deploy |
+| `traceId` in a live A2A reply (checked about 12:23 UTC) | **Done.** From the draft's test pane, «Evalúa la propuesta de los ocho reintentos para INC-2042 y dime el traceId» went through `MerlinOps-A2A-Endpoint` and the reply gave DENY (`INCIDENT_RETRY_LIMIT`, `BLOCKED`, `humanApproval: NOT_REQUESTED`) with a 32-hex `traceId`. Searching Application Insights for that ID found `POST …/a2a` 200 (11.7 s) served by `--0000010`, with the `merlinops.mission.evaluate` span and the workflow spans under the same operation. Also covered by the unit test `A2A_03_…` |
 
 - **No Copilot Studio change was needed.** The URL is unchanged.
 
