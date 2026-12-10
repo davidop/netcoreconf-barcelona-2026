@@ -39,3 +39,7 @@ apm_modules/
 # Python bytecode caches
 __pycache__/
 *.py[cod]
+
+# Raw Copilot Studio evaluation exports stay outside the repo; only sanitized, human-reviewed CSVs are committed.
+copilot-studio/evaluation/raw/
+*.raw.csv
