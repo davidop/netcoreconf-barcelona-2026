@@ -6,11 +6,18 @@ namespace MerlinOps.Api;
 /// REAL Microsoft Agent Framework fan-out/fan-in graph execution, with purely
 /// deterministic local Guardian executors. No model or cloud integrations.
 /// Every event is marked SIMULATED; authorization is still enforced outside MAF.
+/// Events are published through <paramref name="onEvent"/> as the workflow raises them
+/// (MAF streaming run), not reconstructed after the run has finished.
 /// </summary>
 public sealed class MafSimulationEngine(PolicyEngine policy)
 {
-    public async Task<RunSnapshot> ExecuteAsync(string scenarioId)
+    /// <param name="scenarioId">One of <see cref="SimulationEngine.Scenarios"/>.</param>
+    /// <param name="onEvent">Optional sink, invoked synchronously in sequence order for every event.</param>
+    /// <param name="runId">Optional run id, so a live feed can be addressed before the run finishes.</param>
+    public async Task<RunSnapshot> ExecuteAsync(string scenarioId, Action<MissionEvent>? onEvent = null,
+        string? runId = null, CancellationToken cancellationToken = default)
     {
+        var id = runId ?? Guid.NewGuid().ToString("N");
         if (!SimulationEngine.Scenarios.Any(s => s.Id == scenarioId))
             throw new ArgumentException("Unknown scenario", nameof(scenarioId));
 
@@ -29,23 +36,30 @@ public sealed class MafSimulationEngine(PolicyEngine policy)
             governance.BindAsExecutor("GovernanceGuardian"),
         };
 
-        var builder = new WorkflowBuilder(planner);
+        var builder = new WorkflowBuilder(planner).WithName("merlinops-guardians");
         builder.AddFanOutEdge(planner, guardians).WithOutputFrom(guardians);
-        var workflow = builder.Build();
+        var workflow = builder.WithOpenTelemetry(activitySource: MerlinOpsTelemetry.WorkflowSource).Build();
 
         var events = new List<MissionEvent>();
         var trace = Guid.NewGuid().ToString("N");
-        void Emit(string kind, string agent, string text, string gate = "NONE", double? metric = null) =>
-            events.Add(new(events.Count + 1, kind, agent, text, gate, metric, trace));
+        void Emit(string kind, string agent, string text, string gate = "NONE", double? metric = null)
+        {
+            var missionEvent = new MissionEvent(events.Count + 1, kind, agent, text, gate, metric, trace);
+            events.Add(missionEvent);
+            onEvent?.Invoke(missionEvent);
+        }
 
         Emit("mission.started", "MerlinOps", "SIMULATED MAF workflow started. Cloud writes disabled.");
         Emit("delegation.parallel", "MerlinOps", "Microsoft Agent Framework fan-out to 4 deterministic Guardians.");
 
-        await using Run run = await InProcessExecution.RunAsync(workflow, scenarioId);
+        await using StreamingRun run = await InProcessExecution.RunStreamingAsync(
+            workflow, scenarioId, cancellationToken: cancellationToken);
 
         HashSet<string> seenGuardians = new(StringComparer.Ordinal);
-        foreach (WorkflowEvent evt in run.NewEvents)
+        await foreach (WorkflowEvent evt in run.WatchStreamAsync(cancellationToken))
         {
+            if (evt is ExecutorFailedEvent or WorkflowErrorEvent)
+                throw new InvalidOperationException("MAF Guardian workflow failed; fail closed before approval.");
             if (evt is ExecutorCompletedEvent complete)
             {
                 var actor = complete.ExecutorId;
@@ -76,7 +90,7 @@ public sealed class MafSimulationEngine(PolicyEngine policy)
         if (!decision.Allowed)
         {
             Emit("mission.blocked", "MerlinOps", "Blocked. No approval and no deployment.", "DENY");
-            return new(Guid.NewGuid().ToString("N"), scenarioId, "SIMULATED",
+            return new(id, scenarioId, "SIMULATED",
                 "BLOCKED", DateTimeOffset.UtcNow, events);
         }
 
@@ -93,14 +107,14 @@ public sealed class MafSimulationEngine(PolicyEngine policy)
             Emit("rollback.simulated", "DeliveryGuardian",
                 "Fictional preauthorized rollback. No Azure writes.", "SIMULATED");
             Emit("mission.recovered", "MerlinOps", "Synthetic quality restored.", "PASS");
-            return new(Guid.NewGuid().ToString("N"), scenarioId, "SIMULATED",
+            return new(id, scenarioId, "SIMULATED",
                 "ROLLED_BACK", DateTimeOffset.UtcNow, events);
         }
 
         Emit("finops.projected", "FinOpsGuardian",
             "Synthetic projected cost reduction of 24%, not measured savings.", "PASS", 24);
         Emit("mission.completed", "MerlinOps", "MAF simulated mission completed.", "PASS");
-        return new(Guid.NewGuid().ToString("N"), scenarioId, "SIMULATED",
+        return new(id, scenarioId, "SIMULATED",
             "COMPLETED", DateTimeOffset.UtcNow, events);
     }
 }
