@@ -34,3 +34,26 @@ test('La comparación de Evaluate es una captura real y lo dice', () => {
   assert.match(c.alt, /v2/)
   assert.match(c.alt, /Comparar significado/)
 })
+
+test('Application Insights y la misión PASS son capturas reales y lo dicen', () => {
+  const all = JSON.parse(load('../data/captures.json'))
+  const deny = all.find(x => x.id === 'appinsights-deny')
+  const pass = all.find(x => x.id === 'mission-pass-review')
+  assert.equal(deny.status, 'captured')
+  assert.match(deny.alt, /DENY/)
+  assert.match(deny.alt, /BLOCKED/)
+  assert.match(deny.alt, /LOCAL_SYNTHETIC/)
+  assert.match(deny.alt, /ocult/)
+  assert.equal(pass.status, 'captured')
+  assert.match(pass.alt, /AWAITING_HUMAN_REVIEW/)
+  assert.match(pass.alt, /NOT_REQUESTED/)
+  assert.match(pass.alt, /generada por el modelo/)
+})
+
+test('La puerta de publicación es una captura real y no presume de historial', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'publish-history')
+  assert.equal(c.status, 'captured')
+  assert.match(c.alt, /Última publicación: 17:25/)
+  assert.match(c.alt, /Último guardado: 19:40/)
+  assert.match(c.alt, /no muestra una lista de versiones/)
+})

@@ -70,25 +70,27 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, apertura en #3 (borrador, 30–45 s):**
 
-> «Llevo tiempo ayudando a empresas a adoptar Microsoft 365 Copilot y a crear agentes en Copilot Studio. Y siempre llega la misma pregunta: el agente funciona, pero ¿cómo sé que lo que cambia, lo cambia a mejor? Hoy vengo como aprendiz: no de Copilot Studio, sino del motor que hay detrás. Y mi maestro es muy exigente».
+> «En M365 Copilot y Copilot Studio, el caso de uso y la experiencia van primero. Yo propongo qué delegar y cómo sabremos si mejora; Merlín me enseña el motor y pide las pruebas. Hoy venimos a comprobarlo juntos».
 
-**David:** se presenta como Merlín y explica las reglas de la magia.
+**David:** se presenta como Merlín y explica arquitectura, evidencias, políticas y recuperación.
 
-**Érika, Copilot Studio y delegación en #4–#6 (borrador, 30–45 s):**
+**Érika, Copilot Studio y delegación en #4–#5 (borrador, 30–45 s):**
 
-> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Lo que quiero ahora es delegar: que una incidencia pase a un motor que la resuelva con menos pasos. Pero pongo tres condiciones: que no pierda calidad, que no toque datos que no debe y que me explique qué ha hecho».
+> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Aquí propongo delegar una incidencia y comprobarla con las mismas evidencias: comparar versiones, bloquear lo que supera la política y demostrar cómo volver a la versión local anterior».
 
 **Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps con mi identidad. Los datos son sintéticos, y quien decide no es mi agente».
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
-**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
+**David:** explica el motor MAF, las evidencias, la política y la recuperación local, y las fronteras LIVE/LOCAL. Los nombres de los Guardianes son recursos narrativos, no promesas de agentes de IA ni de medición de costes. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
 
 ## El ciclo (8–11 min) · #6
 
+**Érika, presentación de los tres actos en #6 (borrador):** «Primero comparamos v1 y v2 con las mismas evidencias; después bloqueamos la propuesta que supera el límite de reintentos; y, si la versión nueva falla, demostramos la restauración local».
+
 **Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas contra la versión publicada y contra el borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
 
-**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y qué acto enseña cada uno.
+**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y dónde encaja cada acto.
 
 ## Acto 1 — ¿mejora realmente? (11–20 min) · `incident-improvement`
 
@@ -97,6 +99,12 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
 
 **En el modo A parcial, el acto 1 no pasa por el agente:** la misión `PASS` → `AWAITING_HUMAN_REVIEW` se enseña como captura (`mission-pass-review`) en la vuelta al ciclo (#11). Así solo hay una misión en directo y no se arriesga la ventana de 60 s antes del acto 2.
+
+**Anticipo hipotético antes de pulsar ▶ (borrador; aún no se ha ejecutado la comparación ni se conoce el resultado):**
+
+- **Érika:** «He reducido las llamadas. ¿Ya puedo presumir?».
+- **David:** «Primero, las evidencias».
+- **Érika:** «Merlín no firma ni un hechizo sin documentación».
 
 **Érika:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**.
 
@@ -117,7 +125,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 **Solo en el modo A parcial** (si no, directamente el respaldo de #8). Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/live-connection.md):
 
 1. **Érika, con su conexión (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042». El agente llama a `SubmitMission` y responde que la misión queda **pendiente de evaluación**: todavía no hay decisión.
-2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide**; si no, David busca en #11 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
+2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide** (el 9/12 lo hizo en el panel de prueba con la versión publicada, en una misión PASS); si no, David busca en #11 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
 3. **David** lee esos campos en pantalla. La decisión la ha tomado la política del backend, no el agente de Érika ni el modelo. Si la explicación cita una reducción del 55,6 %, es la del caso de prueba sintético, no un ahorro medido.
 
 **David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #6 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#11, minuto 33)**, cuando ya ha pasado ese tiempo: petición, span `merlinops.mission.evaluate`, decisión `DENY`, `LOCAL_SYNTHETIC`. Sin usuario ni correlación en las etiquetas.
@@ -158,7 +166,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, en #11 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
 
-**David:** primero busca en Application Insights, por su `traceId`, la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura del historial de publicación: la puerta real de Copilot Studio antes de que un cambio llegue a los usuarios.
+**David:** primero busca en Application Insights, por su `traceId`, la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 
@@ -178,9 +186,9 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 | Min | Contenido | Érika | David |
 |---|---|---|---|
-| 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
-| 5–8 | #4–#5 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, «¿razonar o workflow?» |
-| 8–11 | #6 | El ciclo; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
+| 0–5 | #1, #2, #3 | Caso de uso, experiencia y criterios de éxito | Arquitectura, evidencias, políticas y recuperación |
+| 5–8 | #4–#5 | Propone qué delegar y cómo comprobarlo | Explica el motor, la política y la recuperación local; «¿razonar o workflow?» |
+| 8–11 | #6 | Presenta los tres actos; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
 | 11–20 | #8 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local |
 | 20–27 | Agente (modo A parcial) + #9 (respaldo #8) | Pide ocho reintentos al agente en directo y luego el resultado | Anota el `traceId`, avisa del retraso de unos cinco minutos y revela el DENY |
 | 27–33 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba que la huella coincide (SHA-256) |
