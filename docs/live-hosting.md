@@ -178,6 +178,22 @@ With the owner's confirmation for each step, from about 02:30 to 02:58 UTC, on r
 - **Cleaned up the same day (owner-confirmed).** The unused secret `a2a-wizard` was deleted from the client app, and the first custom connector, `MerlinOps-A2A`, was deleted from the environment together with its connection. Left: the custom connectors `MerlinOps Delegation` (REST) and `MerlinOps-A2A-Endpoint`, and their connections, all connected.
 - **To clean up after the talk.** Delete the secret (or the whole client app) and its redirect URI, and remove the `MerlinOps-A2A-Endpoint` connector and its connection from the environment.
 
+## Redeployed with the .NET 10.0.16 security fix (2026-12-10)
+
+Advisory [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) is a high-severity .NET denial of service affecting 10.0.0–10.0.15. It was published at 01:42 UTC, after `--0000008` was built. That image pulled the vulnerable `Microsoft.Bcl.Cryptography` 10.0.2 transitively, through JwtBearer. #92 moved the packages to 10.0.16. With the owner's confirmation, the app was rebuilt from `main` at `5698973` (which includes #92) with `-EnableA2A`. The base images already carry runtime 10.0.16.
+
+Two other sessions were warned first. One was testing reviews on the live API, so the deployment waited until it finished: a new revision drops the reviews and missions held in memory.
+
+| Check (2026-12-10, about 11:29 UTC) | Result |
+| --- | --- |
+| Revision `--0000009`, image `20261210-5698973` | Healthy, 100 % of traffic. `--0000008` was briefly still active at 0 %; the app is in single-revision mode, so the platform then deactivated it (checked later: inactive, stopped, 0 replicas). No manual deactivation was needed |
+| Script smoke test | `/health` 200, `/api/config` 404, A2A card 200 advertising this app, anonymous A2A call 401 |
+| From outside, without a token | `…/a2a/.well-known/agent.json` 200; `POST …/a2a`, `POST …/mission` and `GET …/missions/pending-review` 401 |
+| A2A mission from the test pane (draft agent, `MerlinOps-A2A-Endpoint`) | `incident-policy-block` returned DENY (`INCIDENT_RETRY_LIMIT`, `BLOCKED`, `humanApproval: NOT_REQUESTED`); `POST …/a2a` 200 served by `--0000009` |
+
+- **No Copilot Studio change was needed.** The URL is unchanged, so the A2A connection and the REST connector kept working.
+- **Side effect of the advisory.** Since 01:42 UTC, `dotnet restore` fails with NU1903 (warnings as errors) on any commit before #92, so older commits can no longer be rebuilt as they are.
+
 ## Deploying a new image, Foundry and telemetry
 
 [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) is **read-only by default**. It checks that Azure CLI is signed in to the expected tenant, then reports the current image, the app's managed identity, whether that identity holds an inference role on the Foundry account and whether App Insights is reachable, and prints the plan. Nothing changes without `-Apply`, which needs the owner's confirmation for that specific deployment.
