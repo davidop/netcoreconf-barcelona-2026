@@ -56,7 +56,9 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
   // Synthetic data stays visibly labelled.
   assert.match(onScreen, /datos sintéticos/)
   // Stable gaps stay on screen; Érika's connection is a day-of fact, so it lives in the notes.
-  assert.match(onScreen, /Pendiente:<\/b> medición de coste · eventos en directo · probar la aprobación con dos cuentas/)
+  assert.match(onScreen, /Pendiente:<\/b> medición de coste · eventos en directo\./)
+  // Merged only after the joint test passed with both accounts: the two-account approval is no longer pending.
+  assert.doesNotMatch(onScreen, /probar la aprobación con dos cuentas/)
   assert.doesNotMatch(onScreen, /conexión de Érika/)
   // #11 replays a fixture written for the talk, never a recorded run (replay.json: SYNTHETIC_FIXTURE).
   assert.doesNotMatch(onScreen, /ejecución grabada/)

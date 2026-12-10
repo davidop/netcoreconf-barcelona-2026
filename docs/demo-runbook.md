@@ -215,6 +215,8 @@ Versión más corta y cercana (borrador, 10/12): «Cuando le digo a un cliente �
 
 **David, en #13, con palabras de bar (borrador):** «Ocho reintentos contra un servicio que ya da 503 no lo arreglan: le impiden recuperarse. Mi agente, el modelo y yo podemos opinar lo que queramos; quien dice “hasta aquí” es una regla escrita, y ante la duda dice que no». La fuente, si alguien pregunta, es el antipatrón [Retry Storm](https://learn.microsoft.com/azure/architecture/antipatterns/retry-storm/) de Microsoft Learn. **Matiz para preguntas:** los 3 reintentos están en `policies/guardrails.yaml`; la puerta de calidad del 90 % del caso INC-2042 es una regla determinista del backend (`PolicyEngine.EvaluateIncidentWorkflow`), no un valor del YAML.
 
+**Érika, al terminar el acto 2 (solo en el modo A parcial, para la revisión con cuatro ojos de #15):** cuando la misión DENY ya ha respondido, pide en su Teams «Evalúa la mejora propuesta para INC-2042»; si la prueba conjunta mostró que A2A lleva la identidad de David, añade «con SubmitMission». Es la misión PASS que se revisa en #15, y caduca a los 30 minutos. Si falla o se pasa el tiempo, no se reintenta: #15 se queda con la frase de la pantalla.
+
 **Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
 
 ## Acto 3 — Una recuperación demostrable (28–33 min) · `incident-regression`
@@ -233,13 +235,13 @@ Versión más corta y cercana (borrador, 10/12): «Cuando le digo a un cliente �
 
 ## Vuelta al ciclo (33–38 min) · #15
 
-**Érika, en #15 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
+**Érika, en #15 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba?».
 
 **Clics en #15:** → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa.
 
 **David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Después, **la revisión con cuatro ojos en directo** (1–1,5 min; solo existe si la prueba conjunta salió bien con las dos cuentas, porque si no esta parte del runbook no se habría fusionado):
 
-1. **Érika, en su Teams (borrador):** «Mi propuesta ha pasado las reglas. ¿La apruebo yo? Vamos a probarlo: aprueba mi misión». Se espera un 403, que Copilot Studio envuelve en «You don't have permission to use this tool». Érika no tiene el rol de revisora; y aunque lo tuviera, la API rechaza aprobar lo propio (`SELF_REVIEW_FORBIDDEN`).
+1. **Érika, en su Teams (borrador):** «Mi propuesta ha pasado las reglas, pero yo no puedo aprobar la mía. Vamos a comprobarlo: aprueba mi misión». Se espera un 403, que Copilot Studio envuelve en «You don't have permission to use this tool». Érika no tiene el rol de revisora; y aunque lo tuviera, la API rechaza aprobar lo propio (`SELF_REVIEW_FORBIDDEN`).
 2. **David, en su Teams:** «Aprueba la misión de Érika». El agente repite misión y decisión y pregunta «¿Lo confirmas?». David contesta «Sí» y la API responde `APPROVED_NO_DEPLOYMENT`.
 3. **David:** «Aprobar no ha desplegado nada. Es una decisión de una persona, con su identidad, y queda en la traza».
 

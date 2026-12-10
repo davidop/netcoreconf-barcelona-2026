@@ -138,7 +138,7 @@ layout: default
 </div>
 </div>
 
-<p class="footnote"><b>Pendiente:</b> medición de coste · eventos en directo · probar la aprobación con dos cuentas.</p>
+<p class="footnote"><b>Pendiente:</b> medición de coste · eventos en directo.</p>
 
 <SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
 
@@ -302,7 +302,7 @@ clicks: 3
   { id: 'publish-history', label: 'La puerta real: publicar · último guardado frente a última publicación' },
 ]" />
 
-<SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
+<SpeakerCue erika="pregunta quién aprueba e intenta aprobar su misión: 403" david="aprueba en Teams: aprobar no despliega nada" />
 
 <!-- Clics: → amplía la misión PASS, → amplía la publicación, → vuelve a la diapositiva completa. David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #12, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación está construida y publicada (herramientas ListPendingReviews y ReviewMission; el rol de revisor solo lo tiene David; la API bloquea la autorrevisión con 403), pero solo se ha verificado en el panel de prueba con la cuenta de David. ESCENA EN DIRECTO (solo si la prueba conjunta del runbook salió bien con las dos cuentas; si no, esta PR no se fusiona): Érika, en su Teams: «Aprueba mi misión» → 403 (Copilot Studio lo envuelve en «You don't have permission to use this tool»): no tiene el rol de revisora, y aunque lo tuviera la API rechaza aprobar lo propio (SELF_REVIEW_FORBIDDEN, verificado con la cuenta de David). David, en su Teams: «Aprueba la misión de Érika» → el agente pregunta «¿Lo confirmas?» → «Sí» → APPROVED_NO_DEPLOYMENT. La misión PASS la crea Érika al terminar el acto 2 (la revisión caduca a los 30 minutos y la API acepta una misión a la vez); por REST si la prueba conjunta mostró que A2A lleva la identidad de David. Si algo falla o vamos tarde: decir la frase de la pantalla y seguir, sin reintentar. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
 
