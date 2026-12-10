@@ -282,7 +282,7 @@ Se elige el nivel más alto cuya condición se haya comprobado **ese mismo día*
 | **A parcial · Copilot Studio y Foundry conectados, sin eventos en directo** | El agente publicado responde con el saludo «LIVE · Datos sintéticos»; la conexión de Érika ha hecho una misión de prueba ese día; la API desplegada responde `/health`. **Verificado el 9/12/2026 con la conexión de David desde el panel de prueba, Microsoft 365 Copilot y Teams, con explicación de `gpt-5-mini`; pendiente con la de Érika.** | Actos 1 y 3 en #12; acto 2 en el agente de Érika (DENY con la explicación del modelo); búsqueda en Application Insights en #15. Decir: «datos sintéticos; el modelo explica, no decide; el panel es otra ejecución del mismo motor». |
 | **B · Copilot real + MAF local** | El Copilot existente funciona en su entorno **pero no delega** al motor. El agente clásico «MerlinOps · Aprendiz», que era el ejemplo de este nivel, se eliminó el 9/12/2026: hoy no hay un agente de reserva sin conexión preparado. | Érika muestra una conversación Copilot auténtica por separado, luego lanza v1/v2 en MAF local; decir explícitamente «no conectados». |
 | **C · MAF local SIMULATED** | API y tres casos validados por `-ExerciseLocal`, sin Copilot funcional. | Érika introduce la petición como historia y ejecuta #12; David lee la evidencia. Los datos del incidente son ficticios. |
-| **D · REPLAY** | La API no funciona o falla la red. | David abre #11; se reproduce fixture versionado. No atribuirlo a una ejecución actual ni a SSE LIVE. |
+| **D · REPLAY** | La API no funciona o falla la red. | David abre #11 y recorre los tres actos con el Replay ([pase de Replay](#pase-de-replay-modo-d)). Es un fixture versionado: no atribuirlo a una ejecución actual ni a SSE LIVE. |
 
 **En cada modalidad debe decirse qué es real y qué es ficción.** La selección de FULL LIVE como prioridad no autoriza hacer llamadas de pago o habilitar recursos; se requiere consentimiento independiente para configurar servicios Copilot/Foundry. `/api/integrations/preflight` solo inspecciona el entorno local y **no** acredita cloud.
 
@@ -370,10 +370,39 @@ No se recortan nunca: el `DENY` del backend, la huella SHA-256 de la vuelta atr�
 **Fijar la versión:**
 
 1. Corregir lo que haya salido en el primer ensayo, fusionar y publicar en GitHub Pages ([publicación](pages-publish.md)).
-2. Anotar el commit de `main` que se va a presentar y etiquetarlo (lo hace David).
-3. Probar el respaldo con ese commit: parar la API, abrir #11 (Replay) y recorrerlo entero; después, volver a arrancar la API.
+2. Anotar el commit de `main` que se va a presentar y etiquetarlo. Lo hace David:
+
+   ```bash
+   git switch main && git pull --ff-only
+   git log --oneline -1        # el commit que se presenta
+   git tag -a charla-2026-12-12 -m "Versión presentada en NetCoreConf Barcelona 2026"
+   git push origin charla-2026-12-12
+   ```
+
+   Comprobar que GitHub Pages se publicó desde ese mismo commit (`gh run list --workflow pages.yml --limit 1`). Si después entra una corrección, se mueve la etiqueta solo después de fusionarla y volver a publicar.
+3. Hacer el [pase de Replay](#pase-de-replay-modo-d) con ese commit; después, volver a arrancar la API.
 4. Hacer el segundo ensayo completo con ese commit.
 5. Después, solo se corrigen errores que afecten a la charla, cada uno en su PR.
+
+### Pase de Replay (modo D)
+
+**Cuándo:** si la API local no arranca o falla la red. Es el único momento en que David toma los controles; Érika sigue contando cada acto con sus tarjetas.
+
+**Cómo se nota:** al pulsar ▶ en #12, el panel dice «No hay conexión con la API local… Puedes reintentarlo o usar el Replay sintético de Mission Control». No se intenta reparar en escena: David va a #11.
+
+**Qué dice David al entrar:** «Os lo enseño con una repetición preparada de la misma incidencia; no es una ejecución de ahora». La diapositiva y la etiqueta `REPLAY · SYNTHETIC` dicen lo mismo.
+
+**Cómo se maneja:** escoger el acto en «Escenario» y avanzar con › evento a evento, para comentar cada uno; ▶ Reproducir avanza solo, uno cada 0,9 s, y ↺ vuelve al principio. Los eventos salen de una ejecución local de los tres casos (10/12/2026), traducidos al español.
+
+| Acto | Escenario en #11 | Qué se ve al final | Qué se pierde respecto al directo |
+|---|---|---|---|
+| 1 | Acto 1 · Menos vueltas | 9 → 4 llamadas y calidad 100 %; PASS técnico, Quality Gate `PENDING`: «Merlín revisa la evidencia; nada se despliega» | La traza de Aspire (enseñar la captura `aspire-trace`) y las duraciones locales |
+| 2 | Acto 2 · Hasta aquí | `INCIDENT_RETRY_LIMIT`: 8 reintentos superan el límite de 3; `DENY` y bloqueada sin aprobación ni despliegue | El `traceId`: en #15 se enseña la captura `appinsights-deny`. Si solo falla la API local, el acto 2 puede seguir en el agente de Teams |
+| 3 | Acto 3 · Vuelta a terreno seguro | La calidad de v2 cae a 0,73, vuelve v1 en local y las huellas SHA-256 coinciden | El panel de #12 con las huellas en grande |
+
+El botón **SIMULATED SSE** no aparece en escena: solo con `/11?sse`, para desarrollo, y lanza la simulación antigua de la API, que no cuenta los tres actos.
+
+**Comprobar en el ensayo:** con la API parada, recorrer los tres escenarios hasta el final, comprobar lo que dice la tabla y anotar cuánto tarda cada acto en el acta.
 
 ## Ensayo final, checklist y acta
 
