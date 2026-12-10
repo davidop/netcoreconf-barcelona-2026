@@ -6,8 +6,9 @@ info:
     Authenticated REST fallback for Copilot Studio (docs/copilot-studio-integration-design.md).
     IMPLEMENTED LOCALLY in src/MerlinOps.Api/CopilotDelegation.cs, DISABLED BY DEFAULT
     (MerlinOps:CopilotDelegation:Enabled). Version 0.3.1 was deployed and connected in the owner-designated
-    development tenant; version 0.4.0 (the two review operations) is implemented locally and NOT YET DEPLOYED.
-    Teams approval is not claimed to work. A review is an approval record only: it deploys nothing.
+    development tenant; version 0.4.0 (the two review operations) was deployed there on 2026-12-10 and
+    verified from the Copilot Studio test pane. Teams approval is not yet verified. A review is an approval
+    record only: it deploys nothing.
     Missions run the local MAF workflow on synthetic evidence only. When MerlinOps:Foundry is enabled,
     a Foundry model (primary, then fallback) adds an advisory explanation AFTER the deterministic
     decision; it never changes the decision, the outcome or the approval state.

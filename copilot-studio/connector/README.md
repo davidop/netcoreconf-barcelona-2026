@@ -1,6 +1,6 @@
 # MerlinOps Delegation custom connector
 
-Power Platform custom connector for the MerlinOps delegation API. `apiDefinition.swagger.json` is derived from `contracts/copilot-delegation.openapi.yaml` (contract 0.4.0). The host is a placeholder: set the real host at import time and never commit it, together with tenant IDs, subscription IDs, environment names or connection references.
+Power Platform custom connector for the MerlinOps delegation API. `apiDefinition.swagger.json` is derived from `contracts/copilot-delegation.openapi.yaml` (contract 0.4.0; connector 0.4.1 changes descriptions only). The host is a placeholder: set the real host at import time and never commit it, together with tenant IDs, subscription IDs, environment names or connection references.
 
 ## Operations
 
@@ -15,8 +15,9 @@ Power Platform custom connector for the MerlinOps delegation API. `apiDefinition
 
 - An approval deploys nothing: it is recorded as `APPROVED_NO_DEPLOYMENT`. A technical PASS is not an approval.
 - Only the API decides whether a review counts (role, four-eyes, review window, mission state). Errors: `SELF_REVIEW_FORBIDDEN` (403), `NOT_AWAITING_REVIEW`, `REVIEW_EXPIRED` and `ALREADY_REVIEWED` (409).
-- In Copilot Studio, add `ReviewMission` as a tool configured to **ask the user to confirm** before it runs. Do not let the agent call it without that confirmation.
+- The demo agent's harness has no *ask the user to confirm* setting for custom connector tools. The agent's instructions make it repeat the mission and the decision and ask «¿Lo confirmas?» before `ReviewMission`. That is model behavior, not a control: the API enforces the rules above ([runbook](../live-connection.md#human-review-tools)).
 
-## Rollout order for 0.4.0
+## Rollout
 
-0.4.0 is implemented locally and not deployed. The API must be redeployed before the connector is updated, otherwise the new operations call routes that do not exist. Both steps need explicit owner confirmation for that specific action.
+- **0.4.0** (2026-12-10, owner-confirmed): the API was redeployed first, then the connector updated, so the new operations never called missing routes.
+- **0.4.1** (prepared, not applied): description text only, no route or schema change. Updating the connector needs explicit owner confirmation; tools already added to an agent may keep the description they were added with, so check the tool's description in the agent after the update.
