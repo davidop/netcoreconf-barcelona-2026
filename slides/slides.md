@@ -131,6 +131,8 @@ layout: default
   <li class="loop-act"><span>Acto 3</span>Volver atrás</li>
 </ol>
 
+<p class="loop-legend"><span><b>Acto 1</b> Menos vueltas</span><span><b>Acto 2</b> Hasta aquí</span><span><b>Acto 3</b> Vuelta a terreno seguro</span></p>
+
 <div class="loop-captures">
   <div><b>Evaluar en Copilot Studio</b><CaptureFrame id="evaluate-compare" /></div>
   <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
