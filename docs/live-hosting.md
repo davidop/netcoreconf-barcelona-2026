@@ -163,7 +163,7 @@ With the owner's confirmation for each step, from about 02:30 to 02:58 UTC, on r
 2. **Secret.** One client secret, `a2a-wizard-endpoint`, expiring on **2026-12-17**. A first secret, `a2a-wizard`, made for the first connector, was deleted the same day (see cleanup below). Each was created straight into the clipboard, pasted once into the wizard's masked field, and the clipboard was then cleared. Neither value was printed, saved or shown on screen.
 3. **Connector and redirect URI.** Wizard with OAuth 2.0 Manual. The app has a single web redirect URI: the per-connector one for `MerlinOps-A2A-Endpoint`. The first connector's URI was removed.
 4. **Connection.** Created by David, with his own sign-in.
-5. **Connected agent.** `MerlinOps-A2A-Endpoint` was added under **Connected agents** in the demo agent's **draft**. **Not published.**
+5. **Connected agent.** `MerlinOps-A2A-Endpoint` was added under **Connected agents** in the demo agent's **draft**. **Not published** at that point; it was published later the same day with A2A as the evaluation route ([runbook](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)).
 
 | Check (test pane, one conversation) | Result |
 | --- | --- |
