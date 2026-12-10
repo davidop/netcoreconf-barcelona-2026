@@ -102,7 +102,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, presentación de los tres actos en #6 (borrador):** «Primero comparamos v1 y v2 con las mismas evidencias; después bloqueamos la propuesta que supera el límite de reintentos; y, si la versión nueva falla, demostramos la restauración local».
 
-**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas contra la versión publicada y contra el borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
+**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas con las instrucciones publicadas y con las del borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
 
 **David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y dónde encaja cada acto.
 
@@ -155,6 +155,8 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 | 409 (correlación reutilizada) o devuelve una misión del ensayo | Pedir una evaluación nueva; si vuelve la del ensayo, decirlo y usar el respaldo de #8. |
 | Sin red o el agente no responde | Mismo respaldo de #8. Decirlo: «Os lo enseño en local; es la misma regla». |
 | La búsqueda en Application Insights sale vacía en #11 | La ingesta aún no ha llegado: enseñar la captura `appinsights-deny` y decirlo. |
+| El acto 2 se hizo en #8 | No hay `traceId` que buscar: en #11, saltar la búsqueda y enseñar la captura `appinsights-deny`. |
+| No se anotó el `traceId` | No buscar por la hora: en esa ventana puede estar la misión de prueba de Érika y alguna que el agente envíe sin que se la pidan. Enseñar la captura `appinsights-deny`. |
 
 **Érika, ante el DENY (borrador):** «Y no lo ha bloqueado otro agente opinando: lo ha bloqueado una regla. Eso es lo que le explicaría a un responsable de seguridad».
 
@@ -176,19 +178,19 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Cuarto escenario opcional**, solo para preguntas o ampliación: `incident-missing-evidence` → `DENY` por falta de traza.
 
-## Vuelta al ciclo (33–40 min) · #11–#12
+## Vuelta al ciclo (33–40 min) · #11
 
 **Érika, en #11 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
 
-**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones: no la prometas.
+**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 
 > «¿Qué gana una organización con esto? Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás. Y qué no es aceptable: que el agente apruebe sus propios cambios o que nos enseñe ahorros que nadie ha medido».
 
-**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide.
-
 ## Cierre (40–45 min) · #12–#13
+
+**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide.
 
 **Érika, cierre en #12 (borrador, 20–30 s):**
 
@@ -206,8 +208,8 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 | 11–20 | #8 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local |
 | 20–27 | Agente (modo A parcial) + #9 (respaldo #8) | Pide ocho reintentos al agente en directo y luego el resultado | Anota el `traceId`, avisa del retraso de unos cinco minutos y revela el DENY |
 | 27–33 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba que la huella coincide (SHA-256) |
-| 33–40 | #11, #12 (Replay #7 solo si conviene) | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual; publicación; qué hacer el lunes |
-| 40–45 | #12, #13 | Cierre: usar → delegar → construir → automatizar → gobernar | PASS no autoriza cambios, QR y repo |
+| 33–40 | #11 (Replay #7 solo si conviene) | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual; publicación |
+| 40–45 | #12, #13 | Qué hacer el lunes; cierre: usar → delegar → construir → automatizar → gobernar | Qué hacer el lunes; PASS no autoriza cambios, QR y repo |
 
 ## Modos de puesta en escena
 

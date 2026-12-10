@@ -1,14 +1,16 @@
 <script setup>
 // Renders a real development-environment capture declared in data/captures.json.
 // Until the file exists and is marked "captured", a visible placeholder is shown,
-// so a mockup can never be presented as a capture.
+// so a mockup can never be presented as a capture. A captured file that fails to
+// load says CAPTURA NO DISPONIBLE instead of claiming it was never taken.
 import { computed, ref } from 'vue'
 import captures from '../data/captures.json'
+import { captureSrc } from './capture-src.mjs'
 
 const props = defineProps({ id: { type: String, required: true } })
 const capture = computed(() => captures.find((c) => c.id === props.id))
 const failed = ref(false)
-const src = computed(() => capture.value ? import.meta.env.BASE_URL + capture.value.file : '')
+const src = computed(() => capture.value ? captureSrc(import.meta.env.BASE_URL, capture.value.file) : '')
 const ready = computed(() => capture.value?.status === 'captured' && !failed.value)
 </script>
 
@@ -18,7 +20,7 @@ const ready = computed(() => capture.value?.status === 'captured' && !failed.val
     <figcaption>Captura real · entorno de desarrollo · datos sintéticos</figcaption>
   </figure>
   <div v-else class="capture-frame capture-frame--pending" role="note">
-    <strong>CAPTURA PENDIENTE</strong>
+    <strong>{{ failed ? 'CAPTURA NO DISPONIBLE' : 'CAPTURA PENDIENTE' }}</strong>
     <span>{{ capture ? capture.alt : id }}</span>
   </div>
 </template>

@@ -78,7 +78,7 @@ test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
   assert.match(slides, /<CaptureFrame id="appinsights-deny"/)
   assert.match(slides, /<CaptureFrame id="mission-pass-review"/)
   assert.match(slides, /<CaptureFrame id="publish-history"/)
-  assert.match(slides, /En vuestra empresa: aprobación en Teams o Power Automate con Entra\. No incluida en esta demo\./)
+  assert.match(slides, /En vuestra empresa: aprobación en Teams o Power Automate con Entra\. Aquí no está construido\./)
   assert.match(slides, /# Qué hacer el lunes/)
   assert.doesNotMatch(slides, /GitHub Policy-as-Code/)
   assert.doesNotMatch(slides, /REST protegido \(PENDIENTE\)/)
@@ -127,4 +127,40 @@ test('El runbook cubre mejora, DENY, reversión local y el Replay de contingenci
   assert.match(script, /«He reducido las llamadas\. ¿Ya puedo presumir\?»/)
   assert.match(script, /«Primero, las evidencias»/)
   assert.match(script, /«Merlín no firma ni un hechizo sin documentación»/)
+})
+
+test('Seguimiento de la revisión final: textos coherentes con lo verificado', () => {
+  const slides = load('../slides.md')
+  const onScreen = slides.replace(/<!--[\s\S]*?-->/g, '')
+  const script = load('../../docs/demo-runbook.md')
+  const mode = load('../../docs/conference-mode.md')
+  const readme = load('../../README.md')
+  // Both Evaluate runs used the draft (v1 text restored, then v2): no "against the published version".
+  assert.doesNotMatch(script, /contra la versión publicada y contra el borrador/)
+  assert.match(script, /con las instrucciones publicadas y con las del borrador/)
+  // A version list we could not find is an observation in the notes, never a product claim.
+  assert.doesNotMatch(script, /no muestra una lista de versiones/)
+  assert.match(slides, /No hemos encontrado una lista de versiones publicadas/)
+  // Approval wording follows the spec and David's spoken line.
+  assert.match(onScreen, /En vuestra empresa: aprobación en Teams o Power Automate con Entra\. Aquí no está construido\./)
+  assert.doesNotMatch(onScreen, /No incluida en esta demo/)
+  // Mission Control reads local events or the replay, not Application Insights.
+  assert.doesNotMatch(onScreen, /↓ trazas en Application Insights/)
+  assert.match(onScreen, /↓ eventos de la API local o Replay/)
+  assert.match(onScreen, /trazas en Application Insights \(API desplegada\)/)
+  // Synopsis point 1 is covered on screen, as conference-mode.md says.
+  assert.match(onScreen, /inspirada en self-learning/)
+  assert.match(mode, /«mejora supervisada inspirada en self-learning»/)
+  // #11 search has a path when Act 2 fell back to #8 or the traceId was not noted.
+  assert.match(script, /El acto 2 se hizo en #8/)
+  assert.match(script, /No se anotó el `traceId`/)
+  // #12 belongs to one time slot only.
+  for (const doc of [script, mode]) {
+    assert.doesNotMatch(doc, /\| 33–40 \| #11[,–]? ?#12/)
+    assert.doesNotMatch(doc, /\| 33–40 \| #11–#12/)
+  }
+  assert.doesNotMatch(script, /## Vuelta al ciclo \(33–40 min\) · #11–#12/)
+  // The README matches docs/status.md: the dev-tenant integrations are connected.
+  assert.doesNotMatch(readme, /integraciones cloud están deshabilitadas/)
+  assert.doesNotMatch(readme, /\(roadmap\)/)
 })

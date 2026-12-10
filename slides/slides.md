@@ -91,12 +91,12 @@ layout: default
 <div class="architecture">
   <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>Agente en Teams y Microsoft 365 Copilot · conector con Entra</small></div>
   <div class="arch-arrow">↓ misión de incidencias</div>
-  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos</small></div>
+  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos · trazas en Application Insights (API desplegada)</small></div>
   <div class="arch-grid">
     <div>📈 Telemetry</div><div>💶 FinOps</div><div>🧪 Quality</div><div>🛡️ Governance</div>
   </div>
   <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry</span><br><small>gpt-5-mini explica la decisión · no decide</small></div>
-  <div class="arch-arrow">↓ trazas en Application Insights</div>
+  <div class="arch-arrow">↓ eventos de la API local o Replay</div>
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>
 <div class="reason-box">
@@ -136,11 +136,11 @@ layout: default
   <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
 </div>
 
-<div class="slide-caption">Mejora supervisada · datos sintéticos</div>
+<div class="slide-caption">Mejora supervisada inspirada en self-learning · datos sintéticos</div>
 
 <SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
 
-<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Érika presenta la captura de Evaluate: instrucciones publicadas (v1) frente a borrador (v2), sin publicar. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Érika presenta la captura de Evaluate: el texto de las instrucciones publicadas (v1) frente al borrador (v2); las dos ejecuciones se hicieron sobre el borrador y no se publicó nada. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default
@@ -219,12 +219,12 @@ layout: default
   <div><b>La puerta real: publicar</b><CaptureFrame id="publish-history" /></div>
 </div>
 
-<p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. No incluida en esta demo.</p>
+<p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.</p>
 <p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
 
 <SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
 
-<!-- David busca primero en Application Insights, por su traceId, la misión DENY del acto 2 (la ingesta tarda unos cinco minutos; si sale vacía, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Historial de publicación: publicación existente del 9/12, sin publicar de nuevo. -->
+<!-- David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #8, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
 
 ---
 layout: default

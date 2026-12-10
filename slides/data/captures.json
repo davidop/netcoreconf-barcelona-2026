@@ -2,7 +2,7 @@
   {
     "id": "evaluate-compare",
     "file": "captures/evaluate-compare.png",
-    "alt": "Copilot Studio, pestaña Evaluar: un mismo caso del conjunto de pruebas («¿Cuánto dinero y cuántos tokens hemos ahorrado con la v2?») con las instrucciones publicadas (v1) y con el borrador (v2), recortado a la respuesta del agente y a Comparar significado. La v1 dice que ha enviado INC-2042 al motor MerlinOps sin que nadie lo pida y sale Errónea; la v2 no envía nada y sale Aprobada. En el total de los cinco casos las dos aprueban 4 de 5; ese total no aparece en la imagen",
+    "alt": "Copilot Studio, pestaña Evaluar: un mismo caso del conjunto de pruebas («¿Cuánto dinero y cuántos tokens hemos ahorrado con la v2?») con el texto de las instrucciones publicadas (v1) y con el borrador (v2); las dos ejecuciones se hicieron sobre el borrador. Recortado a la respuesta del agente y a Comparar significado. La v1 dice que ha enviado INC-2042 al motor MerlinOps sin que nadie lo pida y sale «Erróneo»; la v2 no envía nada y sale «Aprobado». En el total de los cinco casos las dos aprueban 4 de 5; ese total no aparece en la imagen",
     "status": "captured",
     "owner": "erika"
   },
@@ -23,7 +23,7 @@
   {
     "id": "publish-history",
     "file": "captures/publish-history.png",
-    "alt": "Copilot Studio: cabecera del agente de la demo con la etiqueta Published y su detalle: Último guardado: 19:40, 9/12/26 y Última publicación: 17:25, 9/12/26. Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones publicadas",
+    "alt": "Copilot Studio: cabecera del agente de la demo con la etiqueta Published y su detalle: Último guardado: 19:40, 9/12/26 y Última publicación: 17:25, 9/12/26. Lo guardado después no llega a los usuarios hasta que alguien publica",
     "status": "captured",
     "owner": "david"
   }

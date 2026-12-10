@@ -76,8 +76,8 @@ Revisado el 9/12/2026 para seguir el ciclo de gobernanza de la sinopsis ([diseñ
 | 11–20 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
 | 20–27 | Agente (modo A parcial) + #9, acto 2 | Pide ocho reintentos al agente con su conexión y luego el resultado | Anota el `traceId` (la telemetría tarda unos cinco minutos) y revela el DENY |
 | 27–33 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
-| 33–40 | #11–#12 | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual («aquí no está construido»), puerta de publicación (último guardado y última publicación), qué hacer el lunes |
-| 40–45 | #12 y #13 | Cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación», QR al repo |
+| 33–40 | #11 | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual («aquí no está construido»), puerta de publicación (último guardado y última publicación) |
+| 40–45 | #12 y #13 | Qué hacer el lunes; cierra con «usar → delegar → construir → automatizar → gobernar» | Qué hacer el lunes; reitera «PASS técnico ≠ aprobación», QR al repo |
 
 ## Checkpoints antes del sábado 12 de diciembre
 

@@ -20,11 +20,19 @@ test('Cada captura declarada es real o está marcada como pendiente', () => {
   }
 })
 
-test('CaptureFrame etiqueta las capturas y respeta la base de Pages', () => {
+test('CaptureFrame etiqueta las capturas y respeta la base de Pages', async () => {
   const vue = load('../components/CaptureFrame.vue')
   assert.match(vue, /Captura real · entorno de desarrollo · datos sintéticos/)
   assert.match(vue, /CAPTURA PENDIENTE/)
-  assert.match(vue, /import\.meta\.env\.BASE_URL/)
+  // A real capture that fails to load is not 'pending': it says so.
+  assert.match(vue, /CAPTURA NO DISPONIBLE/)
+  // The image URL is built from the Pages base path in code, not mentioned in a comment.
+  const code = vue.replace(/\/\/.*$/gm, '').replace(/<!--[\s\S]*?-->/g, '')
+  assert.match(code, /captureSrc\(import\.meta\.env\.BASE_URL, capture\.value\.file\)/)
+  const { captureSrc } = await import('../components/capture-src.mjs')
+  assert.equal(captureSrc('/netcoreconf-barcelona-2026/', 'captures/a.png'), '/netcoreconf-barcelona-2026/captures/a.png')
+  assert.equal(captureSrc('/', 'captures/a.png'), '/captures/a.png')
+  assert.equal(captureSrc('/base', 'captures/a.png'), '/base/captures/a.png')
 })
 
 test('La comparación de Evaluate es una captura real y lo dice', () => {
@@ -35,6 +43,10 @@ test('La comparación de Evaluate es una captura real y lo dice', () => {
   assert.match(c.alt, /Comparar significado/)
   // The crop shows one case per version; the 4-of-5 total is not in the image and the alt says so.
   assert.match(c.alt, /un mismo caso/)
+  // Quote the grader's labels exactly as the image shows them, and say both runs used the draft.
+  assert.match(c.alt, /«Erróneo»/)
+  assert.match(c.alt, /«Aprobado»/)
+  assert.match(c.alt, /las dos ejecuciones se hicieron sobre el borrador/)
   assert.match(c.alt, /4 de 5.*no aparece en la imagen/)
 })
 
@@ -61,5 +73,6 @@ test('La puerta de publicación es una captura real y no presume de historial', 
   assert.equal(c.status, 'captured')
   assert.match(c.alt, /Última publicación: 17:25/)
   assert.match(c.alt, /Último guardado: 19:40/)
-  assert.match(c.alt, /no muestra una lista de versiones/)
+  // The alt describes the image only; the missing version list is an observation in the notes.
+  assert.doesNotMatch(c.alt, /lista de versiones/)
 })
