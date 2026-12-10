@@ -31,6 +31,29 @@ spec:
     evaluationPassIsApproval: false
     rejectMissingEvidence: true
     rejectUnauthorizedChange: true
+  humanReview:
+    status: "PREPARED_NOT_APPLIED"
+    note: "Implemented locally in the API (contract 0.4.0). Not deployed, connector not updated, agent not changed, nothing published."
+    tools:
+      - name: "ListPendingReviews"
+        status: "PREPARED_NOT_APPLIED"
+        authentication: "end-user credentials"
+        purpose: "List up to ten delegated PASS missions awaiting review, newest first; each has selfSubmitted and no identities"
+      - name: "ReviewMission"
+        status: "PREPARED_NOT_APPLIED"
+        authentication: "end-user credentials"
+        confirmationBeforeRun: "REQUIRED_IF_AVAILABLE_ELSE_STOP_BEFORE_PUBLISHING"
+        inputs:
+          missionId: "from the user's request or from ListPendingReviews"
+          decision: "APPROVE or REJECT, as stated by the user"
+          reviewId: "filled by the agent as rv-<8 hex>, never asked of the user"
+    instructionRules:
+      - "Call ReviewMission only when the user explicitly says to approve or reject a given mission"
+      - "Never call ReviewMission on the agent's own initiative, and never infer a decision from a PASS"
+      - "Report the API's answer, including 403 and 409, without reinterpreting it"
+      - "Repeat that an approval deploys nothing (APPROVED_NO_DEPLOYMENT)"
+    enforcedBy: "The API: token, scope incident.evaluate, role MerlinOps.Operator, four-eyes and a 30-minute window. Agent instructions and the confirmation prompt are not controls."
+    proposalIsApproval: false
   observability:
     correlationRequired: true
     realLocalExecutionTelemetry: true
