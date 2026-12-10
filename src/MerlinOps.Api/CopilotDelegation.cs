@@ -160,6 +160,9 @@ public sealed class CopilotDelegationService : IDisposable
         _slots = new SemaphoreSlim(Math.Max(1, _options.MaxConcurrentMissions));
     }
 
+    /// <summary>Server-side budget for sending a verified decision to the review port.</summary>
+    private static readonly TimeSpan CompleteBudget = TimeSpan.FromSeconds(15);
+
     private TimeSpan ReviewWindow => TimeSpan.FromMinutes(Math.Max(1, _options.ReviewWindowMinutes));
 
     public DelegationResult Submit(string actor, DelegationRequest request)
@@ -253,25 +256,26 @@ public sealed class CopilotDelegationService : IDisposable
             if (mission.HumanApproval == Expired) return new ReviewResult(ReviewResultKind.Expired, null);
             if (mission.HumanApproval != Requested) return new ReviewResult(ReviewResultKind.NotAwaiting, null);
 
-            // REQUESTED without a pending review means an earlier completion failed and consumed it: fail closed
-            // until the window expires rather than recording a decision the workflow did not produce.
-            var pending = mission.Pending ?? throw new InvalidOperationException("The pending review is no longer available.");
-            var expected = decision == ReviewDecision.Approve ? ApprovedNoDeployment : Rejected;
+            // Past this point the verified decision goes to the port. A server-side budget, NOT linked to the
+            // caller's token, bounds it: a client disconnect must not consume the verified review.
             string outcome;
             try
             {
-                outcome = await pending.CompleteAsync(new ReviewPortResponse(decision, _options.OperatorRole), cancellationToken);
+                var pending = mission.Pending ?? throw new InvalidOperationException("The pending review is not available.");
+                using var budget = new CancellationTokenSource(CompleteBudget);
+                outcome = await pending.CompleteAsync(new ReviewPortResponse(decision, _options.OperatorRole), budget.Token);
+                var expected = decision == ReviewDecision.Approve ? ApprovedNoDeployment : Rejected;
+                if (outcome != expected)
+                    throw new InvalidOperationException("The review workflow recorded an unexpected outcome.");
             }
             catch
             {
-                // CompleteAsync is one-shot even when it throws; release it and leave the mission REQUESTED.
+                // Fail closed exactly like a start failure: CompleteAsync is one-shot, so the review can no longer
+                // be recorded. Never APPROVED/REJECTED on failure; the caller maps the exception to a bare 500.
+                mission.HumanApproval = NotRequested;
+                mission.ReviewExpiresAt = null;
                 await ReleasePendingAsync(mission);
                 throw;
-            }
-            if (outcome != expected)
-            {
-                await ReleasePendingAsync(mission);
-                throw new InvalidOperationException("The review workflow recorded an unexpected outcome.");
             }
 
             mission.Outcome = outcome;

@@ -304,31 +304,53 @@ public sealed class MissionReviewServiceTests
     }
 
     [Fact]
-    public async Task Review_completion_failure_propagates_and_never_approves()
+    public async Task Review_completion_failure_fails_closed_and_never_approves()
     {
-        var time = new ManualTime();
         var reviews = new FakeReviewWorkflow(completeThrows: true);
-        using var service = Service(time, reviews);
+        using var service = Service(new ManualTime(), reviews);
         var id = await SubmitAsync(service, Erika, Pass);
 
+        // The current call still fails (the route maps it to a bare 500).
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.ReviewAsync(id, David, ReviewDecision.Approve, "review-0001", default));
 
+        // Fail closed exactly like a start failure: no longer requested, not listed, never approved.
         var view = service.Find(id, David, isOperator: true)!;
-        Assert.Equal("REQUESTED", view.HumanApproval);
+        Assert.Equal("NOT_REQUESTED", view.HumanApproval);
         Assert.Equal("AWAITING_HUMAN_REVIEW", view.Outcome);
+        Assert.Null(view.ReviewExpiresAt);
         Assert.Null(view.ReviewedAt);
         Assert.Null(view.ReviewerRole);
+        Assert.Empty(service.ListPendingReviews(David).Missions);
 
-        // The pending review was consumed: later reviews keep failing until the window closes; none approves.
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.ReviewAsync(id, David, ReviewDecision.Approve, "review-0001", default));
-        Assert.Equal(1, reviews.Pendings.Single().Completed);
-        Assert.Equal(1, reviews.Pendings.Single().Disposed);
-        time.Advance(Window);
-        Assert.Equal(ReviewResultKind.Expired,
-            (await service.ReviewAsync(id, David, ReviewDecision.Approve, "review-0001", default)).Kind);
-        Assert.Equal(1, reviews.Pendings.Single().Disposed);
+        var again = await service.ReviewAsync(id, David, ReviewDecision.Approve, "review-0001", default);
+        Assert.Equal(ReviewResultKind.NotAwaiting, again.Kind);
+        Assert.Null(again.View);
+        var pending = reviews.Pendings.Single();
+        Assert.Equal(1, pending.Completed);
+        Assert.Equal(1, pending.Disposed);
+    }
+
+    [Fact]
+    public async Task Caller_cancellation_during_completion_does_not_cancel_the_verified_review()
+    {
+        var reviews = new GatedReviewWorkflow();
+        using var service = Service(new ManualTime(), reviews);
+        var id = await SubmitAsync(service, Erika, Pass);
+        var pending = Assert.Single(reviews.Pendings);
+
+        using var caller = new CancellationTokenSource();
+        var review = service.ReviewAsync(id, David, ReviewDecision.Approve, "review-0001", caller.Token);
+        await pending.Entered.WaitAsync(TimeSpan.FromSeconds(10));
+        caller.Cancel(); // the client disconnects while the decision is at the port
+        pending.Release();
+        var result = await review.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.False(pending.TokenWasCancelled);
+        Assert.True(pending.TokenCanBeCancelled); // bounded by a server-side budget, not unbounded
+        Assert.Equal(ReviewResultKind.Reviewed, result.Kind);
+        Assert.Equal("APPROVED", result.View!.HumanApproval);
+        Assert.Equal("APPROVED_NO_DEPLOYMENT", result.View.Outcome);
     }
 
     [Fact]
@@ -498,6 +520,41 @@ public sealed class MissionReviewServiceTests
     {
         public Task<IPendingReview> StartAsync(string missionId, string scenario, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("synthetic review workflow failure");
+    }
+
+    /// <summary>Holds CompleteAsync open until released and records whether the token it was given got cancelled.</summary>
+    private sealed class GatedReviewWorkflow : IMissionReviewWorkflow
+    {
+        public List<GatedPendingReview> Pendings { get; } = [];
+
+        public Task<IPendingReview> StartAsync(string missionId, string scenario, CancellationToken cancellationToken)
+        {
+            var pending = new GatedPendingReview();
+            lock (Pendings) Pendings.Add(pending);
+            return Task.FromResult<IPendingReview>(pending);
+        }
+    }
+
+    private sealed class GatedPendingReview : IPendingReview
+    {
+        private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task Entered => _entered.Task;
+        public bool TokenWasCancelled { get; private set; }
+        public bool TokenCanBeCancelled { get; private set; }
+        public void Release() => _gate.TrySetResult();
+
+        public async Task<string> CompleteAsync(ReviewPortResponse verified, CancellationToken cancellationToken)
+        {
+            TokenCanBeCancelled = cancellationToken.CanBeCanceled;
+            _entered.TrySetResult();
+            await _gate.Task;
+            TokenWasCancelled = cancellationToken.IsCancellationRequested;
+            cancellationToken.ThrowIfCancellationRequested();
+            return verified.Decision == ReviewDecision.Approve ? "APPROVED_NO_DEPLOYMENT" : "REJECTED";
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
     /// <summary>Counts completions and disposals; optionally fails on completion, consuming itself like the MAF one.</summary>
