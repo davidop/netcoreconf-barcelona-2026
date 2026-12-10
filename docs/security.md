@@ -12,6 +12,6 @@
   - **Not on the local Slidev API:** it has no authentication, so an approval there could not be verified.
 - **Secrets:** no access keys, bearer tokens, client data, private prompts or raw telemetry in this public repository.
 - **Model risks:** prompt-injection mitigations, least-privilege tools, allowlists and output validation must be added before external tool use.
-- **Known gaps:** backend RBAC beyond the allow-list, OPA/Rego production controls, Azure Policy, production-grade telemetry redaction remain planned. Verified human approval is implemented locally and not deployed; see above. In place since 2026-12-09: Entra token validation on the hosted API, a managed identity for Foundry and an OpenTelemetry export to Application Insights without user or correlation data in its tags.
+- **Known gaps:** general backend RBAC (the review route is already role-gated), OPA/Rego production controls, Azure Policy, production-grade telemetry redaction remain planned. Verified human approval is implemented locally and not deployed; see above. In place since 2026-12-09: Entra token validation on the hosted API, a managed identity for Foundry and an OpenTelemetry export to Application Insights without user or correlation data in its tags.
 
 The local simulation API is not a hardened public service. Do not internet-expose it with expanded capabilities.

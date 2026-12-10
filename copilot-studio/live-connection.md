@@ -10,7 +10,7 @@ This is design step 3, using the **REST fallback**. A2A stays the preferred long
 
 | File | Purpose |
 | --- | --- |
-| [`connector/apiDefinition.swagger.json`](connector/apiDefinition.swagger.json) | Swagger 2.0, the format Power Platform connectors require. Derived from the [contract 0.3.1](../contracts/copilot-delegation.openapi.yaml). Operations `SubmitMission` and `GetMission`. Placeholder host. |
+| [`connector/apiDefinition.swagger.json`](connector/apiDefinition.swagger.json) | Swagger 2.0, the format Power Platform connectors require. Derived from the [contract 0.4.0](../contracts/copilot-delegation.openapi.yaml). Operations `SubmitMission`, `GetMission`, `ListPendingReviews` and `ReviewMission`. The 0.4.0 connector update is NOT applied yet: the imported connector is still 0.3.1. Placeholder host. |
 | [`connector/apiProperties.json`](connector/apiProperties.json) | Entra OAuth settings with placeholders (`<connector-client-app-id>`, `<merlinops-api-app-id>`, `<designated-tenant-id>`). |
 | `tests/MerlinOps.Tests/ConnectorDefinitionTests.cs` | Fails if the connector drifts from the API records, routes, enums or status codes, or if it contains a GUID, a Container Apps host or a secret. |
 
@@ -85,7 +85,7 @@ Steps, in order. Each one is a cloud change: **owner confirmation required** for
 3. **Add the `ListPendingReviews` and `ReviewMission` tools** to "MerlinOps Aprendiz (Upgraded)", both with *Authentication: end-user credentials*. For `ReviewMission`, set *ask the user to confirm before running*; inputs `missionId`, `decision` and `reviewId` (the agent fills it as `rv-<8 hex>`). Owner confirmation required.
 4. **Update the agent instructions:** call `ReviewMission` only when the user explicitly says to approve or reject a given mission; never on its own initiative; report the API's answer, including 403 and 409, without reinterpreting it; repeat that an approval deploys nothing. Owner confirmation required.
 5. **Publish** to Teams + Microsoft 365 Copilot. Owner confirmation required.
-6. **Verify in Teams** and record the result in `docs/status.md`: Érika submits a PASS mission, David lists it and approves it (`APPROVED_NO_DEPLOYMENT`); Érika listing or approving gets 403 (no role); David approving a mission he submitted gets 403 `SELF_REVIEW_FORBIDDEN`; approving a DENY mission gets 409. Also check that the `roles` claim is present in David's connector token (still pending from step 4). Owner confirmation required for any change this makes.
+6. **Verify in Teams** and record the result in `docs/status.md`: Érika submits a PASS mission, David lists it and approves it (`APPROVED_NO_DEPLOYMENT`); Érika listing or approving gets 403 (no role); David approving a mission he submitted gets 403 `SELF_REVIEW_FORBIDDEN`; approving a DENY mission gets 409. Also check that the `roles` claim is present in David's connector token (still pending from the connector verification table above). Owner confirmation required for any change this makes.
 
 **Stop conditions:**
 
