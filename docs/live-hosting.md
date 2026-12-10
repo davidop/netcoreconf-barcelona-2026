@@ -163,7 +163,7 @@ With the owner's confirmation for each step, from about 02:30 to 02:58 UTC, on r
 2. **Secret.** One client secret, `a2a-wizard-endpoint`, expiring on **2026-12-17**. A first secret, `a2a-wizard`, made for the first connector, was deleted the same day (see cleanup below). Each was created straight into the clipboard, pasted once into the wizard's masked field, and the clipboard was then cleared. Neither value was printed, saved or shown on screen.
 3. **Connector and redirect URI.** Wizard with OAuth 2.0 Manual. The app has a single web redirect URI: the per-connector one for `MerlinOps-A2A-Endpoint`. The first connector's URI was removed.
 4. **Connection.** Created by David, with his own sign-in.
-5. **Connected agent.** `MerlinOps-A2A-Endpoint` was added under **Connected agents** in the demo agent's **draft**. **Not published.**
+5. **Connected agent.** `MerlinOps-A2A-Endpoint` was added under **Connected agents** in the demo agent's **draft**. **Not published** at that point; it was published later the same day with A2A as the evaluation route ([runbook](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)).
 
 | Check (test pane, one conversation) | Result |
 | --- | --- |
@@ -203,7 +203,7 @@ Two other sessions were warned first. One was testing reviews on the live API, s
 | Revision `--0000010`, image `20261210-0cc586b` | Healthy, 100 % of traffic. `--0000009` was deactivated by single-revision mode (checked later: inactive, stopped, 0 replicas) |
 | Script smoke test | `/health` 200, `/api/config` 404, A2A card 200 advertising this app, anonymous A2A call 401 |
 | From outside, without a token | `/health` 200, `…/a2a/.well-known/agent.json` 200; `POST …/a2a`, `POST …/mission` and `GET …/missions/pending-review` 401 |
-| `traceId` in a live A2A reply | **Pending.** Covered by the unit test (`A2A_03_…` checks a 32-hex `traceId` in the text equals `merlinops.traceId`), not yet seen in the test pane: the browser extension disconnected after the deploy |
+| `traceId` in a live A2A reply (checked about 12:23 UTC) | **Done.** From the draft's test pane, «Evalúa la propuesta de los ocho reintentos para INC-2042 y dime el traceId» went through `MerlinOps-A2A-Endpoint` and the reply gave DENY (`INCIDENT_RETRY_LIMIT`, `BLOCKED`, `humanApproval: NOT_REQUESTED`) with a 32-hex `traceId`. Searching Application Insights for that ID found `POST …/a2a` 200 (11.7 s) served by `--0000010`, with the `merlinops.mission.evaluate` span and the workflow spans under the same operation. Also covered by the unit test `A2A_03_…` |
 
 - **No Copilot Studio change was needed.** The URL is unchanged.
 
