@@ -6,8 +6,8 @@ A collection of **original, editable SVG illustrations** for the GitHub reposito
 
 | Visual | Asset | Use |
 |---|---|---|
-| Main hero | [merlinops-hero.svg](../assets/banners/merlinops-hero.svg) | GitHub README header and talk landing |
-| Social preview PNG | [social-preview.png](../assets/banners/social-preview.png) | **Upload-ready 1280 × 640 image**, generated automatically from the original SVG |
+| Main hero | [merlinops-hero.svg](../assets/banners/merlinops-hero.svg) | Talk landing and wide banner |
+| Social preview PNG | [social-preview.png](../assets/banners/social-preview.png) | GitHub README header and **upload-ready 1280 × 640 social preview**, generated automatically from the original SVG |
 | Editable social card SVG | [social-preview.svg](../assets/banners/social-preview.svg) | Vector source for future revisions |
 | MerlinOps mascot | [merlinops.svg](../assets/mascot/merlinops.svg) | Avatar, README icon, presenter guide |
 | Three stories | [three-scenarios.svg](../assets/scenarios/three-scenarios.svg) | Narrative triptych |
