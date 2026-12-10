@@ -119,6 +119,21 @@ Hay más vistas (contexto C4, modos de ejecución, secuencia de aprobación, fro
 
 ## Inicio rápido
 
+### Abre un entorno de desarrollo ya preparado
+
+El repositorio incluye un [dev container](../.devcontainer/devcontainer.json) con las mismas herramientas de Linux que el CI: SDK de .NET 10, Node.js 22 con Playwright Chromium, Python 3.12 con la CLI de APM fijada, PowerShell 7, Terraform 1.10.5, Azure CLI y GitHub CLI. Funciona igual en Windows, en macOS (Intel y Apple Silicon) y en la nube, así que nadie tiene que instalar seis cadenas de herramientas a mano.
+
+| [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/davidop/netcoreconf-barcelona-2026?quickstart=1) | [![Abrir en Dev Containers](https://img.shields.io/static/v1?style=for-the-badge&label=Dev%20Containers&message=Open&color=blue&logo=visualstudiocode)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/davidop/netcoreconf-barcelona-2026) |
+|---|---|
+| Se ejecuta en la nube; no hay que instalar nada. | Necesita Docker (Docker Desktop, Rancher Desktop u OrbStack) y VS Code con la extensión Dev Containers. Clona el repositorio en un volumen del contenedor, que es más rápido que una carpeta de Windows o macOS. |
+
+> [!NOTE]
+> El dev container es para desarrollo y pruebas. Presenta la charla desde la configuración local ensayada del [runbook del ponente](demo-runbook.md).
+>
+> Nunca inicia sesión en Azure y no monta tus credenciales del equipo. Para el trabajo LIVE, ejecuta `az login --tenant <tu-tenant-de-desarrollo> --use-device-code` dentro del contenedor.
+>
+> La API solo acepta llamadas del navegador desde `http://localhost:3030`. En Codespaces, abre el codespace en VS Code de escritorio para ejecutar las diapositivas en vivo contra la API local; el editor del navegador sigue mostrando el Replay sintético. Mantén los puertos reenviados como **privados**.
+
 ### Ejecútalo en local, sin suscripción de Azure
 
 **Requisitos previos:** SDK de .NET 10, Node.js 22+, npm. Para la ejecución local no hacen falta credenciales de Azure, claves de API de Foundry ni un tenant de Copilot Studio.
