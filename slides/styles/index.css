@@ -159,6 +159,14 @@
 .metrics-line strong{font-family:var(--nc-font-title);font-size:2rem;color:var(--nc-warm)}
 .metrics-line small{color:var(--nc-muted);margin-top:.5rem}
 .check-grid>div{font-size:.9rem;color:var(--nc-text-2)}
+/* #17 «Qué hacer el lunes»: one card per role, two concrete actions each. */
+.monday{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.4rem}
+.monday>section{background:var(--nc-card);border:1px solid var(--nc-card-border);border-radius:16px;padding:1.2rem 1.3rem;display:flex;flex-direction:column}
+.monday h2{font-size:1.15rem;line-height:1.25;margin:0 0 .6rem;color:var(--nc-warm)}
+.monday ul{margin:0;padding-left:1.1rem}
+.monday li{font-size:.88rem;line-height:1.4;color:var(--nc-text-2);margin-bottom:.55rem}
+.monday b{color:var(--nc-text)}
+.monday-note{margin:auto 0 0;font-size:.78rem;line-height:1.4;color:var(--nc-muted)}
 .footnote{font-size:.8rem}
 .final-screen{text-align:center}.final-screen h1{font-size:3rem}
 .final-screen h2{font-size:1.5rem;color:var(--nc-warm);margin:1rem 0 3rem}

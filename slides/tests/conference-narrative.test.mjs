@@ -306,3 +306,25 @@ test('Seguimiento de la revisión final: textos coherentes con lo verificado', (
   assert.doesNotMatch(readme, /integraciones cloud están deshabilitadas/)
   assert.doesNotMatch(readme, /\(roadmap\)/)
 })
+
+test('#17 «Qué hacer el lunes»: una acción concreta por perfil y lo que no viene de serie, dicho', () => {
+  const slides = load('../slides.md')
+  const start = slides.indexOf('# Qué hacer el lunes')
+  const slide17 = slides.slice(start, slides.indexOf('# Pruébalo: demos y código'))
+  // One card per role, each naming the product feature to use on Monday.
+  for (const role of ['Si creas el agente', 'Si lo operas', 'Si lo apruebas']) {
+    assert.match(slide17, new RegExp(`<h2 id="monday-[a-z]+">${role}</h2>`))
+  }
+  assert.match(slide17, /<b>Evaluate<\/b>/)
+  assert.match(slide17, /<b>Monitor<\/b>/)
+  assert.match(slide17, /<b>pipelines de Power Platform<\/b> con aprobación/)
+  // Environment-level telemetry is a preview feature: say so on screen.
+  assert.match(slide17, /Application Insights \(preview\)/)
+  // The operator row is what the repo built, not a product switch.
+  assert.match(slide17, /No viene de serie/)
+  // Product telemetry records what the agent did, not a policy decision.
+  assert.match(slide17, /no decisiones de una política/)
+  // The cue matches the runbook: Érika reads her row and closes with the path.
+  assert.match(slide17, /erika="lee «si creas el agente» y cierra con el camino"/)
+  assert.doesNotMatch(slide17, /usar, delegar, construir y gobernar/)
+})

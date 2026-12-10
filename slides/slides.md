@@ -337,18 +337,34 @@ layout: default
 
 # Qué hacer el lunes
 
-<div class="check-grid">
-  <div>✓ <b>Si creas el agente:</b> Evaluate antes de cada cambio y Monitor después</div>
-  <div>✓ <b>Si creas el agente:</b> conectores protegidos por identidad</div>
-  <div>✓ <b>Si lo operas:</b> reglas fuera del modelo para lo que no se negocia</div>
-  <div>✓ <b>Si lo operas:</b> un plan de vuelta atrás probado</div>
-  <div>✓ <b>Si lo apruebas:</b> que quien propone no apruebe</div>
-  <div>✓ <b>Si lo apruebas:</b> una traza de cada decisión en Application Insights</div>
+<div class="monday">
+  <section aria-labelledby="monday-build">
+    <h2 id="monday-build">Si creas el agente</h2>
+    <ul>
+      <li>Antes de publicar, un conjunto de pruebas en <b>Evaluate</b> que mire lo que hace el agente, no solo la nota.</li>
+      <li>Después, la pestaña <b>Monitor</b>: cómo le va con gente de verdad.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="monday-run">
+    <h2 id="monday-run">Si lo operas</h2>
+    <ul>
+      <li>Una regla escrita, fuera del modelo, para lo que no se negocia.</li>
+      <li>Una vuelta atrás que hayas probado, no solo escrito.</li>
+    </ul>
+    <p class="monday-note">No viene de serie: el ejemplo está en el repo de la siguiente diapositiva.</p>
+  </section>
+  <section aria-labelledby="monday-approve">
+    <h2 id="monday-approve">Si lo apruebas</h2>
+    <ul>
+      <li>Despliegues por <b>pipelines de Power Platform</b> con aprobación: quien propone no aprueba.</li>
+      <li><b>Telemetría del entorno</b> en Application Insights (preview): qué hizo el agente y con qué herramienta.</li>
+    </ul>
+  </section>
 </div>
 
-<SpeakerCue erika="resume usar, delegar, construir y gobernar" david="PASS técnico nunca autoriza cambios" />
+<SpeakerCue erika="lee «si creas el agente» y cierra con el camino" david="lee operas y apruebas; un PASS técnico no autoriza cambios" />
 
-<!-- Lo marcado como LIVE en esta charla solo cuenta como verificado tras un ensayo real autorizado. Leer por perfil: quien crea el agente (Érika), quien lo opera y quien lo aprueba (David). Lo de «creas» y «apruebas» ya se puede hacer con lo que tiene el producto; lo de «operas» es lo que hemos construido en el repo. -->
+<!-- Leer por perfil: Érika lee «si creas el agente» (enlaza con el caso C de #10: dos versiones empatan en la nota y una enviaba misiones que nadie pidió; por eso «que mire lo que hace»). David lee «si lo operas» y «si lo apruebas». Lo de «creas» y «apruebas» ya está en el producto; lo de «operas» no viene de serie, es lo que hemos construido en el repo (#18). Fuentes en Microsoft Learn, si preguntan: pestaña Monitor (learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-overview); Evaluate y «Capability use» (agents-experience/analytics-agent-evaluation-overview); despliegues delegados con aprobación en pipelines de Power Platform (learn.microsoft.com/power-platform/alm/delegated-deployments-setup); telemetría a nivel de entorno, en preview y solo en entornos administrados (microsoft-copilot-studio/advanced-environment-level-agent-telemetry). Ojo: esa telemetría registra lo que hizo el agente (invocaciones, herramientas, respuestas), no decisiones de una política como el DENY de MerlinOps; esas trazas son las de nuestra API. Lo marcado como LIVE en esta charla solo cuenta como verificado tras un ensayo real autorizado. -->
 
 ---
 layout: default

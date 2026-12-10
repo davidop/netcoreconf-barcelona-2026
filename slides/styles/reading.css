@@ -91,7 +91,7 @@
   #slide-content .slidev-layout h2 { line-height: 1.25; text-wrap: balance; }
 
   /* One column for every grid on the content slides. */
-  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .guardian-grid, .split-flow, .loop-captures, .cases, .gaps, .demos) {
+  #slide-content :is(.duel, .triple, .check-grid, .metrics-line, .mascot-layout, .guardian-grid, .split-flow, .loop-captures, .cases, .gaps, .demos, .monday) {
     grid-template-columns: 1fr;
     gap: .75rem;
     margin-top: 0;
@@ -132,6 +132,7 @@
   #slide-content .metrics-line div { padding: 1rem 1.1rem; }
   #slide-content .metrics-line strong { font-size: 1.75rem; }
   #slide-content .check-grid > div { font-size: 1rem; }
+  #slide-content .monday li { font-size: 1rem; }
   #slide-content .footnote { font-size: .9rem; }
 
   /* Speaker cue: below the template's footer rule, one speaker per line. */
