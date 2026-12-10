@@ -42,7 +42,8 @@ async function startRun(page, streamUrl: string) {
     body: JSON.stringify({ id: RUN, scenario: 'finops-success', mode: 'SIMULATED', status: 'RUNNING' }),
   }))
   await page.route(`${API}/api/runs/${RUN}/stream`, route => route.continue({ url: `${streamUrl}/api/runs/${RUN}/stream` }))
-  await page.goto('/11')
+  // The SIMULATED SSE button is developer-only: it appears with ?sse.
+  await page.goto('/11?sse')
   const mission = page.getByRole('region', { name: 'Mission Control MerlinOps' })
   await mission.getByRole('button', { name: 'SIMULATED SSE' }).click()
   return mission

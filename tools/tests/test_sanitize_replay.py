@@ -58,6 +58,14 @@ class SanitizerTests(unittest.TestCase):
         self.assertNotIn("rawPrompt", str(safe))
         self.assertNotIn("private prompt", str(safe))
 
+    def test_published_slide_fixture_passes_the_sanitizer(self):
+        # The fixture on slide #11 must meet the same bar as a reviewed candidate.
+        import json
+        path = Path(__file__).resolve().parents[2] / "slides" / "data" / "replay.json"
+        published = json.loads(path.read_text(encoding="utf-8"))
+        result = module.sanitized_replay(published)
+        self.assertEqual([s["id"] for s in result["scenarios"]], [s["id"] for s in published["scenarios"]])
+
     def test_no_implicit_publication(self):
         safe = module.sanitized_replay(fixture("safe"))
         self.assertEqual(safe["provenance"], "REVIEW_REQUIRED")
