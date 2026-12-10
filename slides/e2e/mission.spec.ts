@@ -42,7 +42,7 @@ test('Editable conference cover shows both MVPs, titles, GitHub link and sponsor
   await expect(cover.getByText('David Oliva')).toBeVisible()
   await expect(cover.getByText('M365 Copilot Specialist')).toBeVisible()
   await expect(cover.getByText('Microsoft Specialist', { exact: true })).toBeVisible()
-  await expect(cover.getByRole('link', { name: 'Abrir repositorio público MerlinOps en GitHub' })).toHaveAttribute('href','https://github.com/davidop/netcoreconf-barcelona-2026')
+  await expect(cover.getByRole('link', { name: /^GitHub Escanea para explorar la demo/ })).toHaveAttribute('href','https://github.com/davidop/netcoreconf-barcelona-2026')
   await expect(cover.getByAltText('Código QR al repositorio de MerlinOps')).toBeVisible()
   await page.goto('/2')
   await expect(page.getByRole('region', { name: 'Patrocinadores oficiales de NetCoreConf Barcelona 2026' })).toBeVisible()
@@ -57,7 +57,7 @@ test('Dialogue and closing slides identify both speakers with portraits or initi
   const thanks = page.getByRole('region', { name: 'Diapositiva de agradecimiento de NetCoreConf Barcelona 2026' })
   await expect(thanks).toBeVisible()
   await expect(thanks.getByAltText('Código QR al repositorio de MerlinOps')).toBeVisible()
-  await expect(thanks.getByRole('link', { name: 'Abrir repositorio público MerlinOps en GitHub' })).toHaveAttribute('href', 'https://github.com/davidop/netcoreconf-barcelona-2026')
+  await expect(thanks.getByRole('link', { name: /^GitHub Escanea para explorar la demo/ })).toHaveAttribute('href', 'https://github.com/davidop/netcoreconf-barcelona-2026')
 })
 
 
