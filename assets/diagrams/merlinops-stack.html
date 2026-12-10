@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arquitectura de MerlinOps: camino LIVE previsto y estado real (9 dic 2026)</title>
+<title>Arquitectura de MerlinOps: camino LIVE previsto y estado real (10 dic 2026)</title>
 <style>
 /* engineered-paper theme (cool near-white, one accent, DESIGN.md brand type)
  * All colors/fonts flow through the :root tokens — tweak tokens, not scattered values. */
@@ -161,7 +161,8 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 /* WCAG AA: the template muted/accent tokens measure 4.2-4.45:1 on paper; darken them in the light theme only */
 :root:not([data-theme="dark"]) { --color-muted: oklch(52% 0.013 255); --color-accent: oklch(52% 0.20 256); --color-accent-soft: oklch(52% 0.20 256 / .45); }
 [data-theme="dark"] { --color-warn: oklch(80% 0.11 65); }
-.noimpl { stroke: var(--color-muted); stroke-width:1.8; fill:none; stroke-dasharray:0.5 5; stroke-linecap:round; }
+/* deployed and published, verified only from the Copilot Studio test pane: own dash pattern + text label */
+.partial { stroke: var(--color-warn); stroke-width:1.6; fill:none; stroke-dasharray:8 4; }
 .el.w { fill: var(--color-warn); font-weight:600; }
 .el.m { fill: var(--color-muted); font-weight:600; }
 .group.plain { border:1.5px solid var(--color-rule-2); background: var(--color-paper-2); }
@@ -183,10 +184,10 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
 
   <header class="head">
     <div>
-      <div class="kicker">MerlinOps · NetCoreConf Barcelona 2026 · estado a 9 dic 2026 · tarde</div>
+      <div class="kicker">MerlinOps · NetCoreConf Barcelona 2026 · estado a 10 dic 2026</div>
       <h1>Camino LIVE previsto y qué es real hoy</h1>
     </div>
-    <p class="lede">Las líneas continuas funcionan hoy. La decisión es determinista y local; el modelo solo la explica. Incidente y Replay son datos SYNTHETIC.</p>
+    <p class="lede">Las líneas continuas funcionan hoy; la discontinua solo se ha verificado en el panel de prueba. La decisión es determinista; el modelo solo la explica. Incidente y Replay son datos SYNTHETIC.</p>
   </header>
 
   <div class="scroller">
@@ -253,9 +254,9 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <text class="el a" x="515" y="654" text-anchor="middle">DENY</text>
       <path class="e" d="M610 626 V660 H760 V696" marker-end="url(#ar)"/>
       <text class="el a" x="685" y="654" text-anchor="middle">PASS</text>
-      <!-- human approval: not implemented -->
-      <path class="noimpl" d="M796 730 H964" marker-end="url(#ar)"/>
-      <text class="el m" x="880" y="722" text-anchor="middle">NO IMPLEMENTADO</text>
+      <!-- human review: deployed and published, verified only from the Copilot Studio test pane; Teams pending -->
+      <path class="partial" d="M796 730 H964" marker-end="url(#ar)"/>
+      <text class="el w" x="880" y="722" text-anchor="middle">REQUESTED · 30 min</text>
       <!-- deploy and CI -->
       <path class="n" d="M1500 696 V626" marker-end="url(#ar)"/>
       <text class="el" x="1510" y="690">provisiona</text>
@@ -318,7 +319,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
     </div>
     <div class="node w152" style="left:1084px;top:350px">
       <div class="tile"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEzYTQ0MDkzLWIxNTctNDI2ZS1hOGZlLWNlYzlmOWMyMzk3OCIgeDE9IjExLjcyOSIgeTE9IjQuODgiIHgyPSIxMS43MjkiIHkyPSIxMy4wOTkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAuMDAxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjxzdG9wIG9mZnNldD0iMC41MjgiIHN0b3AtY29sb3I9IiM2NjM1YmIiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTUyZjk5IiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhZDgzODg1OS0wM2Y0LTQ3MmYtODFiYy1lYmM5MjFkNzEzMzUiIHgxPSI2LjM1IiB5MT0iMTMuOTE0IiB4Mj0iNi4zNSIgeTI9IjQuMTk4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwLjAwMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48c3RvcCBvZmZzZXQ9IjAuMzA3IiBzdG9wLWNvbG9yPSIjNzkzZGRkIiAvPjxzdG9wIG9mZnNldD0iMC41MzIiIHN0b3AtY29sb3I9IiM4MDQ2ZTEiIC8+PHN0b3Agb2Zmc2V0PSIwLjczMSIgc3RvcC1jb2xvcj0iIzhjNTZlNyIgLz48c3RvcCBvZmZzZXQ9IjAuOTE1IiBzdG9wLWNvbG9yPSIjOWM2ZGVmIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2E2N2FmNCIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBpZD0iYWU4MjQ3MGQtN2E2Yy00ZGZlLTg1MzMtNTlkOGZmOTQ4NjI5Ij48Zz48cGF0aCBkPSJNOC42MTcsOC42NDRILjYzOVYxLjc4NEExLjE2LDEuMTYsMCwwLDEsMS43ODguNjI0SDguNjE3Wk0xLjYzLDcuNjUzaDZWMS41OTRIMS43ODhhLjE1OC4xNTgsMCwwLDAtLjE1OC4xNThoMFoiIGZpbGw9IiM5NDk0OTQiIC8+PHBhdGggZD0iTTE3LjUsOC42NDRIOS41MjNWLjYyNGg2LjgyOEExLjE2LDEuMTYsMCwwLDEsMTcuNSwxLjc4NFptLTYuOTg3LS45OTFoNlYxLjc4NGEuMTU3LjE1NywwLDAsMC0uMTIzLS4xODcuMi4yLDAsMCwwLS4wMzUsMEgxMC41MTNaIiBmaWxsPSIjOTQ5NDk0IiAvPjxwYXRoIGQ9Ik04LjYxNywxNy40ODVIMS43ODhBMS4xNDksMS4xNDksMCwwLDEsLjYzOSwxNi4zNDdWOS40NzZIOC42MTdaTTEuNjMsMTAuNDY3djUuODhhLjE1OC4xNTgsMCwwLDAsLjE1OC4xNThINy42MjZWMTAuNDY3WiIgZmlsbD0iIzk0OTQ5NCIgLz48cGF0aCBkPSJNMTYuMzUxLDE3LjQ4NUg5LjUyM1Y5LjQ3NkgxNy41djYuODcxQTEuMTQ5LDEuMTQ5LDAsMCwxLDE2LjM1MSwxNy40ODVabS01LjgzOC0uOTkxaDUuODM4YS4xNTcuMTU3LDAsMCwwLC4xNTgtLjE1OFYxMC40NjdoLTZaIiBmaWxsPSIjOTQ5NDk0IiAvPjxwYXRoIGQ9Ik0xNC42LDYuMjk0YS4yOTQuMjk0LDAsMCwwLS4yLS4yNzhMOS4wNDQsNC4yMDVBLjEyOC4xMjgsMCwwLDAsOSw0LjJIOWEuMTMyLjEzMiwwLDAsMC0uMTMzLjEzM3Y5LjQ0NUEuMTMzLjEzMywwLDAsMCw5LDEzLjkxMUg5YS4xMzguMTM4LDAsMCwwLC4wNDktLjAxbDUuMzY1LTIuMTQ1YS4yOTIuMjkyLDAsMCwwLC4xODQtLjI3MloiIGZpbGw9InVybCgjYTNhNDQwOTMtYjE1Ny00MjZlLWE4ZmUtY2VjOWY5YzIzOTc4KSIgLz48cGF0aCBkPSJNOC45NjYsNC4ybC01LjI5My45NjZhLjE2MS4xNjEsMCwwLDAtLjEzLjE1OFYxMi42M2EuMTYuMTYsMCwwLDAsLjEyNi4xNTdMOC45NjIsMTMuOTFhLjE2MS4xNjEsMCwwLDAsLjE5MS0uMTIxLjIyLjIyLDAsMCwwLDAtLjAzNlY0LjM1OEEuMTYuMTYsMCwwLDAsOSw0LjIuMTYzLjE2MywwLDAsMCw4Ljk2Niw0LjJaIiBmaWxsPSJ1cmwoI2FkODM4ODU5LTAzZjQtNDcyZi04MWJjLWViYzkyMWQ3MTMzNSkiIC8+PHBhdGggZD0iTTYuNTIsNS42NTZ2Ni44bDEuODQyLjNWNS4zMzVabS0yLjI2Mi4zNjd2NS45NTVsMS42LjMyNlY1Ljc1NFoiIGZpbGw9IiNiNzk2ZjkiIG9wYWNpdHk9IjAuNSIgLz48L2c+PC9nPjwvc3ZnPg==" alt=""></div>
-      <div class="name"><span>Azure Container Apps</span></div><div class="role"><span>API MerlinOps · /health + delegación</span></div>
+      <div class="name"><span>Azure Container Apps</span></div><div class="role"><span>API MerlinOps · /health, delegación y revisión</span></div>
     </div>
     <div class="node w152" style="left:1264px;top:350px">
       <div class="tile"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0idXVpZC1mOGQ0ZDM5Mi03YzEyLTRiZDktYmFmZi02NmZiZjc4MTRiOTEiIGRhdGEtbmFtZT0iTGF5ZXIgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCI+CiAgPHBhdGggZD0ibTMuODAyLDE0LjAzMmMuMzg4LjI0MiwxLjAzMy41MTEsMS43MTUuNTExLjYyMSwwLDEuMTk4LS4xOCwxLjY3Ni0uNDg3LDAsMCwuMDAxLDAsLjAwMi0uMDAxbDEuODA1LTEuMTI4djQuMDczYy0uMjg2LDAtLjU3NC0uMDc4LS44MjQtLjIzNGwtNC4zNzQtMi43MzRaIiBmaWxsPSIjMjI1MDg2Ii8+CiAgPHBhdGggZD0ibTcuODUzLDEuNTA3TC4zNTMsOS45NjdjLS41NzkuNjU0LS40MjgsMS42NDIuMzIzLDIuMTExLDAsMCwyLjc3NiwxLjczNSwzLjEyNiwxLjk1NC4zODguMjQyLDEuMDMzLjUxMSwxLjcxNS41MTEuNjIxLDAsMS4xOTgtLjE4LDEuNjc2LS40ODcsMCwwLC4wMDEsMCwuMDAyLS4wMDFsMS44MDUtMS4xMjgtNC4zNjQtMi43MjgsNC4zNjUtNC45MjRWMXMwLDAsMCwwYy0uNDI0LDAtLjg0Ny4xNjktMS4xNDcuNTA3WiIgZmlsbD0iIzZkZiIvPgogIDxwb2x5Z29uIHBvaW50cz0iNC42MzYgMTAuMTk5IDQuNjg4IDEwLjIzMSA5IDEyLjkyNyA5LjAwMSAxMi45MjcgOS4wMDEgMTIuOTI3IDkuMDAxIDUuMjc2IDkgNS4yNzUgNC42MzYgMTAuMTk5IiBmaWxsPSIjY2JmOGZmIi8+CiAgPHBhdGggZD0ibTE3LjMyNCwxMi4wNzhjLjc1MS0uNDY5LjkwMi0xLjQ1Ny4zMjMtMi4xMTFsLTQuOTIxLTUuNTUxYy0uMzk3LS4xODUtLjg0Mi0uMjkxLTEuMzEzLS4yOTEtLjkyNSwwLTEuNzUyLjM5OS0yLjMwMiwxLjAyNmwtLjEwOS4xMjNoMHM0LjM2NCw0LjkyNCw0LjM2NCw0LjkyNGgwczAsMCwwLDBsLTQuMzY1LDIuNzI4djQuMDczYy4yODcsMCwuNTczLS4wNzguODIzLS4yMzRsNy41LTQuNjg4WiIgZmlsbD0iIzA3NDc5MyIvPgogIDxwYXRoIGQ9Im05LjAwMSwxdjQuMjc1cy4xMDktLjEyMy4xMDktLjEyM2MuNTUtLjYyNywxLjM3Ny0xLjAyNiwyLjMwMi0xLjAyNi40NzIsMCwuOTE2LjEwNywxLjMxMy4yOTFsLTIuNTc5LTIuOTA5Yy0uMjk5LS4zMzgtLjcyMy0uNTA3LTEuMTQ2LS41MDdaIiBmaWxsPSIjMDI5NGU0Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxMy4zNjUgMTAuMTk5IDEzLjM2NSAxMC4xOTkgMTMuMzY1IDEwLjE5OSA5LjAwMSA1LjI3NiA5LjAwMSAxMi45MjYgMTMuMzY1IDEwLjE5OSIgZmlsbD0iIzk2YmNjMiIvPgo8L3N2Zz4=" alt=""></div>
@@ -337,8 +338,8 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
       <div class="name"><span>Application Insights</span></div><div class="role"><span>telemetría OTel</span></div>
     </div>
     <div class="node w152" style="left:924px;top:700px">
-      <div class="tile pending"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzQzMDNfMTIzMCkiPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfNDMwM18xMjMwKSI+CjxwYXRoIGQ9Ik01Mi41MDkzIDNDNTUuMzY1NyAzIDU4LjA4NTggNC4yMjE0OCA1OS45ODM0IDYuMzU2MzZMODIuNjU3NyAzMS44NjQ5Qzg4LjkxMDYgMzguODk5NSA4NS4wMDA1IDUwLjA2NjEgNzUuNzI1MSA1MS42NjMyTDIxLjUgNjFMMjguMjk5NyA1My4zMTM0QzMwLjk4MTkgNTAuMjgxMyAzMC45NzY1IDQ1LjcyMzUgMjguMjg3IDQyLjY5NzlMNy43OTQzNSAxOS42NDM2QzIuMDYxODkgMTMuMTk0NiA2LjYzOTk1IDMgMTUuMjY4NCAzSDUyLjUwOTNaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfNDMwM18xMjMwKSIvPgo8cGF0aCBkPSJNMTUuMjY4NCA5M0M2LjYzOTk1IDkzIDIuMDYxOSA4Mi44MDU0IDcuNzk0MzYgNzYuMzU2M0w1OS4wOTQ1IDE4LjY0MzZDNjIuNDYyNCAxNC44NTQ4IDYyLjQ2MjQgOS4xNDUyMiA1OS4wOTQ1IDUuMzU2MzZMNTcgM0w5MS4wOTQ1IDQxLjM1NjRDOTQuNDYyNCA0NS4xNDUzIDk0LjQ2MjQgNTAuODU0OCA5MS4wOTQ1IDU0LjY0MzdMNTkuOTgzNCA4OS42NDM2QzU4LjA4NTggOTEuNzc4NSA1NS4zNjU3IDkzIDUyLjUwOTMgOTNIMTUuMjY4NFoiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl80MzAzXzEyMzApIi8+CjxwYXRoIGQ9Ik0xNS4yNjg0IDkzQzYuNjM5OTUgOTMgMi4wNjE5IDgyLjgwNTQgNy43OTQzNiA3Ni4zNTYzTDU5LjA5NDUgMTguNjQzNkM2Mi40NjI0IDE0Ljg1NDggNjIuNDYyNCA5LjE0NTIyIDU5LjA5NDUgNS4zNTYzNkw1NyAzTDkxLjA5NDUgNDEuMzU2NEM5NC40NjI0IDQ1LjE0NTMgOTQuNDYyNCA1MC44NTQ4IDkxLjA5NDUgNTQuNjQzN0w1OS45ODM0IDg5LjY0MzZDNTguMDg1OCA5MS43Nzg1IDU1LjM2NTcgOTMgNTIuNTA5MyA5M0gxNS4yNjg0WiIgZmlsbD0idXJsKCNwYWludDJfbGluZWFyXzQzMDNfMTIzMCkiLz4KPHBhdGggZD0iTTM4LjM2MTEgOTNDMzMuMTg0IDkzIDMwLjQzNzEgODYuODgzMyAzMy44NzY2IDgzLjAxMzlMNzUuMDk0NSAzNi42NDM2Qzc4LjQ2MjQgMzIuODU0OCA3OC40NjI0IDI3LjE0NTIgNzUuMDk0NSAyMy4zNTYzTDcxIDE4Ljc1TDkxLjA5NDUgNDEuMzU2M0M5NC40NjI0IDQ1LjE0NTIgOTQuNDYyNCA1MC44NTQ3IDkxLjA5NDYgNTQuNjQzNkw1OS45ODM0IDg5LjY0MzdDNTguMDg1OCA5MS43Nzg1IDU1LjM2NTcgOTMgNTIuNTA5MyA5M0gzOC4zNjExWiIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzQzMDNfMTIzMCkiLz4KPC9nPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfNDMwM18xMjMwIiB4MT0iNDgiIHkxPSIzMS41IiB4Mj0iMTQiIHkyPSItMi41MDAwMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMTAyNzg0Ii8+CjxzdG9wIG9mZnNldD0iMC4yNzQwNTMiIHN0b3AtY29sb3I9IiMxQjQ0QjEiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhcl80MzAzXzEyMzAiIHgxPSI3Ni41IiB5MT0iMjUiIHgyPSIxMS41IiB5Mj0iOTEuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMEZBRkZGIi8+CjxzdG9wIG9mZnNldD0iMC4xNzc4MjciIHN0b3AtY29sb3I9IiM0ODk0RkUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjc2NEU3Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQyX2xpbmVhcl80MzAzXzEyMzAiIHgxPSIyOC41IiB5MT0iNzIiIHgyPSIzOC41IiB5Mj0iODMuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMjc2NEU3IiBzdG9wLW9wYWNpdHk9IjAiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjA1MkNCIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQzX2xpbmVhcl80MzAzXzEyMzAiIHgxPSI4OSIgeTE9IjM4LjUiIHgyPSI0MyIgeTI9IjkwLjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzZDRTBGRiIvPgo8c3RvcCBvZmZzZXQ9IjAuMjExNzIzIiBzdG9wLWNvbG9yPSIjNjZDMEZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU4QUFGRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzQzMDNfMTIzMCI+CjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPGNsaXBQYXRoIGlkPSJjbGlwMV80MzAzXzEyMzAiPgo8cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==" alt=""></div>
-      <div class="name"><span>Microsoft Power Automate</span></div><div class="role"><span>aprobación humana · Teams</span></div>
+      <div class="tile"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjg5LjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS11c2VyLWNoZWNrIgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9IiMzZDQ2NjAiCiAgc3Ryb2tlLXdpZHRoPSIxLjciCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJtMTYgMTEgMiAyIDQtNCIgLz4KICA8cGF0aCBkPSJNMTYgMjF2LTJhNCA0IDAgMCAwLTQtNEg2YTQgNCAwIDAgMC00IDR2MiIgLz4KICA8Y2lyY2xlIGN4PSI5IiBjeT0iNyIgcj0iNCIgLz4KPC9zdmc+Cg==" alt=""></div>
+      <div class="name"><span>Revisión humana</span></div><div class="role"><span>cuatro ojos · no despliega</span><br><span>Teams pendiente</span></div>
     </div>
     <div class="node" style="left:1434px;top:700px">
       <div class="tile"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik03Ny45NDEgNDQuNXYzNi44MzZMNDYuMzI0IDYyLjkxOFYyNi4wODJ6bTAgMCIgZmlsbD0iIzVjNGVlNSIvPjxwYXRoIGQ9Ik04MS40MSA4MS4zMzZsMzEuNjMzLTE4LjQxOFYyNi4wODJMODEuNDEgNDQuNXptMCAwIiBmaWxsPSIjNDA0MGIyIi8+PHBhdGggZD0iTTExLjI0MiA0Mi4zNkw0Mi44NiA2MC43NzZWMjMuOTQxTDExLjI0MiA1LjUyM3ptMCAwTTc3Ljk0MSA4NS4zNzVMNDYuMzI0IDY2Ljk1N3YzNi44MmwzMS42MTcgMTguNDE4em0wIDAiIGZpbGw9IiM1YzRlZTUiLz48L2c+PC9zdmc+DQo=" alt=""></div>
@@ -351,7 +352,7 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
   <div class="legend">
     <span><svg width="34" height="6" aria-hidden="true"><path class="e" d="M1 3 H33"/></svg>flujo de misión · funciona hoy</span>
     <span><svg width="34" height="6" aria-hidden="true"><path class="n" d="M1 3 H33"/></svg>interno / despliegue · funciona hoy</span>
-    <span><svg width="34" height="6" aria-hidden="true"><path class="noimpl" d="M1 3 H33"/></svg>NO IMPLEMENTADO</span>
+    <span><svg width="34" height="6" aria-hidden="true"><path class="partial" d="M1 3 H33"/></svg>solo verificado en el panel de prueba · Teams pendiente</span>
   </div>
 
   <details class="desc">
@@ -359,18 +360,18 @@ svg.edges { position:absolute; inset:0; width:1630px; height:880px; pointer-even
     <ul>
       <li>Funciona hoy, en local: Slidev Mission Control lanza misiones SIMULATED contra la API MerlinOps en el portátil del ponente y reproduce fixtures Replay SYNTHETIC.</li>
       <li>Núcleo de decisión (.NET 10, mismo código en local y en Azure): Microsoft Agent Framework ejecuta 4 Guardian deterministas sobre un incidente SYNTHETIC; las políticas YAML fail-closed deciden; el resultado se guarda en SQLite. DENY termina en BLOCKED; PASS termina en AWAITING_HUMAN_REVIEW, que no es una aprobación.</li>
-      <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.3.1) con imagen de Azure Container Registry y solo expone /health y la delegación; Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
+      <li>Funciona hoy, en Azure: Azure Container Apps ejecuta la API (contrato 0.4.0) con imagen de Azure Container Registry y solo expone /health y las rutas de Copilot (delegación, revisión humana y la tarjeta A2A); Microsoft Entra ID valida el token (JwtBearer, permiso incident.evaluate). La telemetría llega a Application Insights. Terraform provisionó los recursos de desarrollo.</li>
       <li>Conector personalizado: importado en el entorno de la demo; la conexión de David con OAuth de Entra envía y consulta misiones contra la API.</li>
-      <li>Funciona hoy, desde el panel de prueba, Microsoft 365 Copilot y Teams: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; las misiones PASS quedan en AWAITING_HUMAN_REVIEW y las DENY en BLOCKED, sin aprobación humana. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika y la prueba del 403.</li>
+      <li>Funciona hoy, desde el panel de prueba, Microsoft 365 Copilot y Teams: el agente de Microsoft Copilot Studio llama a la API con las herramientas SubmitMission y GetMission del conector y la conexión de David; las misiones PASS quedan en AWAITING_HUMAN_REVIEW y las DENY en BLOCKED. Está publicado en Teams y Microsoft 365 Copilot y compartido solo con los ponentes. Pendiente: la conexión de Érika y la prueba del 403.</li>
       <li>Funciona hoy, en local y en Azure: Microsoft Agent Framework → Microsoft Foundry (gpt-5-mini, respaldo gpt-5-nano). La app alojada llama al modelo con su identidad administrada (rol Foundry User). El modelo solo explica la decisión ya tomada; nunca la aprueba ni cambia un DENY. No se mide el coste.</li>
-      <li>No implementado: aprobación humana con Microsoft Power Automate y Teams.</li>
+      <li>Desplegado y publicado, verificado solo en el panel de prueba de Copilot Studio (Teams pendiente): revisión humana. Una misión PASS pasa a humanApproval REQUESTED y espera 30 minutos. Con las herramientas ListPendingReviews y ReviewMission del agente, una persona con el rol MerlinOps.Operator la aprueba (APPROVED_NO_DEPLOYMENT) o la rechaza (REJECTED); si nadie la revisa, caduca (REVIEW_EXPIRED). Quien envió la misión no puede revisarla (403 SELF_REVIEW_FORBIDDEN). Una aprobación no despliega nada. Las revisiones pendientes viven en memoria: un redespliegue las borra.</li>
       <li>GitHub Actions ejecuta la CI y publica en GitHub Pages una copia estática de Slidev (modo REPLAY).</li>
     </ul>
   </details>
 
   <div class="foot">
     <span>Fuente: docs/status.md · sin IDs, endpoints ni nombres de recursos · marcas de sus titulares</span>
-    <span>iconos: logos del repositorio (Devicon, iconos oficiales de Microsoft) / Azure Public Service Icons / Microsoft Entra architecture icons / Power Platform icons / logo de Microsoft Agent Framework (microsoft/agent-framework) / svgl / gilbarbara/logos / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
+    <span>iconos: logos del repositorio (Devicon, iconos oficiales de Microsoft) / Azure Public Service Icons / Microsoft Entra architecture icons / logo de Microsoft Agent Framework (microsoft/agent-framework) / svgl / gilbarbara/logos / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
   </div>
 
 </div>
