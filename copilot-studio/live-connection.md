@@ -10,7 +10,7 @@ This is design step 3, using the **REST fallback**. A2A stays the preferred long
 
 | File | Purpose |
 | --- | --- |
-| [`connector/apiDefinition.swagger.json`](connector/apiDefinition.swagger.json) | Swagger 2.0, the format Power Platform connectors require. Derived from the [contract 0.3.1](../contracts/copilot-delegation.openapi.yaml). Operations `SubmitMission` and `GetMission`. Placeholder host. |
+| [`connector/apiDefinition.swagger.json`](connector/apiDefinition.swagger.json) | Swagger 2.0, the format Power Platform connectors require. Derived from the [contract 0.4.0](../contracts/copilot-delegation.openapi.yaml). Operations `SubmitMission`, `GetMission`, `ListPendingReviews` and `ReviewMission`. The 0.4.0 connector update is NOT applied yet: the imported connector is still 0.3.1. Placeholder host. |
 | [`connector/apiProperties.json`](connector/apiProperties.json) | Entra OAuth settings with placeholders (`<connector-client-app-id>`, `<merlinops-api-app-id>`, `<designated-tenant-id>`). |
 | `tests/MerlinOps.Tests/ConnectorDefinitionTests.cs` | Fails if the connector drifts from the API records, routes, enums or status codes, or if it contains a GUID, a Container Apps host or a secret. |
 
@@ -73,6 +73,26 @@ Each presenter signs in to the connection as themselves; the action must use **e
    | Érika's connection | Pending. |
    | 403 for a non-allow-listed account | Pending. |
    | No maker credentials in use | Both tools use end-user credentials; the connection in use is the signed-in presenter's own. |
+
+## Human review tools — prepared, not applied
+
+The API implements a verified human review locally (contract and connector 0.4.0: `ListPendingReviews` and `ReviewMission`). **Nothing below has been done:** the API is not redeployed, the connector is not updated, the agent has no review tools and nothing is published. The published agent still has only `SubmitMission` and `GetMission`, and a PASS still ends in `AWAITING_HUMAN_REVIEW`. Design: [human approval from Teams](../docs/superpowers/specs/2026-12-09-human-approval-teams-design.md).
+
+Steps, in order. Each one is a cloud change: **owner confirmation required** for that specific action, in the designated development tenant and Copilot Studio environment only.
+
+1. **Redeploy the API** with `tools/deploy-merlinops-api.ps1 -Apply` (contract 0.4.0). Owner confirmation required.
+2. **Update the custom connector to 0.4.0** with `pac connector update`, passing the connector's current settings from `pac connector download` as `--api-properties-file` so the federated credential and redirect are kept (as in step 5 above). Owner confirmation required.
+3. **Add the `ListPendingReviews` and `ReviewMission` tools** to "MerlinOps Aprendiz (Upgraded)", both with *Authentication: end-user credentials*. For `ReviewMission`, set *ask the user to confirm before running*; inputs `missionId`, `decision` and `reviewId` (the agent fills it as `rv-<8 hex>`). Owner confirmation required.
+4. **Update the agent instructions:** call `ReviewMission` only when the user explicitly says to approve or reject a given mission; never on its own initiative; report the API's answer, including 403 and 409, without reinterpreting it; repeat that an approval deploys nothing. Owner confirmation required.
+5. **Publish** to Teams + Microsoft 365 Copilot. Owner confirmation required.
+6. **Verify in Teams** and record the result in `docs/status.md`: Érika submits a PASS mission, David lists it and approves it (`APPROVED_NO_DEPLOYMENT`); Érika listing or approving gets 403 (no role); David approving a mission he submitted gets 403 `SELF_REVIEW_FORBIDDEN`; approving a DENY mission gets 409. Also check that the `roles` claim is present in David's connector token (still pending from the connector verification table above). Owner confirmation required for any change this makes.
+
+**Stop conditions:**
+
+- If the *ask the user to confirm* option is not available for custom connector tools on this agent's harness, or the confirmation does not show in Teams: **stop before publishing and report.** Do not continue on instructions alone, and never claim a confirmation that does not exist.
+- If the `roles` claim is missing from the token: **stop and report.** The fix is an Entra change and needs the owner's confirmation.
+
+Enforcement is in the API, not in the agent: a review counts only after token, scope, role, four-eyes and window checks. See [security](../docs/security.md).
 
 ## Rollback
 

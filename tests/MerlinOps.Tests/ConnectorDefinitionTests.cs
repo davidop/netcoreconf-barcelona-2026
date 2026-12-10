@@ -58,6 +58,52 @@ public sealed class ConnectorDefinitionTests
         Assert.Equal("GetMission", get.GetProperty("operationId").GetString());
         Assert.Equal(["202", "400", "401", "403", "409", "429"], post.GetProperty("responses").EnumerateObject().Select(r => r.Name).ToArray());
         Assert.Equal(["200", "401", "403", "404"], get.GetProperty("responses").EnumerateObject().Select(r => r.Name).ToArray());
+
+        var list = paths.GetProperty("/api/integrations/copilot/missions/pending-review").GetProperty("get");
+        var review = paths.GetProperty("/api/integrations/copilot/mission/{missionId}/review").GetProperty("post");
+        Assert.Equal("ListPendingReviews", list.GetProperty("operationId").GetString());
+        Assert.Equal("ReviewMission", review.GetProperty("operationId").GetString());
+        Assert.Equal(["200", "401", "403"], list.GetProperty("responses").EnumerateObject().Select(r => r.Name).ToArray());
+        Assert.Equal(["200", "400", "401", "403", "404", "409"], review.GetProperty("responses").EnumerateObject().Select(r => r.Name).ToArray());
+        foreach (var op in new[] { list, review })
+            Assert.Contains("deploys nothing", op.GetProperty("description").GetString()!);
+    }
+
+    [Fact]
+    public void Review_request_schema_mirrors_the_strict_contract()
+    {
+        var request = Load("apiDefinition.swagger.json").GetProperty("definitions").GetProperty("ReviewRequest");
+        var props = request.GetProperty("properties");
+
+        Assert.Equal(["decision", "reviewId"], Properties(request));
+        Assert.Equal(["decision", "reviewId"], request.GetProperty("required").EnumerateArray().Select(e => e.GetString()!).Order().ToArray());
+        Assert.False(request.GetProperty("additionalProperties").GetBoolean());
+        Assert.Equal(["APPROVE", "REJECT"], props.GetProperty("decision").GetProperty("enum").EnumerateArray().Select(e => e.GetString()!).ToArray());
+        Assert.Equal(8, props.GetProperty("reviewId").GetProperty("minLength").GetInt32());
+        Assert.Equal(80, props.GetProperty("reviewId").GetProperty("maxLength").GetInt32());
+    }
+
+    [Fact]
+    public void Review_error_responses_carry_the_error_code_body_schema()
+    {
+        var swagger = Load("apiDefinition.swagger.json");
+        var responses = swagger.GetProperty("paths").GetProperty("/api/integrations/copilot/mission/{missionId}/review")
+            .GetProperty("post").GetProperty("responses");
+        foreach (var status in new[] { "400", "403", "409" })
+            Assert.Equal("#/definitions/ErrorResponse", responses.GetProperty(status).GetProperty("schema").GetProperty("$ref").GetString());
+
+        var error = swagger.GetProperty("definitions").GetProperty("ErrorResponse");
+        Assert.Equal("object", error.GetProperty("type").GetString());
+        Assert.Equal(["error"], Properties(error));
+        Assert.Equal("string", error.GetProperty("properties").GetProperty("error").GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public void Contract_and_connector_share_version_0_4_0()
+    {
+        Assert.Equal("0.4.0", Load("apiDefinition.swagger.json").GetProperty("info").GetProperty("version").GetString());
+        var yaml = File.ReadAllText(Path.Combine(ConnectorDir, "..", "..", "contracts", "copilot-delegation.openapi.yaml"));
+        Assert.Matches(new Regex(@"^\s{2}version: 0\.4\.0\s*$", RegexOptions.Multiline), yaml);
     }
 
     [Fact]
@@ -80,6 +126,8 @@ public sealed class ConnectorDefinitionTests
         var definitions = Load("apiDefinition.swagger.json").GetProperty("definitions");
         Assert.Equal(CamelCaseRecordProperties<DelegationReceipt>(), Properties(definitions.GetProperty("DelegationReceipt")));
         Assert.Equal(CamelCaseRecordProperties<MissionView>(), Properties(definitions.GetProperty("MissionView")));
+        Assert.Equal(CamelCaseRecordProperties<PendingReviewView>(), Properties(definitions.GetProperty("PendingReviewView")));
+        Assert.Equal(CamelCaseRecordProperties<PendingReviewList>(), Properties(definitions.GetProperty("PendingReviewList")));
     }
 
     [Fact]
@@ -119,10 +167,16 @@ public sealed class ConnectorDefinitionTests
     {
         // The connector test validator rejects .NET's seven-digit fractions as date-time.
         var view = Load("apiDefinition.swagger.json").GetProperty("definitions").GetProperty("MissionView").GetProperty("properties");
-        foreach (var name in new[] { "acceptedAt", "completedAt" })
+        var pending = Load("apiDefinition.swagger.json").GetProperty("definitions").GetProperty("PendingReviewView").GetProperty("properties");
+        foreach (var (props, names) in new[]
         {
-            Assert.Equal("string", view.GetProperty(name).GetProperty("type").GetString());
-            Assert.False(view.GetProperty(name).TryGetProperty("format", out _), name);
+            (view, new[] { "acceptedAt", "completedAt", "reviewedAt", "reviewExpiresAt" }),
+            (pending, new[] { "acceptedAt", "reviewExpiresAt" }),
+        })
+        foreach (var name in names)
+        {
+            Assert.Equal("string", props.GetProperty(name).GetProperty("type").GetString());
+            Assert.False(props.GetProperty(name).TryGetProperty("format", out _), name);
         }
     }
 

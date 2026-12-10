@@ -1,11 +1,13 @@
 openapi: 3.0.3
 info:
-  title: MerlinOps Delegation Contract (NOT DEPLOYED)
-  version: 0.3.1
+  title: MerlinOps Delegation Contract
+  version: 0.4.0
   description: >-
     Authenticated REST fallback for Copilot Studio (docs/copilot-studio-integration-design.md).
     IMPLEMENTED LOCALLY in src/MerlinOps.Api/CopilotDelegation.cs, DISABLED BY DEFAULT
-    (MerlinOps:CopilotDelegation:Enabled) and NOT DEPLOYED or connected to any tenant.
+    (MerlinOps:CopilotDelegation:Enabled). Version 0.3.1 was deployed and connected in the owner-designated
+    development tenant; version 0.4.0 (the two review operations) is implemented locally and NOT YET DEPLOYED.
+    Teams approval is not claimed to work. A review is an approval record only: it deploys nothing.
     Missions run the local MAF workflow on synthetic evidence only. When MerlinOps:Foundry is enabled,
     a Foundry model (primary, then fallback) adds an advisory explanation AFTER the deterministic
     decision; it never changes the decision, the outcome or the approval state.
@@ -48,6 +50,83 @@ paths:
           description: The same caller reused a correlationId with a different payload
         '429':
           description: Controlled concurrency limits exceeded (one mission at a time)
+  /api/integrations/copilot/missions/pending-review:
+    get:
+      summary: List missions awaiting human review
+      operationId: listPendingReviews
+      description: >-
+        Requires the incident.evaluate scope and the MerlinOps.Operator role. Lists missions whose review is
+        requested and still inside its window, newest first. Each item says only whether the caller submitted
+        it (selfSubmitted), never who did. Reading the list approves nothing.
+      security:
+        - MerlinOpsOAuth: [incident.evaluate]
+      responses:
+        '200':
+          description: Missions awaiting review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingReviewList'
+        '401':
+          description: Missing or invalid Entra token
+        '403':
+          description: Neither the required scope nor the operator role
+  /api/integrations/copilot/mission/{missionId}/review:
+    post:
+      summary: Approve or reject a mission awaiting review
+      operationId: reviewMission
+      description: >-
+        Requires the incident.evaluate scope and the MerlinOps.Operator role. Four-eyes: the reviewer must not
+        be the submitter. Only the API decides whether a review counts: it checks the role, the review window
+        and the mission state. An approval is recorded as APPROVED_NO_DEPLOYMENT and deploys nothing; a PASS is
+        not an approval. Repeating the same reviewId and decision returns the recorded result.
+      security:
+        - MerlinOpsOAuth: [incident.evaluate]
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      responses:
+        '200':
+          description: Review recorded (or replayed); the mission with its human approval state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionView'
+        '400':
+          description: >-
+            Body violates the strict contract. error is BODY_NOT_OBJECT, UNKNOWN_FIELD, FIELD_NOT_STRING,
+            INVALID_DECISION, INVALID_REVIEW_ID, BODY_TOO_LARGE or INVALID_JSON.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid Entra token
+        '403':
+          description: >-
+            Neither the required scope nor the operator role, or error SELF_REVIEW_FORBIDDEN when the reviewer
+            submitted the mission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown mission
+        '409':
+          description: error is NOT_AWAITING_REVIEW, REVIEW_EXPIRED or ALREADY_REVIEWED.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/integrations/copilot/mission/{missionId}:
     get:
       summary: Read a mission for its owner or the operator role
@@ -123,3 +202,73 @@ components:
         cloudWritesEnabled:
           type: boolean
           enum: [false]
+    ReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, reviewId]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+        reviewId:
+          type: string
+          minLength: 8
+          maxLength: 80
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    PendingReviewView:
+      type: object
+      required: [missionId, scenario, technicalDecision, acceptedAt, reviewExpiresAt, selfSubmitted]
+      properties:
+        missionId:
+          type: string
+        scenario:
+          type: string
+        technicalDecision:
+          type: string
+        decisionReason:
+          type: string
+          nullable: true
+        acceptedAt:
+          type: string
+        reviewExpiresAt:
+          type: string
+        selfSubmitted:
+          type: boolean
+    PendingReviewList:
+      type: object
+      required: [missions]
+      properties:
+        missions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingReviewView'
+    MissionView:
+      type: object
+      description: >-
+        Mission status and allowed summary (see GET mission). Properties without a value are omitted. Since
+        0.4.0: humanApproval is NOT_REQUESTED, REQUESTED, APPROVED, REJECTED or EXPIRED; reviewerRole is always
+        MerlinOps.Operator (a role, never an identity); reviewedAt and reviewExpiresAt are plain ISO 8601 strings.
+      properties:
+        missionId:
+          type: string
+        status:
+          type: string
+        technicalDecision:
+          type: string
+        outcome:
+          type: string
+        humanApproval:
+          type: string
+          enum: [NOT_REQUESTED, REQUESTED, APPROVED, REJECTED, EXPIRED]
+        reviewerRole:
+          type: string
+          enum: [MerlinOps.Operator]
+        reviewedAt:
+          type: string
+        reviewExpiresAt:
+          type: string
