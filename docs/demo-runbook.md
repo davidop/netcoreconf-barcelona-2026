@@ -187,7 +187,7 @@ Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de 
 
 **Solo en el modo A parcial** (si no, directamente el respaldo de #12). Es un turno en el agente, que delega por **A2A** en `MerlinOps-A2A-Endpoint`. **A2A no se explica en escena**: el público ve que el agente envía la propuesta y que la política decide. Si alguien pregunta por el protocolo, David lo contesta en una frase al final, como en [el flujo del conector](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10):
 
-1. **Érika (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042. Dime también el traceId». El agente delega en `MerlinOps-A2A-Endpoint` y, en esa misma respuesta, devuelve `DENY` → `BLOCKED`, `humanApproval: NOT_REQUESTED`, el identificador de la misión y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`). La escribe **después** de que la política haya decidido y no cambia la decisión. Si ese día el modelo no responde, la decisión llega igual, sin explicación. Si la respuesta solo confirma que la misión está en curso (A2A espera hasta 20 s), Érika pide «¿Cómo ha quedado la misión?». El agente la lee entonces con `GetMission`, la vía REST de respaldo. **Pendiente antes de publicar:** comprobar con la cuenta de Érika qué identidad lleva la llamada A2A ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)). Hasta entonces no se dice en escena que va «con su conexión». No hay consola de operador.
+1. **Érika (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042. Dime también el traceId». El agente delega en `MerlinOps-A2A-Endpoint` y, en esa misma respuesta, devuelve `DENY` → `BLOCKED`, `humanApproval: NOT_REQUESTED`, el identificador de la misión y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`). La escribe **después** de que la política haya decidido y no cambia la decisión. Si ese día el modelo no responde, la decisión llega igual, sin explicación. Si la respuesta solo confirma que la misión está en curso (A2A espera hasta 20 s), Érika pide «¿Cómo ha quedado la misión?». El agente la lee entonces con `GetMission`, la vía REST de respaldo. **Pendiente:** qué identidad lleva la llamada A2A; se comprueba en la [prueba conjunta](#prueba-conjunta-antes-del-ensayo). Hasta entonces no se dice en escena que va «con su conexión». No hay consola de operador.
 2. **Comprobar en el ensayo** que la respuesta muestra el `traceId`. Lo incluye la respuesta A2A desde la versión de la API que lo añade. Si no aparece, David busca en #15 por la hora y la decisión `DENY`: la API acepta una misión a la vez, así que es la única de esos minutos.
 3. **David** lee esos campos en pantalla. La decisión la ha tomado la política del backend, no el agente de Érika ni el modelo. Si la explicación cita una reducción del 55,6 %, es la del caso de prueba sintético, no un ahorro medido.
 
@@ -284,33 +284,59 @@ Se elige el nivel más alto cuya condición se haya comprobado **ese mismo día*
 
 ## Prueba conjunta (antes del ensayo)
 
-Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe sobre el recorrido que funcione con las dos cuentas. Se hace con Érika y David a la vez, cada uno con su cuenta, unos 20 minutos. Las misiones pendientes de revisión viven en memoria de la API: **no redesplegar** entre esta prueba y la charla.
+Es el paso que decide qué se cuenta en escena: el guion definitivo se escribe sobre el recorrido que funcione con las dos cuentas. Se hace con Érika y David a la vez, cada uno con su cuenta y su propio Teams, en unos 25 minutos. Resuelve también lo que sigue abierto: **qué identidad lleva la llamada A2A** ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)).
+
+**Comprobado de antemano (solo lectura, 10/12, 12:55 UTC):** la API está en la revisión `--0000010` con una réplica fija; `/health` responde 200 y A2A sin token, 401. A2A y Foundry están activados. La lista de permitidos tiene la cuenta de David y las dos de Érika (miembro e invitada). El rol de revisor `MerlinOps.Operator` lo tiene solo David. El secreto de la conexión A2A caduca el 17/12, después de la charla. Application Insights recibe los spans `merlinops.mission.evaluate` y `merlinops.mission.review`.
+
+**Antes de empezar**
+
+- **Érika** usa su cuenta de **miembro** del tenant de la demo, no la de invitada, en Teams web en una ventana InPrivate. Abre el agente con el enlace que le pasa David: el buscador de Teams no lo encuentra.
+- **David** usa su cuenta en otra ventana y deja Application Insights abierto con la consulta guardada «MerlinOps · misión por traceId».
+- Si el agente pide iniciar sesión en una conexión, se completa **ahora**, nunca en escena.
+- La API acepta una misión a la vez: entre una petición y la siguiente, esperar a que llegue la respuesta (si no, 429 durante hasta 60 s).
+- Las misiones pendientes de revisión viven en memoria de la API: **no redesplegar** entre esta prueba y la charla.
 
 **A · Recorrido base (decide entre el modo A parcial y el C)**
 
-1. **David:** la API desplegada responde `/health` 200; Application Insights está abierto con la consulta guardada «MerlinOps · misión por traceId».
-2. **Érika, en Teams con su cuenta y un chat nuevo:** el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps».
-3. **Érika:** hace la petición del acto 2 tal como la dirá en escena. Se espera `DENY` → `BLOCKED` y el `traceId` en la misma respuesta.
-4. **Anotar:** si respondió en un turno, si salió el `traceId`, cuánto tardó y qué identidad llevó la llamada ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)).
-5. **David, unos cinco minutos después:** pega ese `traceId` en la consulta y encuentra la misma misión: `incident-policy-block`, `LOCAL_SYNTHETIC`, `DENY`, `INCIDENT_RETRY_LIMIT`, `BLOCKED`.
+1. **Érika, chat nuevo:** el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps».
+2. **Érika:** hace la petición del acto 2 tal como la dirá en escena. Se espera `DENY` → `BLOCKED` y el `traceId` en la misma respuesta.
+3. **Anotar:** si respondió en un turno, si salió el `traceId` y cuánto tardó.
+4. **David, unos cinco minutos después:** pega ese `traceId` en la consulta y encuentra la misma misión: `incident-policy-block`, `LOCAL_SYNTHETIC`, `DENY`, `INCIDENT_RETRY_LIMIT`, `BLOCKED`.
 
-**B · Revisión humana (opcional, solo si A funciona)**
+**B · Identidad de A2A**
 
-6. **Érika:** pide la mejora (`incident-improvement`). Se espera `PASS` con `humanApproval: REQUESTED`.
-7. **Érika:** pide la lista de misiones pendientes y que apruebe la suya. Se espera 403 en las dos: no tiene el rol de revisor.
-8. **David, con su cuenta en Teams:** ve la misión de Érika en la lista, pide aprobarla, el agente pregunta «¿Lo confirmas?» y, con un sí, la API devuelve `APPROVED_NO_DEPLOYMENT`.
+5. **Érika:** «Ahora evalúa la mejora propuesta para INC-2042». Se espera `PASS` con `humanApproval: REQUESTED`, por A2A.
+6. **David, en su Teams:** «¿Qué misiones están pendientes de revisión humana?».
+   - Si la misión de Érika **no** sale como `selfSubmitted` para David, A2A lleva la identidad de cada persona. Seguir en C con esa misión.
+   - Si sale como `selfSubmitted`, A2A usa la conexión de David para todos. Érika crea otra misión por REST, que sí va con su identidad: «Evalúa la mejora propuesta para INC-2042 con SubmitMission» y, después, «¿Cómo ha quedado la misión?». David vuelve a listar: la nueva no debe salir como `selfSubmitted`. Seguir en C con esa.
+
+**C · Revisión humana**
+
+7. **Érika:** pide la lista de pendientes y que apruebe su misión. Se espera 403 en las dos (Copilot Studio lo envuelve en «You don't have permission to use this tool»): no tiene el rol de revisor.
+8. **David:** pide aprobar la misión de Érika; el agente repite misión y decisión y pregunta «¿Lo confirmas?». Con un sí, la API devuelve `APPROVED_NO_DEPLOYMENT`.
 9. **David:** repite la aprobación. Se espera 409 `ALREADY_REVIEWED`.
-10. **David:** el span `merlinops.mission.review` aparece en Application Insights.
+10. **David, unos cinco minutos después:** los spans de las dos revisiones aparecen en Application Insights. Los 403 de Érika no dejan span: la API los corta antes de la revisión.
+
+    ```kusto
+    dependencies
+    | where timestamp > ago(30m) and name == "merlinops.mission.review"
+    | project timestamp,
+        decision = tostring(customDimensions["merlinops.review.decision"]),
+        result   = tostring(customDimensions["merlinops.review.result"]),
+        outcome  = tostring(customDimensions["merlinops.outcome"]),
+        approval = tostring(customDimensions["merlinops.human_approval"])
+    ```
 
 **Qué se cuenta según el resultado**
 
 | Resultado | En escena |
 |---|---|
-| A y B funcionan | Acto 2 en el agente. La revisión humana puede entrar en #15, pero antes hay que cambiar #15 y `docs/status.md` en una PR aparte: hoy #15 dice «Aquí no está construido». |
-| A funciona, B no (o no da tiempo) | Modo A parcial tal como está en este runbook. #15 no cambia. |
+| A, B con la identidad de Érika y C funcionan | Acto 2 en el agente, y Érika puede decir «con mi identidad». La revisión humana puede entrar en #15, pero antes hay que cambiar #15 y `docs/status.md` en una PR aparte: hoy #15 dice «Aquí no está construido». |
+| A y C funcionan, pero A2A lleva la identidad de David | Acto 2 en el agente, sin decir «con mi conexión» ni «con mi identidad». Si la revisión entra en #15, la misión de Érika se crea por REST, antes o durante la charla; decidirlo juntos y cambiar #15 en una PR aparte. |
+| A funciona, C no (o no da tiempo) | Modo A parcial tal como está en este runbook. #15 no cambia. |
 | A no funciona | Modo C: el acto 2 en #12 y la captura `appinsights-deny`. No se intenta reparar en la nube. |
 
-Apuntad el resultado en la PR o en el issue de preparación ([#24](https://github.com/davidop/netcoreconf-barcelona-2026/issues/24)): fecha, hora, commit, revisión de la API y lo que salió en cada paso. Sin IDs de tenant, correos ni capturas con datos de cuenta.
+Apuntad el resultado en la PR o en el issue de preparación ([#24](https://github.com/davidop/netcoreconf-barcelona-2026/issues/24)): fecha, hora, commit, revisión de la API, la identidad de A2A y lo que salió en cada paso. Sin IDs de tenant, correos, `traceId` ni capturas con datos de cuenta. Después, actualizar `docs/status.md` y la sección de A2A de [live-connection.md](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10).
 
 ## Del ensayo a la versión final
 
