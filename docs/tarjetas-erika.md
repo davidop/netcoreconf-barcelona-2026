@@ -102,6 +102,6 @@ Una regla para todas: puede cambiar cualquier frase siempre que no afirme nada q
 ## 12 · Cierre · #17–#18 · min 40–45
 
 - **Quiero:** que el público se lleve un camino, no una herramienta.
-- **Hago:** «Mi recomendación es un camino: usar, delegar, construir, automatizar y gobernar. Hoy hemos visto los dos últimos pasos. Merlín, ¿la última lección?». En #18 invito a probar los tres actos en local.
+- **Hago:** «Mi recomendación es un camino: usar, delegar, construir, automatizar y gobernar. Hoy hemos visto los dos últimos pasos. Merlín, ¿la última lección?». En #17 leo las dos líneas de «Si creas el agente»; en #18 invito a probar los tres actos en local.
 - **Significa:** gobernar es lo que convierte una demo en algo que una empresa puede adoptar.
-- **Paso:** David: «Un PASS técnico no autoriza ningún cambio», el QR del repositorio y las gracias.
+- **Paso:** David lee «Si lo operas» y «Si lo apruebas», dice «Un PASS técnico no autoriza ningún cambio» y cierra con el QR del repositorio y las gracias.
