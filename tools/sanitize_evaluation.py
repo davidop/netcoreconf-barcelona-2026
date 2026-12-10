@@ -15,7 +15,14 @@ import re
 import sys
 from pathlib import Path
 
-DEFAULT_KEEP = ("question", "expected response", "actual response", "test method", "result", "score")
+# Matched after normalize(): the real Copilot Studio export (2026-12) uses camelCase names with a
+# numbered suffix per test method (testMethodType_1, result_2, ...); the spaced names are kept for
+# other export layouts.
+DEFAULT_KEEP = (
+    "question", "expectedResponse", "actualResponse",
+    "testMethodType", "result", "passingScore", "explanation",
+    "test method", "score",
+)
 # Order matters: URLs first so embedded GUIDs/emails go with them; bearer before JWT.
 PATTERNS = (
     (re.compile(r"(?i)\bhttps?://[^\s\"'<>)]+"), "[REDACTED_URL]"),
@@ -30,8 +37,18 @@ CRITICAL = re.compile(
     r"(?is)-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|"
     r"[\"']?(?:password|client_secret|access_token|refresh_token|api[_-]?key|secret)[\"']?\s*[:=]\s*\S+|"
     r"\b(?:AccountKey|SharedAccessKey)\s*=|"
-    r"\bAuthorization:\s*Basic\s+\S+"
+    r"\bAuthorization:\s*Basic\s+\S+|"
+    r"\bgh[pousr]_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{22,}|"  # GitHub tokens
+    r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}|"  # OpenAI-style keys
+    r"[?&]sig=[A-Za-z0-9%+/=]{10,}|"  # Azure SAS signature
+    r"\bOcp-Apim-Subscription-Key\s*[:=]\s*\S+"
 )
+
+
+def normalize(name: str) -> str:
+    """Case-, space- and underscore-insensitive column name, without a trailing _<digits> suffix."""
+    name = re.sub(r"_\d+$", "", name.strip().lower())
+    return re.sub(r"[\s_-]+", "", name)
 
 
 class SanitizationError(ValueError):
@@ -45,14 +62,14 @@ def redact(text: str) -> str:
 
 
 def sanitize(input_path: Path, keep: tuple[str, ...]) -> list[list[str]]:
-    wanted = {name.strip().lower() for name in keep}
+    wanted = {normalize(name) for name in keep}
     # utf-8-sig strips a BOM when present and is a no-op otherwise.
     with input_path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.reader(handle)
         header = next(reader, None)
         if header is None:
             raise SanitizationError("Empty input file")
-        indexes = [i for i, name in enumerate(header) if name.strip().lower() in wanted]
+        indexes = [i for i, name in enumerate(header) if normalize(name) in wanted]
         if not indexes:
             raise SanitizationError("No allow-listed columns found in header")
         output = [[header[i] for i in indexes]]
@@ -75,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("input", type=Path, help="Local CSV exported from Copilot Studio")
     parser.add_argument("output", type=Path, help="Sanitized CSV for HUMAN review before commit")
     parser.add_argument("--keep", nargs="+", default=list(DEFAULT_KEEP), metavar="COLUMN",
-                        help="Allow-listed column names (case-insensitive)")
+                        help="Allow-listed column names (case, spaces, underscores and a _<n> suffix ignored)")
     args = parser.parse_args(argv)
     try:
         rows = sanitize(args.input, tuple(args.keep))

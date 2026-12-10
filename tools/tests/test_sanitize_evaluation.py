@@ -69,6 +69,23 @@ class SanitizeEvaluationTests(unittest.TestCase):
         self.assertFalse(self.dst.read_bytes().startswith(b"\xef\xbb\xbf"))
 
 
+    def test_keeps_real_copilot_studio_export_columns_by_default(self):
+        # Header layout of a real Copilot Studio evaluation export (2026-12); synthetic cell values.
+        header = ["question", "expectedResponse", "actualResponse", "Créditos usados",
+                  "testMethodType_1", "result_1", "passingScore_1", "explanation_1",
+                  "testMethodType_2", "result_2", "passingScore_2", "explanation_2"]
+        row = ["q", "", "a", "12", "GeneralQuality", "Pass", "", "e1", "CompareMeaning", "Fail", "70", "e2"]
+        write_csv(self.src, header, [row], encoding="utf-8-sig")
+        self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
+        kept = read_csv(self.dst)
+        self.assertEqual(kept[0], [h for h in header if h != "Créditos usados"])
+        self.assertEqual(kept[1], [v for v in row if v != "12"])
+
+    def test_suffix_match_needs_digits_after_underscore(self):
+        write_csv(self.src, ["question", "result_owner", "resultx"], [["q", "someone", "x"]])
+        self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
+        self.assertEqual(read_csv(self.dst)[0], ["question"])
+
     def _refuses(self, value, header=("Question", "Actual response")):
         self.dst.unlink(missing_ok=True)
         write_csv(self.src, list(header), [["ok", value]])
@@ -96,10 +113,22 @@ class SanitizeEvaluationTests(unittest.TestCase):
             "rsa_private_key": "-----BEGIN RSA PRIVATE KEY-----",
             "encrypted_private_key": "-----BEGIN ENCRYPTED PRIVATE KEY-----",
             "pgp_private_key": "-----BEGIN PGP PRIVATE KEY BLOCK-----",
+            "github_classic_token": "token ghp_" + "a" * 36,
+            "github_oauth_token": "gho_" + "B1" * 18,
+            "github_fine_grained_pat": "github_pat_" + "c" * 30,
+            "openai_style_key": "key sk-" + "d" * 32,
+            "openai_project_key": "sk-proj-" + "e" * 40,
+            "sas_signature": "blob?sv=2024-01-01&sig=" + "f" * 20 + "%3D",
+            "apim_subscription_key": "Ocp-Apim-Subscription-Key: 0123456789abcdef",
         }
         for name, value in samples.items():
             with self.subTest(name):
                 self._refuses(value)
+
+    def test_new_secret_formats_do_not_refuse_ordinary_spanish_text(self):
+        text = "El riesgo es bajo: sk-8 es un nombre de nodo y la signatura no es sig=. Ver ghp_ en la guia."
+        write_csv(self.src, ["Question", "Actual response"], [["q", text]])
+        self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
 
     def test_redacts_compact_guid_but_not_ordinary_words_or_numbers(self):
         write_csv(self.src, ["Question", "Actual response"],
