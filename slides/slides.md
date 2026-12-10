@@ -123,15 +123,13 @@ layout: default
 <ol class="loop">
   <li>Medir</li>
   <li>Proponer</li>
-  <li class="loop-act"><span>Acto 1</span>Evaluar</li>
-  <li class="loop-act"><span>Acto 2</span>Reglas</li>
+  <li class="loop-act"><span>Acto 1 · Menos vueltas</span>Evaluar</li>
+  <li class="loop-act"><span>Acto 2 · Hasta aquí</span>Reglas</li>
   <li>Aprobar</li>
   <li>Publicar</li>
   <li>Vigilar</li>
-  <li class="loop-act"><span>Acto 3</span>Volver atrás</li>
+  <li class="loop-act"><span>Acto 3 · Vuelta a terreno seguro</span>Volver atrás</li>
 </ol>
-
-<p class="loop-legend"><span><b>Acto 1</b> Menos vueltas</span><span><b>Acto 2</b> Hasta aquí</span><span><b>Acto 3</b> Vuelta a terreno seguro</span></p>
 
 <div class="loop-captures">
   <div><b>Evaluar en Copilot Studio</b><CaptureFrame id="evaluate-compare" /></div>
