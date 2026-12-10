@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import replay from '../data/replay.json'
 import MerlinOps3D from './MerlinOps3D.vue'
+import { useStageSync } from '../composables/useStageSync'
 
 type Event = { sequence:number, kind:string, agent:string, message:string, gate:string, metric?:number, traceId:string }
 type Scenario = { id:string, name:string, status:string, events:Event[] }
@@ -38,7 +39,7 @@ const visualState = computed(() => {
 })
 const localApiEnabled = computed(() => typeof location !== 'undefined' && ['localhost','127.0.0.1'].includes(location.hostname))
 const reconnectNotice = computed(() => reconnecting.value
-  ? `Reconectando con la API local… se reanuda tras el evento ${lastSequence}, sin repetir eventos.` : '')
+  ? `Reconectando con la API local… se reanuda tras el evento ${shownLastSequence.value}, sin repetir eventos.` : '')
 const resetLabel = computed(() => provenance.value === 'REPLAY' ? 'Reiniciar el replay' : 'Volver al replay sintético')
 
 function isMissionEvent(value: unknown): value is Event {
@@ -149,6 +150,54 @@ async function simulateViaSse() {
   }
 }
 onBeforeUnmount(() => { stop(); request?.abort() })
+
+// With Slidev's presenter view open, the projected panel mirrors the presenter's panel and shows no controls.
+type StageState = { selected:number, position:number, provenance:'REPLAY'|'SIMULATED', events:Event[]|null,
+  error:string, reconnecting:boolean, lastSequence:number, running:boolean, connecting:boolean }
+const mirroredLastSequence = ref(0)
+const isCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0
+function isStageState(value: unknown): value is StageState {
+  const s = value as StageState
+  return !!s && Number.isInteger(s.selected) && s.selected >= 0 && s.selected < scenarios.length
+    && (s.provenance === 'REPLAY' || s.provenance === 'SIMULATED')
+    // SIMULATED events travel; REPLAY events come from the projected deck itself.
+    && (s.provenance === 'SIMULATED'
+      ? Array.isArray(s.events) && s.events.every(isMissionEvent)
+      : s.events === null)
+    && isCount(s.position) && isCount(s.lastSequence)
+    && typeof s.error === 'string' && typeof s.reconnecting === 'boolean'
+    && typeof s.running === 'boolean' && typeof s.connecting === 'boolean'
+}
+const { readOnly } = useStageSync<StageState>('mission-control', () => ({
+  selected:selected.value, position:position.value, provenance:provenance.value,
+  // Replay events are already in the projected deck; only SIMULATED events travel.
+  events:provenance.value === 'SIMULATED' ? currentEvents.value : null,
+  error:error.value, reconnecting:reconnecting.value, lastSequence, running:running.value, connecting:connecting.value,
+}), state => {
+  // Fail closed, like a direct API call: an unexpected payload shows no events and says so.
+  if(!isStageState(state)) {
+    provenance.value = 'REPLAY'
+    currentEvents.value = []
+    position.value = 0
+    reconnecting.value = false
+    running.value = false
+    connecting.value = false
+    error.value = 'Estado recibido de la vista de presentador con formato inesperado; no se muestra nada.'
+    return
+  }
+  selected.value = state.selected
+  provenance.value = state.provenance
+  currentEvents.value = state.events ?? scenarios[state.selected]?.events ?? []
+  position.value = Math.min(state.position, currentEvents.value.length)
+  error.value = state.error
+  reconnecting.value = state.reconnecting
+  mirroredLastSequence.value = state.lastSequence
+  running.value = state.running
+  connecting.value = state.connecting
+})
+// A mirror never runs anything of its own.
+watch(readOnly, mirror => { if(mirror) { stop(); request?.abort() } })
+const shownLastSequence = computed(() => readOnly.value ? mirroredLastSequence.value : lastSequence)
 </script>
 
 <template>
@@ -158,7 +207,10 @@ onBeforeUnmount(() => { stop(); request?.abort() })
       <div class="mode" role="status"><span class="nc-sr-only">Origen de datos: </span>{{ provenance }} · SYNTHETIC</div>
     </header>
 
-    <div class="mission-commands">
+    <div v-if="readOnly" class="mission-commands mission-commands--projection">
+      <span>ESCENARIO</span><strong>{{ scenarios[selected]?.name }}</strong>
+    </div>
+    <div v-else class="mission-commands">
       <label for="mission-scenario">ESCENARIO</label>
       <select id="mission-scenario" :value="selected" @change="changeScenario(Number(($event.target as HTMLSelectElement).value))">
         <option v-for="(scene,index) in scenarios" :key="scene.id" :value="index">{{scene.name}}</option>
@@ -199,7 +251,7 @@ onBeforeUnmount(() => { stop(); request?.abort() })
     <footer class="mission-footer">
       <span class="nc-sr-only" role="status">{{ reconnectNotice }}</span>
       <span v-if="error" role="alert" class="mission-error" :title="error">{{error}}</span>
-      <span v-else-if="reconnecting" class="mission-reconnecting" aria-hidden="true">RECONECTANDO · TRAS EL EVENTO {{ lastSequence }}</span>
+      <span v-else-if="reconnecting" class="mission-reconnecting" aria-hidden="true">RECONECTANDO · TRAS EL EVENTO {{ shownLastSequence }}</span>
       <span v-else>{{last?.kind ?? 'READY'}}</span>
       <span class="mission-truth">DATOS FICTICIOS · SIN CAMBIOS AZURE · LIVE DESHABILITADO</span>
     </footer>
@@ -214,6 +266,7 @@ onBeforeUnmount(() => { stop(); request?.abort() })
 .mode{font-size:10px;color:#ffe0ab;font-weight:700;border:1px solid #b48354;padding:5px 9px;border-radius:18px}
 .mission-commands{display:flex;gap:7px;align-items:center;padding:8px 15px;flex-wrap:wrap}
 .mission-commands label{color:#a0b7d3;font-size:10px}
+.mission-commands--projection{min-height:39px}.mission-commands--projection span{color:#a0b7d3;font-size:10px}.mission-commands--projection strong{color:#e7f4ff;font-weight:600}
 .mission-commands select,.mission-commands button{font:inherit;color:#e7f4ff;border:1px solid #6a58c0;background:#2c2080;border-radius:7px;padding:5px 9px;cursor:pointer}
 .mission-commands select{max-width:172px}.mission-commands button:disabled{opacity:.43;cursor:not-allowed}.mission-commands .simulate{border-color:#698de4;color:#cbd4ff}
 .mission-commands button:focus-visible,.mission-commands select:focus-visible,.timeline:focus-visible{outline:2px solid #9bf6ff;outline-offset:2px}
