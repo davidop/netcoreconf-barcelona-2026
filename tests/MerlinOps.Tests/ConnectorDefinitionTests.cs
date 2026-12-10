@@ -163,6 +163,21 @@ public sealed class ConnectorDefinitionTests
     }
 
     [Fact]
+    public void Operations_use_summary_not_x_ms_summary()
+    {
+        // x-ms-summary applies to parameters and response schemas only; operations take their title from
+        // summary. After the 0.4.0 update, Copilot Studio did not offer the two operations that had it.
+        var paths = Load("apiDefinition.swagger.json").GetProperty("paths");
+        foreach (var path in paths.EnumerateObject())
+        foreach (var operation in path.Value.EnumerateObject())
+        {
+            var id = operation.Value.GetProperty("operationId").GetString();
+            Assert.False(string.IsNullOrWhiteSpace(operation.Value.GetProperty("summary").GetString()), id);
+            Assert.False(operation.Value.TryGetProperty("x-ms-summary", out _), id);
+        }
+    }
+
+    [Fact]
     public void Timestamps_are_plain_strings()
     {
         // The connector test validator rejects .NET's seven-digit fractions as date-time.
