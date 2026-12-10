@@ -1,6 +1,6 @@
 # Accessibility statement
 
-Last reviewed: 2026-12-09 (automated axe browser audit of the projected slides recorded; no conformity assessment completed).
+Last reviewed: 2026-12-10 (automated contrast, text-size and axe checks of the projected slides recorded in `docs/accessibility-audit.md`; no conformity assessment completed).
 
 ## Scope and commitment
 Slidev presentation, read-only Mission Control, 3D wizard and synthetic/replay visualizations.

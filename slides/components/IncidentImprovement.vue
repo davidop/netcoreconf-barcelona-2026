@@ -165,7 +165,7 @@ watch(readOnly, mirror => { if (mirror) request?.abort() })
         <span v-if="regressed !== null">4/4 Guardianes MAF · calidad de v2 antes {{pct(comparison.v2.qualityScore*100)}}, después {{pct(regressed*100)}}</span>
         <span v-else>4/4 Guardianes MAF · calidad {{pct(comparison.v2.qualityScore*100)}}</span>
       </div>
-      <div class="decision" :class="{ blocked: comparison.technicalDecision === 'DENY' }" tabindex="0" data-key-scope aria-label="Decisión técnica">
+      <div class="decision" :class="{ blocked: comparison.technicalDecision === 'DENY' }" role="group" tabindex="0" data-key-scope aria-label="Decisión técnica">
         <div v-if="comparison.rollback" class="recovery" role="group" aria-label="Vuelta atrás local">
           <p><strong>{{comparison.technicalDecision}} · {{comparison.outcome}}</strong>
             <template v-if="regressed !== null"> · la calidad de v2 cae a <b>{{pct(regressed*100)}}</b>: vuelve v1</template></p>
@@ -173,10 +173,11 @@ watch(readOnly, mirror => { if (mirror) request?.abort() })
             · <b>{{comparison.rollback.verified ? 'coinciden' : 'NO COINCIDEN'}}</b></p>
         </div>
         <strong v-if="!comparison.rollback">{{comparison.technicalDecision}} · {{comparison.outcome}}</strong>
-        <p v-if="!comparison.rollback">{{comparison.decisionReason}} · {{comparison.proposedChange}}</p>
+        <!-- The governance line comes right after the verdict so it is never below the fold; only the details scroll. -->
         <p v-if="!comparison.rollback && comparison.technicalDecision==='PASS'">
           La evaluación técnica NO constituye autorización. Estado humano: {{comparison.humanApproval}}.
         </p>
+        <p v-if="!comparison.rollback">{{comparison.decisionReason}} · {{comparison.proposedChange}}</p>
       </div>
       <ol class="audit" aria-label="Trazabilidad y eventos del workflow" tabindex="0" data-key-scope>
         <li v-for="e in comparison.audit" :key="e.sequence">{{e.sequence}} · {{e.kind}}</li>
