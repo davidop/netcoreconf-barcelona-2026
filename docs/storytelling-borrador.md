@@ -14,6 +14,8 @@
 
 Cada caso enlaza con uno de los cuatro escenarios sintéticos que ya existen («Cada caso, su respuesta», #16). Así la demo responde a los casos sin inventar nada nuevo.
 
+**Un solo hilo (10/12, [revisión de la charla](superpowers/presentation-review-2026-12.md)):** los casos 1–4 son **cuatro momentos de la misma incidencia sintética**, INC-2042. En `src/MerlinOps.Api/IncidentImprovementEngine.cs`, `order-processing` da 503 intermitentes y repite comprobaciones de dependencias. El agente de soporte da vueltas (caso 1), alguien propone subir los reintentos para cerrar antes (caso 2), la versión nueva sale peor (caso 3) y auditoría pregunta por qué (caso 4). En #4 y #9 se ve como «pedidos que fallan a ratos (503)». Hay además un **caso C**, el único real: sale de la captura de Evaluate de #10 (ver abajo).
+
 ## Los casos
 
 Para cada caso, Érika revisa tres cosas: si le ha pasado algo parecido, si cambiaría el ejemplo y qué haría hoy sin MerlinOps.
@@ -34,7 +36,9 @@ Para cada caso, Érika revisa tres cosas: si le ha pasado algo parecido, si camb
 - **Escenario:** 01 · Optimización supervisada.
 - **Érika completa:** ¿cómo lo detectas hoy y qué le enseñas al cliente?
 
-### Caso 2 · «El flujo que reintenta sin parar»
+### Caso 2 · «Súbele los reintentos y cerramos antes»
+
+- **Por qué es mala idea, con fuente pública (para notas, no para pantalla):** reintentar a menudo contra un servicio ocupado le impide recuperarse y empeora el problema ([Retry Storm antipattern](https://learn.microsoft.com/azure/architecture/antipatterns/retry-storm/)). Un 503 puede indicar que el servicio no responderá a más intentos ([transient fault handling](https://learn.microsoft.com/azure/architecture/best-practices/transient-faults#general-guidelines)). Consultado el 10/12/2026. Hasta el 10/12 este caso se llamaba «El flujo que reintenta sin parar».
 
 - **Situación (borrador):** una acción del agente falla y se reintenta una y otra vez, por ejemplo al reabrir o escalar una incidencia. Nadie ha puesto un límite que el agente no pueda saltarse.
 - **Qué falta:** una regla fuera del modelo que diga «hasta aquí», y que ante la duda bloquee.
@@ -61,6 +65,15 @@ Para cada caso, Érika revisa tres cosas: si le ha pasado algo parecido, si camb
 - **Estado:** el bloqueo por evidencia ausente es real en local, con datos **sintéticos**. En la API desplegada, cada misión llega a Application Insights con su traceId (verificado el 9/12). La aprobación humana con Power Automate **no está implementada**.
 - **Escenario:** 04 · Evidencia ausente. La demo recorre también 01–03 sobre INC-2042.
 - **Érika completa:** ¿te lo han pedido alguna vez? ¿Qué entregaste?
+
+### Caso C · «El cambio de instrucciones que nadie revisó» → real, en #10
+
+- **Situación (real, entorno de desarrollo, 9/12):** en Evaluate de Copilot Studio, las instrucciones publicadas y las nuevas empatan a 4 de 5 en «Comparar significado». Pero con las publicadas, el agente **enviaba misiones que nadie le había pedido**. El número global no lo enseña; cada caso sí.
+- **Para qué sirve en la charla:** es la única anécdota real y la encontró la herramienta del producto, que es el terreno de Érika. Responde al «¿y a mí qué?» de quien publica agentes: retocar instrucciones sin una batería es publicar a ciegas.
+- **Qué aporta el repo:** la captura `evaluate-compare` y los CSV saneados en [`copilot-studio/evaluation/`](../copilot-studio/evaluation/README.md). Después, en #15: quien propone no aprueba, y la puerta de publicación.
+- **Estado:** Evaluate es real. La revisión humana está construida y publicada, y verificada solo en el panel de prueba; Teams con las dos cuentas queda para la prueba conjunta ([status](status.md)).
+- **No es una diapositiva nueva:** va en el pie de #10, en su nota y en la tarjeta de Érika.
+- **Érika completa:** ¿te ha pasado en un cliente? Si encaja, el método «Capability use» de Evaluate comprueba si el agente usó una herramienta concreta ([Learn](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-overview#capability-use)); no lo hemos probado en este repo.
 
 ## Lo que tienen en común (diapositiva puente)
 

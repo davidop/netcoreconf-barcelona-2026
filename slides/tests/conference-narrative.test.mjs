@@ -146,6 +146,26 @@ test('Los casos de Érika son borrador hasta que ella los valide y cada uno tien
   assert.match(onScreen(pages[15]), /datos sintéticos/)
 })
 
+test('Un solo hilo: los casos 1–4 son la misma incidencia INC-2042 y la pantalla no afirma identidades sin verificar', () => {
+  const pages = pagesOf(load('../slides.md'))
+  const flow = load('../components/UseCaseFlow.vue')
+  const onScreen = (page) => page.replace(/<!--[\s\S]*?-->/g, '')
+  const flowScreen = flow.replace(/<script[\s\S]*?<\/script>/, '')
+  // The thread: the business problem behind INC-2042 is visible where the cases start and in the request.
+  assert.match(onScreen(pages[3]), /INC-2042, pedidos que fallan a ratos \(503\)/)
+  assert.match(flowScreen, /Los pedidos fallan a ratos \(503\)/)
+  // Since 2026-12-10 the evaluation goes over A2A with one presenter's connection; whose identity it
+  // carries is unverified (docs/status.md), so the slide must not claim the token is the requester's.
+  assert.doesNotMatch(flowScreen, /token de quien pide/)
+  assert.doesNotMatch(flowScreen, />conector REST</)
+  // Case C: the real Evaluate finding (instructions that sent missions nobody asked for) is told on #10.
+  assert.match(onScreen(pages[9]), /enviaba misiones que nadie le había pedido/)
+  // #13 explains why eight retries is a bad idea and that the rule, not the model, decides.
+  assert.match(onScreen(pages[12]), /503/)
+  assert.match(onScreen(pages[12]), /no el agente ni el modelo/)
+  assert.match(pages[12], /Retry Storm antipattern/)
+})
+
 test('Demos y repositorio antes de «Gracias»; «Gracias» lleva el QR de valoración', () => {
   const pages = pagesOf(load('../slides.md'))
   const thanks = load('../components/ConferenceThanks.vue')
