@@ -13,7 +13,7 @@
 
 **Érika es experta en Copilot Studio, no principiante en su especialidad.** Interpreta a «la aprendiz» de la *ingeniería interna* de MerlinOps: plantea el caso de uso y la experiencia Copilot, define qué se debe delegar, qué evidencia funcional es útil, cómo evitar filtraciones y cuándo una mejora es aceptable para una empresa.
 
-**Érika ejecuta la demo en Slidev**: propone cada mejora y la lanza; en los actos 1 y 3 pulsa ▶ en el panel #8 y, desde el 9/12, en el acto 2 se la pide al agente de Copilot Studio con su propia conexión (respaldo: ▶ en #8). Nunca aprueba su propia propuesta. Son clics en la presentación: no tiene que memorizar ni ejecutar comandos de Terraform, .NET o SDK.
+**Érika ejecuta la demo en Slidev**: propone cada mejora y la lanza; en los actos 1 y 3 pulsa ▶ en el panel #12 y, desde el 9/12, en el acto 2 se la pide al agente de Copilot Studio con su propia conexión (respaldo: ▶ en #12). Nunca aprueba su propia propuesta. Son clics en la presentación: no tiene que memorizar ni ejecutar comandos de Terraform, .NET o SDK.
 
 **David interpreta a Merlín**: prepara el entorno (API y preflight), lee la evidencia, explica .NET 10/MAF, los cuatro Guardianes, la instrumentación, los Quality Gates, la política y el rollback, revela el `DENY` y toma el control solo para pasar a Replay. La conversación escénica es entre dos especialistas complementarios, no «maestro técnico frente a novata».
 
@@ -42,13 +42,13 @@ La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es
 
 | Momento | Pregunta de Érika (negocio + Copilot) | Caso que Érika lanza en Slidev | Evidencia actual (la lee David) |
 |---|---|---|---|
-| Acto 1 — ¿ha aprendido? | «Quiero menos pasos, la misma calidad y una justificación comprensible». | En Slidev #8: `incident-improvement`. | 9→4 llamadas **locales** (55,6 % de ese fixture), duraciones observadas localmente, 4/4 Guardianes, hashes y estado de revisión. **No autogeneración real**. |
-| Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #8: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
-| Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #8: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
+| Acto 1 — ¿ha aprendido? | «Quiero menos pasos, la misma calidad y una justificación comprensible». | En Slidev #12: `incident-improvement`. | 9→4 llamadas **locales** (55,6 % de ese fixture), duraciones observadas localmente, 4/4 Guardianes, hashes y estado de revisión. **No autogeneración real**. |
+| Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #12: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
+| Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #12: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
 
-**En modo A parcial**, solo el acto 2 empieza en el agente de Copilot Studio de Érika: envía los ocho reintentos y lee `DENY` → `BLOCKED`, con su propia conexión. La misión `PASS` → `AWAITING_HUMAN_REVIEW` del acto 1 se enseña como captura en #11. Las misiones del agente se evalúan en la API desplegada y las de #8 en la API local: son ejecuciones distintas del mismo motor y así se dice. Los actos 1 y 3 se hacen en #8. Si el agente falla, el acto 2 también se hace en #8.
+**En modo A parcial**, solo el acto 2 empieza en el agente de Copilot Studio de Érika: envía los ocho reintentos y lee `DENY` → `BLOCKED`, con su propia conexión. La misión `PASS` → `AWAITING_HUMAN_REVIEW` del acto 1 se enseña como captura en #15. Las misiones del agente se evalúan en la API desplegada y las de #12 en la API local: son ejecuciones distintas del mismo motor y así se dice. Los actos 1 y 3 se hacen en #12. Si el agente falla, el acto 2 también se hace en #12.
 
-El cuarto escenario `incident-missing-evidence` es una **reserva** para preguntas, no un cuarto acto. Slidev #7 es el **Replay** de emergencia; no alternar #7/#8 constantemente durante la historia.
+El cuarto escenario `incident-missing-evidence` es una **reserva** para preguntas, no un cuarto acto. Slidev #11 es el **Replay** de emergencia; no alternar #11/#12 constantemente durante la historia.
 
 ## El criterio para decir LIVE
 
@@ -70,14 +70,16 @@ Revisado el 9/12/2026 para seguir el ciclo de gobernanza de la sinopsis ([diseñ
 
 | Min | Escena | Érika | David |
 |---|---|---|---|
-| 0–5 | #1, #2, #3 | Problema empresarial y UX de Copilot | Personajes, metáfora de Merlín |
-| 5–8 | #4–#5 | Qué pediría al agente, delegación, datos y confianza | Guardianes, MAF, «¿razonar o workflow?» |
-| 8–11 | #6 | El ciclo; captura real de Evaluate | Captura real de Application Insights |
-| 11–20 | #8, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
-| 20–27 | Agente (modo A parcial) + #9, acto 2 | Pide ocho reintentos al agente con su conexión y luego el resultado | Anota el `traceId` (la telemetría tarda unos cinco minutos) y revela el DENY |
-| 27–33 | #8 + #10, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
-| 33–40 | #11 | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual («aquí no está construido»), puerta de publicación (último guardado y última publicación) |
-| 40–45 | #12 y #13 | Qué hacer el lunes; cierra con «usar → delegar → construir → automatizar → gobernar» | Qué hacer el lunes; reitera «PASS técnico ≠ aprobación», QR al repo |
+| 0–3 | #1, #2, #3 | Se presenta; propone, no aprueba | Personajes, metáfora de Merlín |
+| 3–8 | #4–#5, el problema | Sus casos de menos a más; las tres preguntas que comparten | Pregunta qué falta en cada caso |
+| 8–13 | #6–#9, la solución | Qué pediría al agente, delegación, datos y confianza; el recorrido desde Teams | Guardianes, MAF, arquitectura, «el modelo explica, la política decide» |
+| 13–15 | #10 | El ciclo; captura real de Evaluate | Captura real de Application Insights |
+| 15–22 | #12, acto 1 | Expone criterios de éxito y ejecuta v1/v2 | Lee qué ha mejorado; distingue medición local de coste cloud |
+| 22–28 | Agente (modo A parcial) + #13, acto 2 | Pide ocho reintentos al agente con su conexión y luego el resultado | Anota el `traceId` (la telemetría tarda unos cinco minutos) y revela el DENY |
+| 28–33 | #12 + #14, acto 3 | Pide recuperación ante degradación y lanza el rollback | Comprueba la restauración local y el SHA-256 |
+| 33–38 | #15 | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual («aquí no está construido»), puerta de publicación (último guardado y última publicación) |
+| 38–40 | #16 | Recuerda cada caso del principio | Lee el resultado de cada caso y lo que no ocurre |
+| 40–45 | #17, #18 y #19 | Qué hacer el lunes; cierra con «usar → delegar → construir → automatizar → gobernar» | Reitera «PASS técnico ≠ aprobación»; demos y QR al repo; QR de valoración |
 
 ## Checkpoints antes del sábado 12 de diciembre
 
@@ -100,4 +102,4 @@ Comprobada el 9/12/2026 en la ficha de ponente: título «El aprendiz de agente:
 3. Criterio para decidir cuándo dejar razonar al agente y cuándo convertir una secuencia en workflow.
 4. Supervisión humana, permisos, trazabilidad y versionado: evaluar una mejora, aprobar su publicación y volver atrás cuando falla.
 
-Cómo lo cubre la charla: punto 1 como «mejora supervisada inspirada en self-learning» (no se afirma self-learning nativo); punto 2 con capturas reales de Evaluate y Application Insights en #6 y el acto 2 en directo desde el agente; punto 3 en #5; punto 4 con DENY, rollback local y la aprobación contada tal cual en #11.
+Cómo lo cubre la charla: punto 1 como «mejora supervisada inspirada en self-learning» (no se afirma self-learning nativo); punto 2 con capturas reales de Evaluate y Application Insights en #10 y el acto 2 en directo desde el agente; punto 3 en #7; punto 4 con DENY, rollback local y la aprobación contada tal cual en #15.

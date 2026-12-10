@@ -28,7 +28,7 @@ test('La narrativa respeta las diez decisiones y el perfil público de Érika', 
   assert.match(slides, /Propone, mide y explica\. <strong>Las políticas ponen los límites\.<\/strong>/)
   assert.match(slides, /Nota para ponentes:.*El personaje representa eventos técnicos, no una IA infalible/)
   assert.doesNotMatch(slides, /<div class="tag-line">EL PERSONAJE REPRESENTA/)
-  // #6 is the governance cycle; Érika names the three acts over it (runbook).
+  // #10 is the governance cycle; Érika names the three acts over it (runbook).
   assert.match(slides, /Menos vueltas · Hasta aquí · Vuelta a terreno seguro/)
   assert.match(report, /Quien propone la mejora no la aprueba/)
   assert.match(report, /LOCAL · SIMULATED/)
@@ -58,49 +58,81 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
   // Stable gaps stay on screen; Érika's connection is a day-of fact, so it lives in the notes.
   assert.match(onScreen, /Pendiente:<\/b> medición de coste · eventos en directo · aprobación humana/)
   assert.doesNotMatch(onScreen, /conexión de Érika/)
-  // #7 replays a fixture written for the talk, never a recorded run (replay.json: SYNTHETIC_FIXTURE).
+  // #11 replays a fixture written for the talk, never a recorded run (replay.json: SYNTHETIC_FIXTURE).
   assert.doesNotMatch(onScreen, /ejecución grabada/)
   assert.match(onScreen, /Repetición de un escenario sintético preparado · no es una ejecución actual\./)
-  // Érika's three act titles label the act steps of the cycle on #6.
+  // Érika's three act titles label the act steps of the cycle on #10.
   assert.match(onScreen, /<span>Acto 1 <span class="loop-act-title">Menos vueltas<\/span><\/span>Evaluar/)
   assert.match(onScreen, /<span>Acto 2 <span class="loop-act-title">Hasta aquí<\/span><\/span>Reglas/)
   assert.match(onScreen, /<span>Acto 3 <span class="loop-act-title">Vuelta a terreno seguro<\/span><\/span>Volver atrás/)
 })
 
-// Pins the slide count: inserting a slide would renumber /7, /8, /9 and /13.
-// 26 separators for the 13 talk slides + 6 for the three Q&A appendix slides (#14–#16),
-// which sit after the thanks slide so no talk slide moves.
-const LAYOUT_SEPARATORS_BEFORE_CHANGE = 32
+// Pins the slide count: inserting a slide renumbers the runbook, the e2e specs and Érika's notes.
+// 38 separators for 19 slides (storytelling order, PR #83): problem (Érika's cases) →
+// solution → demo → each case answered → demos and repo → thanks with the feedback QR.
+const LAYOUT_SEPARATORS_BEFORE_CHANGE = 38
 
 // Splits slides.md at each per-slide frontmatter block; index 0 is the cover (#1).
 const pagesOf = (slides) => slides.split(/^---\r?\n(?:[\w-]+:.*\r?\n)+---\r?$/m)
 
-test('La numeración de la charla no cambia: el anexo va después de #13', () => {
+test('El hilo de la charla: problema → solución → demo → cada caso → demos → gracias', () => {
   const pages = pagesOf(load('../slides.md'))
-  assert.equal(pages.length, 16)
-  assert.match(pages[4], /# La arquitectura detrás del hechizo/)
-  assert.match(pages[6], /# Mission Control/)
-  assert.match(pages[7], /<IncidentImprovement/)
-  assert.match(pages[8], /# El escudo de la gobernanza/)
-  assert.match(pages[12], /<ConferenceThanks/)
-  for (const n of [13, 14, 15]) assert.match(pages[n], /^\s*# Anexo · /m, `#${n + 1} es un anexo`)
+  assert.equal(pages.length, 19)
+  assert.match(pages[3], /# Lo que me encuentro, de menos a más/)
+  assert.match(pages[4], /# Tres preguntas que el agente no responde solo/)
+  assert.match(pages[5], /# Presentamos a MerlinOps/)
+  assert.match(pages[6], /# La arquitectura detrás del hechizo/)
+  assert.match(pages[7], /# El modelo explica, la política decide/)
+  assert.match(pages[8], /# Una incidencia, de Teams a la traza/)
+  assert.match(pages[9], /# El ciclo/)
+  assert.match(pages[10], /# Mission Control/)
+  assert.match(pages[11], /<IncidentImprovement/)
+  assert.match(pages[12], /# El escudo de la gobernanza/)
+  assert.match(pages[15], /# Cada caso, su respuesta/)
+  assert.match(pages[16], /# Qué hacer el lunes/)
+  assert.match(pages[17], /# Pruébalo: demos y código/)
+  assert.match(pages[18], /<ConferenceThanks/)
+  // Nothing is left behind the thanks slide.
+  assert.doesNotMatch(load('../slides.md'), /# Anexo · /)
 })
 
-test('#5 y el anexo explican caso de uso, escenarios y porqué con iconos oficiales', () => {
+test('Los casos de Érika son borrador hasta que ella los valide y cada uno tiene respuesta', () => {
+  const pages = pagesOf(load('../slides.md'))
+  const onScreen = (page) => page.replace(/<!--[\s\S]*?-->/g, '')
+  // Draft cases: flagged in the notes, framed as typical cases on screen, never as named customers.
+  assert.match(pages[3], /<!-- BORRADOR \(docs\/storytelling-borrador\.md\)/)
+  assert.match(onScreen(pages[3]), /Casos tipo · en la demo, con datos sintéticos/)
+  assert.match(onScreen(pages[3]), /Copilot Studio lo resuelve solo/)
+  for (const n of [1, 2, 3, 4]) assert.match(pages[15], new RegExp(`<th scope="row">${n} · `), `El caso ${n} no tiene respuesta`)
+  for (const result of ['PASS → espera revisión', 'DENY → BLOCKED', 'Vuelta a v1 · LOCAL']) {
+    assert.ok(pages[15].includes(result), 'Falta el resultado ' + result)
+  }
+  assert.match(pages[15], /Ningún rollback en Azure/)
+  assert.match(onScreen(pages[15]), /datos sintéticos/)
+})
+
+test('Demos y repositorio antes de «Gracias»; «Gracias» lleva el QR de valoración', () => {
+  const pages = pagesOf(load('../slides.md'))
+  const thanks = load('../components/ConferenceThanks.vue')
+  assert.match(pages[17], /<RepoQr /)
+  assert.match(pages[17], /href="https:\/\/github\.com\/davidop\/netcoreconf-barcelona-2026"/)
+  assert.match(thanks, /conference\/feedback-qr\.png/)
+  assert.match(thanks, /alt="Código QR para valorar la sesión"/)
+  assert.doesNotMatch(thanks, /RepoQr/)
+  assert.ok(readFileSync(new URL('../public/conference/feedback-qr.png', import.meta.url)).length > 0)
+})
+
+test('#7 y la solución explican caso de uso, escenarios y porqué con iconos oficiales', () => {
   const slides = load('../slides.md')
   const pages = pagesOf(slides)
   const arch = load('../components/ArchDiagram.vue')
   const flow = load('../components/UseCaseFlow.vue')
   const icon = load('../components/ProductIcon.vue')
   const brand = load('../../assets/brand/README.md')
-  assert.match(pages[4], /<ArchDiagram><template #local>/)
-  assert.match(pages[13], /<UseCaseFlow \/>/)
-  assert.match(pages[14], /incident|INC-2042/)
-  for (const result of ['PASS → espera revisión', 'DENY → BLOCKED', 'Vuelta a v1 · LOCAL']) {
-    assert.ok(pages[14].includes(result), 'Falta el resultado ' + result)
-  }
-  assert.match(pages[14], /Ningún rollback en Azure/)
-  assert.match(pages[15], /Problema.*Decisión.*Consecuencia/s)
+  assert.match(pages[6], /<ArchDiagram><template #local>/)
+  assert.match(pages[8], /<UseCaseFlow \/>/)
+  assert.match(pages[15], /incident|INC-2042/)
+  assert.match(pages[7], /Problema.*Decisión.*Consecuencia/s)
   // Each icon used is allowed by ProductIcon and has its provenance recorded.
   const used = new Set([...(arch + flow).matchAll(/ProductIcon name="([a-z-]+)"/g)].map(m => m[1]))
   for (const name of used) {
@@ -114,7 +146,7 @@ test('#5 y el anexo explican caso de uso, escenarios y porqué con iconos oficia
   assert.match(flow, /<ol class="uc"/)
   assert.match(flow, /Datos sintéticos/)
   // No emoji stands in for a product icon any more.
-  assert.doesNotMatch(pages[4], /📈|💶|🧪|🛡️/)
+  assert.doesNotMatch(pages[6], /📈|💶|🧪|🛡️/)
 })
 
 test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
@@ -144,8 +176,8 @@ test('El runbook cubre mejora, DENY, reversión local y el Replay de contingenci
   for (const id of ['incident-improvement','incident-policy-block','incident-regression']) {
     assert.ok(script.includes(id), 'Falta el escenario ' + id)
   }
-  assert.match(script, /#7/)
-  assert.match(script, /#8/)
+  assert.match(script, /#11/)
+  assert.match(script, /#12/)
   assert.match(script, /SHA-256/)
   assert.match(script, /Application Insights/)
   assert.match(script, /traceId/)
@@ -169,7 +201,7 @@ test('El runbook cubre mejora, DENY, reversión local y el Replay de contingenci
   assert.doesNotMatch(load('../../docs/conference-mode.md'), /B\+/)
   assert.doesNotMatch(load('../../docs/conference-mode.md'), /los actos 1 y 2 empiezan en el agente/)
   assert.match(script, /no conectado|no presenta|no est[aá]|No es rollback de Azure/i)
-  assert.match(script, /Érika, presentación de los tres actos en #6/)
+  assert.match(script, /Érika, presentación de los tres actos en #10/)
   assert.match(script, /Anticipo hipotético antes de pulsar ▶ \(borrador; aún no se ha ejecutado la comparación ni se conoce el resultado\)/)
   assert.match(script, /«He reducido las llamadas\. ¿Ya puedo presumir\?»/)
   assert.match(script, /«Primero, las evidencias»/)
@@ -198,15 +230,19 @@ test('Seguimiento de la revisión final: textos coherentes con lo verificado', (
   // Synopsis point 1 is covered on screen, as conference-mode.md says.
   assert.match(onScreen, /inspirada en self-learning/)
   assert.match(mode, /«mejora supervisada inspirada en self-learning»/)
-  // #11 search has a path when Act 2 fell back to #8 or the traceId was not noted.
-  assert.match(script, /El acto 2 se hizo en #8/)
+  // #15 search has a path when Act 2 fell back to #12 or the traceId was not noted.
+  assert.match(script, /El acto 2 se hizo en #12/)
   assert.match(script, /No se anotó el `traceId`/)
-  // #12 belongs to one time slot only.
+  // «Qué hacer el lunes» (#17) belongs to the closing slot only.
   for (const doc of [script, mode]) {
-    assert.doesNotMatch(doc, /\| 33–40 \| #11[,–]? ?#12/)
-    assert.doesNotMatch(doc, /\| 33–40 \| #11–#12/)
+    assert.doesNotMatch(doc, /\| 33–38 \| #15[,–]? ?#17/)
+    assert.doesNotMatch(doc, /\| 33–38 \| #15–#17/)
   }
-  assert.doesNotMatch(script, /## Vuelta al ciclo \(33–40 min\) · #11–#12/)
+  assert.doesNotMatch(script, /## Vuelta al ciclo \(33–38 min\) · #15–#17/)
+  // The storytelling order is in the runbook: problem, solution, each case answered.
+  assert.match(script, /## El problema \(3–8 min\) · #4–#5/)
+  assert.match(script, /## La solución \(8–13 min\) · #6–#9/)
+  assert.match(script, /## Cada caso, su respuesta \(38–40 min\) · #16/)
   // The README matches docs/status.md: the dev-tenant integrations are connected.
   assert.doesNotMatch(readme, /integraciones cloud están deshabilitadas/)
   assert.doesNotMatch(readme, /\(roadmap\)/)

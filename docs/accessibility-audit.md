@@ -65,3 +65,24 @@ For every subsequent evaluation record date, commit, test environment, exact sco
 | 5 | Visual check at 1920 × 1080 and 1280 × 720, nothing past the footer rule or under the event logo | #5, #14–#16 | Pass after two layout fixes |
 
 **Not assessed:** screen-reader session on the new slides, contrast of the small labels over the template's gradient (manual), and projection on the venue projector.
+
+## Evaluation 2026-12-10 — storytelling order (19 slides, no appendix)
+
+- **Base commit:** `a646876` (`main`) plus the changes in branch `feat/storytelling-reorder`.
+- **Environment:** Windows 11, Playwright with Chromium and axe-core as in the previous run; built deck served with `vite preview`, synthetic data only, no local API running, no Azure access.
+- **Scope:** slides 1–19 with the same axe tags and reduced-motion emulation; portrait reading mode (390 × 844) on all 19 slides; new checks for #4, #5, #16, #18 and #19.
+- **Design choices for assistive technology:**
+  - The cases on #4 are an ordered list. The case number is `aria-hidden` because the order already carries it. The "configure → govern" scale under the list is decorative and is also stated in the slide title («de menos a más»).
+  - #16 is a table with `th scope` and a caption.
+  - #18 is a single link whose name includes the repository address. The QR inside it keeps its own alt text.
+  - The feedback QR on #19 has alt text and a text fallback if the image is missing.
+  - The new grids (`.cases`, `.gaps`, `.demos`) collapse to one column in portrait reading mode.
+
+| # | Check | Where | Result |
+| --- | --- | --- | --- |
+| 1 | axe, WCAG 2.2 A/AA tags | Slides 1–19 | No violations |
+| 2 | Portrait reading mode without sideways scroll | Slides 1–19 | Pass |
+| 3 | Feedback QR loads and has alt text; repository QR moved to #18 | #18, #19 | Pass |
+| 4 | Visual check at 1280 × 720, nothing past the footer rule | #4, #5, #16, #18, #19 | Pass after enlarging #4 and #5 |
+
+**Not assessed:** screen-reader session on the new slides, contrast of the small labels over the template's gradient (manual), and scanning the feedback QR with a phone from the back of the room.
