@@ -44,7 +44,7 @@ La charla demuestra tres actos sobre **una incidencia sintética**: v1 9→v2 4 
 
 **El aprendiz de agente** es una demo de ingeniería de agentes: **Érika** interpreta a la aprendiz y propone y ejecuta la optimización; **David** interpreta a Merlín y guía arquitectura, evidencias y gobernanza. **MerlinOps** coordina cuatro Guardianes —Telemetría, FinOps, Calidad y Gobernanza— y demuestra que **una recomendación de IA no equivale a autorización para ejecutar cambios**.
 
-La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (MAF)**: delegación paralela a cuatro ejecutores deterministas locales y evaluación de Quality Gates mediante código. Los datos son **sintéticos** y las integraciones cloud están deshabilitadas.
+La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (MAF)**: delegación paralela a cuatro ejecutores deterministas locales y evaluación de Quality Gates mediante código. Los datos son **sintéticos**. En el tenant de desarrollo, la API desplegada recibe misiones de un agente de Copilot Studio y usa un modelo de Microsoft Foundry solo para explicar cada decisión; la ejecución local no usa la nube. El estado verificado está en [docs/status.md](docs/status.md).
 
 > [!IMPORTANT]
 > **Community sample — not an official Microsoft repository.** Out of the box, this project does **not** deploy to Azure, call Foundry models or connect to Copilot Studio; the owner's partial LIVE setup in a development tenant is described below and in [docs/status.md](docs/status.md). It never authorizes real Teams approvals or performs real rollbacks. Public demo data is explicitly **SIMULATED** or **REPLAY**. Azure creation and modification remain prohibited without separate explicit authorization.
@@ -60,7 +60,7 @@ La implementación actual ejecuta un **grafo real de Microsoft Agent Framework (
 <td align="center"><img src="assets/brand/terraform.svg" alt="Terraform" height="42"/><br/><sub>Terraform (opt-in)</sub></td>
 </tr></table>
 
-**Microsoft Agent Framework** · **Copilot Studio (roadmap)** · **Microsoft Foundry (roadmap)** · **OpenTelemetry (roadmap)**
+**Microsoft Agent Framework** · **Copilot Studio** · **Microsoft Foundry** · **OpenTelemetry → Application Insights** (tenant de desarrollo)
 
 ## 🎯 Érika-first: MerlinOps improves its own incident workflow
 
@@ -85,7 +85,9 @@ The primary incident workflow now runs **real local MAF orchestration** with fou
 
 ## 🧱 Architecture at a glance
 
-![Current public Replay, local .NET MAF, and disabled future LIVE integration boundaries](assets/diagrams/architecture-overview.svg)
+![MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; human approval is not implemented](assets/diagrams/merlinops-stack.png)
+
+State on 2026-12-09: solid lines work today; the dotted line is NO IMPLEMENTADO. Labels are in Spanish; the [HTML version](assets/diagrams/merlinops-stack.html) carries a full text description. Where the diagram and [docs/status.md](docs/status.md) disagree, `status.md` wins.
 
 **Current working slice:** local .NET 10 API → MAF workflow graph → four deterministic Guardians → fail-closed YAML policy → SQLite snapshot → SSE/Replay in Slidev.
 

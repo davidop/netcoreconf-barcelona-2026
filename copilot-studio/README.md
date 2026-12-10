@@ -25,6 +25,7 @@ This directory describes **app-level declarative configuration**. It is NOT an A
 ## References
 - [Copilot Studio ALM with solutions, GitHub Actions and Power Platform pipelines](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/alm)
 - [Copilot Studio CLI preview, source-controlled agent definitions](https://learn.microsoft.com/en-us/microsoft-365/copilot-managed-runtime/developer/agents/cli/)
+- [Compatibility matrix: REST connector, A2A, Agents SDK client and harnesses](../docs/copilot-studio-compatibility.md)
 - [Official A2A external agents in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-to-agent)
 
 **Status (2026-12-09): the migrated agent "MerlinOps Aprendiz (Upgraded)" calls the hosted MerlinOps API through the REST fallback and is published to Teams + Microsoft 365 Copilot. Since 2026-12-09 Érika can also edit it and organisation-wide use access is on.** PASS and DENY missions were verified with one presenter's connection from the test pane, Microsoft 365 Copilot and Teams; Érika's connection is pending ([runbook](live-connection.md)). The decision is made by the deterministic policy on synthetic data; since 2026-12-09 the hosted API also asks a Foundry model to explain it, and the agent shows that explanation labelled as model-generated. The classic Mode B agent "MerlinOps · Aprendiz" was deleted on 2026-12-09 ([record](mode-b-agent.md)). No A2A delegation exists.

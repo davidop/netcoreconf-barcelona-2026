@@ -36,26 +36,26 @@ class: nc-official-slide
 layout: default
 ---
 
-# La aprendiz y Merlín: dos perspectivas.
+# La aprendiz propone. Merlín comprueba.
 
 <div class="duel">
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
-    <h2>¿Qué necesita un buen agente de Copilot?</h2>
-    <p>Caso de uso, delegación, experiencia, privacidad y criterios de aceptación.</p>
+    <h2>Del caso de uso al valor</h2>
+    <p>Caso de uso, experiencia, delegación y criterios de éxito.</p>
   </div>
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
-    <h2>¿Quién demuestra que la mejora es segura?</h2>
-    <p>Evidencia de .NET y MAF, Guardianes, telemetría, reglas fuera del modelo y vuelta atrás.</p>
+    <h2>Arquitectura bajo control</h2>
+    <p>Arquitectura, evidencias, políticas y recuperación.</p>
   </div>
 </div>
 
-<div class="slide-caption">Ella propone la mejora; él pide las pruebas.</div>
+<div class="slide-caption"><strong>Yo propongo el hechizo. Merlín pide las pruebas.</strong></div>
 
-<SpeakerCue erika="define la experiencia Copilot y lanza las mejoras" david="controla MAF y las reglas" />
+<SpeakerCue erika="propone el caso de uso y los criterios de éxito" david="explica la arquitectura y comprueba las evidencias" />
 
-<!-- Diálogo alternado. Érika es especialista en M365 Copilot y Copilot Studio: propone cada mejora y la ejecuta. «Aprendiz» se refiere al motor de ingeniería de MerlinOps, no a Copilot Studio; que se note por lo que cuenta y hace, no decirlo. El público no interactúa con la infraestructura. -->
+<!-- Nota para ponentes: diálogo alternado. «Aprendiz» se refiere al motor de ingeniería de MerlinOps; Érika es experta en M365 Copilot y Copilot Studio: propone cada mejora y la ejecuta. Que se note por lo que cuenta y hace, no decirlo. El público no interactúa con la infraestructura. -->
 
 ---
 layout: default
@@ -65,16 +65,21 @@ layout: default
 
 <div class="mascot-layout">
   <MerlinOps3D status="planning" />
-  <div>
-    <h2>Un aprendiz. Cuatro guardianes.</h2>
-    <p>El supervisor coordina especialistas en telemetría, FinOps, calidad y gobernanza.</p>
-    <p><strong>No decide por encima de las políticas.</strong> Propone, mide, explica y pide aprobación.</p>
+  <div class="guardian-content">
+    <h2>Cuatro preguntas. Una política.</h2>
+    <ul class="guardian-grid">
+      <li><strong>Telemetría</strong><span>«Enséñame las trazas».</span></li>
+      <li><strong>FinOps</strong><span>«¿Cuánto cuesta?».</span></li>
+      <li><strong>Calidad</strong><span>«¿Sigue funcionando?».</span></li>
+      <li><strong>Gobernanza</strong><span>«¿Quién lo autoriza?».</span></li>
+    </ul>
+    <p class="guardian-principle">Propone, mide y explica. <strong>Las políticas ponen los límites.</strong></p>
   </div>
 </div>
 
-<SpeakerCue erika="define la misión de Copilot" david="presenta a los Guardianes" />
+<SpeakerCue erika="propone la misión y los criterios" david="explica el motor y sus límites" />
 
-<!-- El personaje representa eventos técnicos del motor, no una IA infalible. -->
+<!-- Nota para ponentes: los Guardianes son recursos narrativos; no atribuirles capacidades autónomas ni mediciones de coste no implementadas. El personaje representa eventos técnicos, no una IA infalible. -->
 
 ---
 layout: default
@@ -86,12 +91,12 @@ layout: default
 <div class="architecture">
   <div class="arch-node high"><span class="arch-title"><ProductIcon name="microsoft-copilot-studio" :size="22" />Microsoft Copilot Studio · Entrada</span><br><small>Agente en Teams y Microsoft 365 Copilot · conector con Entra</small></div>
   <div class="arch-arrow">↓ misión de incidencias</div>
-  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos</small></div>
+  <div class="arch-node accent">MerlinOps · Microsoft Agent Framework · .NET 10<br><small>Reglas y workflows v1/v2 · datos sintéticos · trazas en Application Insights (API desplegada)</small></div>
   <div class="arch-grid">
     <div>📈 Telemetry</div><div>💶 FinOps</div><div>🧪 Quality</div><div>🛡️ Governance</div>
   </div>
   <div class="arch-node"><span class="arch-title"><ProductIcon name="microsoft-foundry" :size="22" />Microsoft Foundry</span><br><small>gpt-5-mini explica la decisión · no decide</small></div>
-  <div class="arch-arrow">↓ trazas en Application Insights</div>
+  <div class="arch-arrow">↓ eventos de la API local o Replay</div>
   <div class="arch-node high">Slidev · Mission Control<br><small>Comparación, auditoría, gobernanza · SIMULATED / REPLAY</small></div>
 </div>
 <div class="reason-box">
@@ -103,7 +108,7 @@ layout: default
 </div>
 </div>
 
-<p class="footnote"><b>Pendiente:</b> conexión de Érika · medición de coste · eventos en directo · aprobación humana.</p>
+<p class="footnote"><b>Pendiente:</b> medición de coste · eventos en directo · aprobación humana.</p>
 
 <SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
 
@@ -118,12 +123,12 @@ layout: default
 <ol class="loop">
   <li>Medir</li>
   <li>Proponer</li>
-  <li class="loop-act"><span>Acto 1</span>Evaluar</li>
-  <li class="loop-act"><span>Acto 2</span>Reglas</li>
+  <li class="loop-act"><span>Acto 1 <span class="loop-act-title">Menos vueltas</span></span>Evaluar</li>
+  <li class="loop-act"><span>Acto 2 <span class="loop-act-title">Hasta aquí</span></span>Reglas</li>
   <li>Aprobar</li>
   <li>Publicar</li>
   <li>Vigilar</li>
-  <li class="loop-act"><span>Acto 3</span>Volver atrás</li>
+  <li class="loop-act"><span>Acto 3 <span class="loop-act-title">Vuelta a terreno seguro</span></span>Volver atrás</li>
 </ol>
 
 <div class="loop-captures">
@@ -131,11 +136,11 @@ layout: default
   <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
 </div>
 
-<div class="slide-caption">Mejora supervisada · datos sintéticos</div>
+<div class="slide-caption">Mejora supervisada inspirada en self-learning · datos sintéticos</div>
 
-<SpeakerCue erika="enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
+<SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
 
-<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta la captura de Evaluate: instrucciones publicadas (v1) frente a borrador (v2), sin publicar. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Érika presenta la captura de Evaluate: el texto de las instrucciones publicadas (v1) frente al borrador (v2); las dos ejecuciones se hicieron sobre el borrador y no se publicó nada. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default
@@ -143,7 +148,7 @@ layout: default
 
 # Mission Control
 
-<div class="demo-context">Repetición de una ejecución grabada · datos sintéticos.</div>
+<div class="demo-context">Repetición de un escenario sintético preparado · no es una ejecución actual.</div>
 
 <MissionControl />
 
@@ -214,12 +219,12 @@ layout: default
   <div><b>La puerta real: publicar</b><CaptureFrame id="publish-history" /></div>
 </div>
 
-<p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. No incluida en esta demo.</p>
+<p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.</p>
 <p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
 
 <SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
 
-<!-- David busca primero en Application Insights, por su traceId, la misión DENY del acto 2 (la ingesta tarda unos cinco minutos; si sale vacía, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Historial de publicación: publicación existente del 9/12, sin publicar de nuevo. -->
+<!-- David busca primero la misión DENY del acto 2 con la consulta guardada de Logs y su traceId, sin abrir «Transacción completa» (la ingesta tarda unos cinco minutos; si sale vacía, o si el acto 2 se hizo en #8, captura appinsights-deny). La misión PASS queda en AWAITING_HUMAN_REVIEW: el sistema se detiene y una persona decide. La aprobación no está implementada; no simularla como real. Puerta de publicación: publicación existente del 9/12, sin publicar de nuevo. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no prometerla. -->
 
 ---
 layout: default

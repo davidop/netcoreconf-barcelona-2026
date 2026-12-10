@@ -46,6 +46,8 @@ Terminal C, desde la raíz:
 ./tools/conference-preflight.ps1 -ExerciseLocal
 ```
 
+**Proyección sin botones (con la vista de presentador).** Si se proyecta con la vista de presentador de Slidev (`/presenter/N` en el portátil y la diapositiva en el proyector, en el **mismo navegador**), los paneles de Mission Control y de la comparación v1/v2 se ven en el proyector **sin controles** y reflejan lo que se hace en la vista de presentador: replay, eventos SSE, resultado y errores. Por eso Érika pulsa ▶ en la **vista de presentador**, no en el proyector. Si se cierra la vista de presentador, en unos 3 s vuelven los controles a la proyección. **Con la pantalla duplicada** (sin vista de presentador) no cambia nada: los controles siguen en la diapositiva. La sincronización es local (`BroadcastChannel`, mismo origen); si las dos ventanas están en navegadores distintos no se sincronizan y la proyección conserva sus controles. No es un control de acceso: quien decide sigue siendo la API.
+
 La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` hace peticiones únicamente a `localhost:5080` y ejercita tres **casos sintéticos**. **No consulta Azure**, no valida despliegues Foundry ni prueba que Copilot Studio esté conectado.
 
 **Solo para el modo A parcial (acto 2 en el agente):**
@@ -54,6 +56,20 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 - **Érika** abre el agente en Teams o en Microsoft 365 Copilot con su propia cuenta, empieza un chat nuevo y comprueba que el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps». El buscador de Teams **no** encuentra el agente porque está compartido solo con los ponentes: la primera vez se abre con el enlace que le pasa David (o con «Ver en Teams» desde Copilot Studio).
 - **Érika** hace una misión de prueba antes de salir a escena. Así se confirma que su conexión sigue válida y no aparece el inicio de sesión del conector delante del público.
 - **David** deja Application Insights en una ventana aparte en **pantalla completa** (F11 o ventana de aplicación, sin barra de direcciones): la URL del portal lleva el dominio del tenant y el GUID de la suscripción. Ocultar el menú de cuenta y ampliar solo el panel de resultados antes de proyectar.
+- **David** deja preparada en **Logs** de Application Insights esta consulta, guardada como «MerlinOps · misión por traceId», con el intervalo «Últimas 24 horas». Muestra solo los campos de la misión. En escena, **no abrir «Transacción completa»**: enseña el host de la API y el endpoint de Foundry, que la captura `appinsights-deny` no muestra, y la charla se graba.
+
+  ```kusto
+  dependencies
+  | where operation_Id == "<traceId>" and name == "merlinops.mission.evaluate"
+  | project timestamp,
+      scenario   = tostring(customDimensions["merlinops.scenario"]),
+      provenance = tostring(customDimensions["merlinops.data_provenance"]),
+      decision   = tostring(customDimensions["merlinops.decision"]),
+      reason     = tostring(customDimensions["merlinops.decision_reason"]),
+      outcome    = tostring(customDimensions["merlinops.outcome"])
+  ```
+
+  Comprobada el 10/12 (solo lectura) con la misión DENY de la captura: devuelve `incident-policy-block`, `LOCAL_SYNTHETIC`, `DENY`, `INCIDENT_RETRY_LIMIT`, `BLOCKED`. El `traceId` que devuelve el agente es el `operation_Id`.
 - Comprobar que no queda ninguna misión en curso: la API acepta una a la vez y responde 429 hasta 60 s.
 - Si algo de esto falla, el acto 2 se hace en #8 (modo C) sin intentar reparar nada en la nube durante la charla.
 
@@ -70,25 +86,27 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, apertura en #3 (borrador, 30–45 s):**
 
-> «Llevo tiempo ayudando a empresas a adoptar Microsoft 365 Copilot y a crear agentes en Copilot Studio. Y siempre llega la misma pregunta: el agente funciona, pero ¿cómo sé que lo que cambia, lo cambia a mejor? Hoy vengo como aprendiz: no de Copilot Studio, sino del motor que hay detrás. Y mi maestro es muy exigente».
+> «En M365 Copilot y Copilot Studio, el caso de uso y la experiencia van primero. Yo propongo qué delegar y cómo sabremos si mejora; Merlín me enseña el motor y pide las pruebas. Hoy venimos a comprobarlo juntos».
 
-**David:** se presenta como Merlín y explica las reglas de la magia.
+**David:** se presenta como Merlín y explica arquitectura, evidencias, políticas y recuperación.
 
-**Érika, Copilot Studio y delegación en #4–#6 (borrador, 30–45 s):**
+**Érika, Copilot Studio y delegación en #4–#5 (borrador, 30–45 s):**
 
-> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Lo que quiero ahora es delegar: que una incidencia pase a un motor que la resuelva con menos pasos. Pero pongo tres condiciones: que no pierda calidad, que no toque datos que no debe y que me explique qué ha hecho».
+> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Aquí propongo delegar una incidencia y comprobarla con las mismas evidencias: comparar versiones, bloquear lo que supera la política y demostrar cómo volver a la versión local anterior».
 
 **Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps con mi identidad. Los datos son sintéticos, y quien decide no es mi agente».
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
-**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
+**David:** explica el motor MAF, las evidencias, la política y la recuperación local, y las fronteras LIVE/LOCAL. Los nombres de los Guardianes son recursos narrativos, no promesas de agentes de IA ni de medición de costes. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
 
 ## El ciclo (8–11 min) · #6
 
-**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas contra la versión publicada y contra el borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
+**Érika, presentación de los tres actos en #6 (borrador):** «Primero comparamos v1 y v2 con las mismas evidencias; después bloqueamos la propuesta que supera el límite de reintentos; y, si la versión nueva falla, demostramos la restauración local».
 
-**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y qué acto enseña cada uno.
+**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas con las instrucciones publicadas y con las del borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
+
+**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y dónde encaja cada acto.
 
 ## Acto 1 — ¿mejora realmente? (11–20 min) · `incident-improvement`
 
@@ -97,6 +115,12 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
 
 **En el modo A parcial, el acto 1 no pasa por el agente:** la misión `PASS` → `AWAITING_HUMAN_REVIEW` se enseña como captura (`mission-pass-review`) en la vuelta al ciclo (#11). Así solo hay una misión en directo y no se arriesga la ventana de 60 s antes del acto 2.
+
+**Anticipo hipotético antes de pulsar ▶ (borrador; aún no se ha ejecutado la comparación ni se conoce el resultado):**
+
+- **Érika:** «He reducido las llamadas. ¿Ya puedo presumir?».
+- **David:** «Primero, las evidencias».
+- **Érika:** «Merlín no firma ni un hechizo sin documentación».
 
 **Érika:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**.
 
@@ -117,10 +141,10 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 **Solo en el modo A parcial** (si no, directamente el respaldo de #8). Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/live-connection.md):
 
 1. **Érika, con su conexión (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042». El agente llama a `SubmitMission` y responde que la misión queda **pendiente de evaluación**: todavía no hay decisión.
-2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide**; si no, David busca en #11 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
+2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide** (el 9/12 lo hizo en el panel de prueba con la versión publicada, en una misión PASS); si no, David busca en #11 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
 3. **David** lee esos campos en pantalla. La decisión la ha tomado la política del backend, no el agente de Érika ni el modelo. Si la explicación cita una reducción del 55,6 %, es la del caso de prueba sintético, no un ahorro medido.
 
-**David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #6 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#11, minuto 33)**, cuando ya ha pasado ese tiempo: petición, span `merlinops.mission.evaluate`, decisión `DENY`, `LOCAL_SYNTHETIC`. Sin usuario ni correlación en las etiquetas.
+**David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #6 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#11, minuto 33)**, cuando ya ha pasado ese tiempo, con la consulta guardada: escenario, `LOCAL_SYNTHETIC`, decisión `DENY`, motivo y resultado `BLOCKED`. Sin usuario ni correlación en las etiquetas, y sin abrir «Transacción completa».
 
 **Si falla el directo, pasar a #8 sin discutirlo en escena:**
 
@@ -133,6 +157,8 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 | 409 (correlación reutilizada) o devuelve una misión del ensayo | Pedir una evaluación nueva; si vuelve la del ensayo, decirlo y usar el respaldo de #8. |
 | Sin red o el agente no responde | Mismo respaldo de #8. Decirlo: «Os lo enseño en local; es la misma regla». |
 | La búsqueda en Application Insights sale vacía en #11 | La ingesta aún no ha llegado: enseñar la captura `appinsights-deny` y decirlo. |
+| El acto 2 se hizo en #8 | No hay `traceId` que buscar: en #11, saltar la búsqueda y enseñar la captura `appinsights-deny`. |
+| No se anotó el `traceId` | No buscar por la hora: en esa ventana puede estar la misión de prueba de Érika y alguna que el agente envíe sin que se la pidan. Enseñar la captura `appinsights-deny`. |
 
 **Érika, ante el DENY (borrador):** «Y no lo ha bloqueado otro agente opinando: lo ha bloqueado una regla. Eso es lo que le explicaría a un responsable de seguridad».
 
@@ -154,19 +180,19 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Cuarto escenario opcional**, solo para preguntas o ampliación: `incident-missing-evidence` → `DENY` por falta de traza.
 
-## Vuelta al ciclo (33–40 min) · #11–#12
+## Vuelta al ciclo (33–40 min) · #11
 
 **Érika, en #11 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
 
-**David:** primero busca en Application Insights, por su `traceId`, la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura del historial de publicación: la puerta real de Copilot Studio antes de que un cambio llegue a los usuarios.
+**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. No hemos encontrado una lista de versiones publicadas en esta versión de Copilot Studio: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 
 > «¿Qué gana una organización con esto? Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás. Y qué no es aceptable: que el agente apruebe sus propios cambios o que nos enseñe ahorros que nadie ha medido».
 
-**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide.
-
 ## Cierre (40–45 min) · #12–#13
+
+**David, en #12:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide.
 
 **Érika, cierre en #12 (borrador, 20–30 s):**
 
@@ -178,14 +204,14 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 | Min | Contenido | Érika | David |
 |---|---|---|---|
-| 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
-| 5–8 | #4–#5 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, «¿razonar o workflow?» |
-| 8–11 | #6 | El ciclo; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
+| 0–5 | #1, #2, #3 | Caso de uso, experiencia y criterios de éxito | Arquitectura, evidencias, políticas y recuperación |
+| 5–8 | #4–#5 | Propone qué delegar y cómo comprobarlo | Explica el motor, la política y la recuperación local; «¿razonar o workflow?» |
+| 8–11 | #6 | Presenta los tres actos; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
 | 11–20 | #8 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local |
 | 20–27 | Agente (modo A parcial) + #9 (respaldo #8) | Pide ocho reintentos al agente en directo y luego el resultado | Anota el `traceId`, avisa del retraso de unos cinco minutos y revela el DENY |
 | 27–33 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba que la huella coincide (SHA-256) |
-| 33–40 | #11, #12 (Replay #7 solo si conviene) | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual; publicación; qué hacer el lunes |
-| 40–45 | #12, #13 | Cierre: usar → delegar → construir → automatizar → gobernar | PASS no autoriza cambios, QR y repo |
+| 33–40 | #11 (Replay #7 solo si conviene) | ¿Quién aprueba? Valor para la organización | Busca en Application Insights la misión del acto 2; aprobación contada tal cual; publicación |
+| 40–45 | #12, #13 | Qué hacer el lunes; cierre: usar → delegar → construir → automatizar → gobernar | Qué hacer el lunes; PASS no autoriza cambios, QR y repo |
 
 ## Modos de puesta en escena
 

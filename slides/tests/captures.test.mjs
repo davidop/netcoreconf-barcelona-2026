@@ -20,11 +20,19 @@ test('Cada captura declarada es real o está marcada como pendiente', () => {
   }
 })
 
-test('CaptureFrame etiqueta las capturas y respeta la base de Pages', () => {
+test('CaptureFrame etiqueta las capturas y respeta la base de Pages', async () => {
   const vue = load('../components/CaptureFrame.vue')
   assert.match(vue, /Captura real · entorno de desarrollo · datos sintéticos/)
   assert.match(vue, /CAPTURA PENDIENTE/)
-  assert.match(vue, /import\.meta\.env\.BASE_URL/)
+  // A real capture that fails to load is not 'pending': it says so.
+  assert.match(vue, /CAPTURA NO DISPONIBLE/)
+  // The image URL is built from the Pages base path in code, not mentioned in a comment.
+  const code = vue.replace(/\/\/.*$/gm, '').replace(/<!--[\s\S]*?-->/g, '')
+  assert.match(code, /captureSrc\(import\.meta\.env\.BASE_URL, capture\.value\.file\)/)
+  const { captureSrc } = await import('../components/capture-src.mjs')
+  assert.equal(captureSrc('/netcoreconf-barcelona-2026/', 'captures/a.png'), '/netcoreconf-barcelona-2026/captures/a.png')
+  assert.equal(captureSrc('/', 'captures/a.png'), '/captures/a.png')
+  assert.equal(captureSrc('/base', 'captures/a.png'), '/base/captures/a.png')
 })
 
 test('La comparación de Evaluate es una captura real y lo dice', () => {
@@ -33,4 +41,38 @@ test('La comparación de Evaluate es una captura real y lo dice', () => {
   assert.match(c.alt, /v1/)
   assert.match(c.alt, /v2/)
   assert.match(c.alt, /Comparar significado/)
+  // The crop shows one case per version; the 4-of-5 total is not in the image and the alt says so.
+  assert.match(c.alt, /un mismo caso/)
+  // Quote the grader's labels exactly as the image shows them, and say both runs used the draft.
+  assert.match(c.alt, /«Erróneo»/)
+  assert.match(c.alt, /«Aprobado»/)
+  assert.match(c.alt, /las dos ejecuciones se hicieron sobre el borrador/)
+  assert.match(c.alt, /4 de 5.*no aparece en la imagen/)
+})
+
+test('Application Insights y la misión PASS son capturas reales y lo dicen', () => {
+  const all = JSON.parse(load('../data/captures.json'))
+  const deny = all.find(x => x.id === 'appinsights-deny')
+  const pass = all.find(x => x.id === 'mission-pass-review')
+  assert.equal(deny.status, 'captured')
+  assert.match(deny.alt, /DENY/)
+  assert.match(deny.alt, /BLOCKED/)
+  assert.match(deny.alt, /LOCAL_SYNTHETIC/)
+  assert.match(deny.alt, /INCIDENT_RETRY_LIMIT/)
+  // Cropped to the span's Custom Properties: no host rows left to hide.
+  assert.match(deny.alt, /propiedades del span merlinops\.mission\.evaluate/)
+  assert.doesNotMatch(deny.alt, /ocult/)
+  assert.equal(pass.status, 'captured')
+  assert.match(pass.alt, /AWAITING_HUMAN_REVIEW/)
+  assert.match(pass.alt, /NOT_REQUESTED/)
+  assert.match(pass.alt, /generada por el modelo/)
+})
+
+test('La puerta de publicación es una captura real y no presume de historial', () => {
+  const c = JSON.parse(load('../data/captures.json')).find(x => x.id === 'publish-history')
+  assert.equal(c.status, 'captured')
+  assert.match(c.alt, /Última publicación: 17:25/)
+  assert.match(c.alt, /Último guardado: 19:40/)
+  // The alt describes the image only; the missing version list is an observation in the notes.
+  assert.doesNotMatch(c.alt, /lista de versiones/)
 })

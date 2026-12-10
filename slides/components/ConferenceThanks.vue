@@ -15,7 +15,7 @@ onMounted(() => { const probe = new Image(); probe.onerror = () => { missing.val
     <div class="nc-thanks__links">
       <span class="nc-thanks__speaker"><SpeakerAvatar who="erika" :size="40" />Érika Cepeda</span>
       <span class="nc-thanks__speaker"><SpeakerAvatar who="david" :size="40" />David Oliva</span>
-      <a class="nc-thanks__repo" :href="repo" target="_blank" rel="noopener noreferrer" aria-label="Abrir repositorio público MerlinOps en GitHub">
+      <a class="nc-thanks__repo" :href="repo" target="_blank" rel="noopener noreferrer">
         <span class="nc-thanks__repo-label"><b>GitHub</b><small>Escanea para explorar la demo</small><span>github.com/davidop/netcoreconf-barcelona-2026</span></span>
         <RepoQr :size="92" />
       </a>

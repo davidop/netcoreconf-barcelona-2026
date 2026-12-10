@@ -1,0 +1,50 @@
+# Copilot Studio ↔ MerlinOps compatibility matrix
+
+[← Copilot Studio integration design](copilot-studio-integration-design.md) · [Connector runbook](../copilot-studio/live-connection.md) · [Live hosting](live-hosting.md) · [Threat model](threat-model.md) · issue #3
+
+What this repository has **verified** against each way of connecting Copilot Studio and MerlinOps, and what Microsoft **documents** but nobody has tested here. Microsoft facts come from Microsoft Learn, retrieved on **2026-12-10**. Most pages carry no date, so preview and GA labels are as read that day. Evidence for verified rows is in this repository. A row is VERIFIED only when a call ran end to end in the owner's development environment and the result is recorded.
+
+## Naming: "GitHub Copilot harness"
+
+Issue #3 and [decision 50](decisions.md) talk about a "GitHub Copilot harness". Microsoft Learn now names Copilot Studio's runtimes the **standard harness**, the **Microsoft Copilot harness** and the **Customer Conversation harness** ([harnesses overview](https://learn.microsoft.com/microsoft-copilot-studio/harnesses-overview)). Learn still uses the old name in several places:
+
+- the anchor `#comparison-of-features-standard-vs-github-copilot-harnesses` on the [feature comparison](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/overview);
+- the cost-management article path `manage-usage-github-copilot-harness`;
+- the "GH agents only" notes for Skills and Memory in that comparison.
+
+So "GitHub Copilot harness" is read here as the **former name of the Microsoft Copilot harness**. That is an inference from those leftovers; Learn does not state the rename. It has nothing to do with GitHub Copilot, the coding assistant, which no row below uses.
+
+## Matrix
+
+Status values: **VERIFIED** (end to end, evidence linked), **BUILT, NOT CONNECTED** (code exists, no Copilot Studio call), **DOCUMENTED, UNTESTED** (Microsoft says it works; nothing here), **NOT SUPPORTED** (Microsoft says no), **OUT OF SCOPE**.
+
+| # | Path | Direction | Standard harness (Learn) | Microsoft Copilot harness (Learn) | MerlinOps status | Evidence / version | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Custom connector (REST tool), Entra OAuth, end-user credentials** | Copilot Studio → MerlinOps API | Supported (Tools → Connectors) | Supported (Tools → Connectors) | **VERIFIED** with David's connection from the test pane, Microsoft 365 Copilot and Teams; PASS and DENY | Connector Swagger 2.0, contract **0.3.1** (`copilot-studio/connector/`, `contracts/copilot-delegation.openapi.yaml`); `ConnectorDefinitionTests` (9 tests); [runbook](../copilot-studio/live-connection.md); [hosting](live-hosting.md) | The path the talk uses. Érika's own connection and the 403 check are still pending ([status](status.md)). The harness of the demo agent is not recorded (see open questions); the row holds for either, per Learn. |
+| 2 | **A2A connected agent** (Copilot Studio calls a remote A2A agent) | Copilot Studio → MerlinOps | Supported. Classic page: enter the **endpoint URL**; card expected at `/.well-known/agent.json`; auth None, API key or OAuth 2.0 ([classic](https://learn.microsoft.com/microsoft-copilot-studio/add-agent-agent-to-agent)) | Supported. Enter the **agent card URL**, typically `/.well-known/agent-card.json`; auth None, API key or OAuth 2.0; a per-connector redirect URI must be registered first ([new experience](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/add-agent-to-agent)) | **DOCUMENTED, UNTESTED.** MerlinOps has no A2A endpoint or agent card | Preferred route in the [design](copilot-studio-integration-design.md) and `preferred: A2A_AUTHENTICATED_AND_VALIDATED` in `copilot-studio/agent.spec.yaml`. MAF A2A hosting packages are prerelease ([opportunities](feature-opportunities-2026-12.md)) | Serve both card paths. Learn says the payload carries the **full chat history**, not just the last message: review privacy and logging before enabling. Uses custom connector infrastructure, so DLP applies. |
+| 3 | **M365 Agents SDK agent as a connected agent** | Copilot Studio → SDK agent | Supported | Supported | **OUT OF SCOPE.** MerlinOps is a MAF service, not an Agents SDK agent | [feature comparison](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/overview) | Would add a second agent host for no gain over rows 1–2. |
+| 4 | **M365 Agents SDK Copilot Studio client** (`CopilotClient`, .NET/JS/Python) | App → Copilot Studio agent | Supported | **Not yet officially supported**: "you can only use the Copilot Studio client library with Copilot Studio agents created by using the standard harness" ([integrate with Copilot Studio](https://learn.microsoft.com/microsoft-365/agents-sdk/integrate-with-mcs)) | **DOCUMENTED, UNTESTED.** Not built | — | This is the compatibility question in issue #3. If the demo agent runs on the Microsoft Copilot harness (formerly "GitHub Copilot"), the SDK client is **not supported** for it today. A test needs a client app registration and a call against the live agent: owner confirmation first. |
+| 5 | **MCP server as a tool** | Copilot Studio → MCP server | Supported | Supported | **OUT OF SCOPE.** MerlinOps exposes no MCP server | [MCP in Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-existing-server-to-agent) | Rows 1–2 already cover the boundary. |
+| 6 | **Publish the agent as an A2A or MCP server** (channels) | Clients → Copilot Studio agent | — | **Preview**, early release cycle environments only; Entra on behalf of the signed-in user ([channels](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/publication-channels-mcp-agent-to-agent)) | **OUT OF SCOPE** | — | Exposes the agent outward; it does not let the agent call MerlinOps. Not to be confused with row 2. |
+| 7 | **Channels: Microsoft 365 Copilot and Teams** | Users → agent | Supported | Supported | **VERIFIED** (David's account, PASS and DENY, with the `gpt-5-mini` explanation) | [status](status.md), [hosting](live-hosting.md#foundry-enabled-in-the-hosted-app-2026-12-09) | Teams search does not find the agent because it is shared only with the presenters; Microsoft 365 Copilot does not show the greeting. |
+| 8 | **Agent authentication: manual / custom** | Users → agent | Supported | **Not supported** (Entra ID and none only) | Not used (the agent uses Entra) | [feature comparison](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/overview) | Relevant only if the agent is ever moved between harnesses. |
+
+## What "compatibility" does and does not mean here
+
+- Row 1 proves that a published Copilot Studio agent can delegate a mission to the MerlinOps API with each presenter's identity. It does **not** prove A2A, the Agents SDK client or any harness-specific feature.
+- No row makes Copilot Studio an approver. The API decides with its deterministic policy, and `humanApproval` stays `NOT_REQUESTED` ([threat model](threat-model.md), E1).
+- Every change in Copilot Studio, Entra or Azure that a row needs (a new connection, an A2A connector, a client app registration, a redirect URI) needs the owner's confirmation for that action ([AGENTS.md](../AGENTS.md)).
+
+## Open questions
+
+1. **Which harness does "MerlinOps Aprendiz (Upgraded)" run on?** The repo records only "generative orchestration" ([runbook](../copilot-studio/live-connection.md)). The name suggests the standard-to-Microsoft Copilot harness upgrade, but that is not checked. A read-only look at the agent in Copilot Studio answers it. It decides row 4 and which A2A page (row 2) applies.
+2. Does the Copilot Studio custom connector accept OpenAPI 3.1, or must the contract stay on 3.0.3 / Swagger 2.0? Untested; the repo ships Swagger 2.0.
+3. For row 2: which card path does the wizard in the demo environment actually request? Untested.
+
+## How to move a row forward
+
+| Row | Next step | Needs owner confirmation |
+| --- | --- | --- |
+| 1 | Érika creates her connection; run the 403 check with an account outside the allow-list | Yes (connection) |
+| 2 | Add an A2A endpoint and agent card to the API over the same delegation core, with tests; then connect it from the agent in the dev environment | Code: no. Connection and redirect URI: yes |
+| 4 | Answer open question 1. Only if the agent is on the standard harness, write a minimal `CopilotClient` console against it | Yes (client app registration, live call) |
