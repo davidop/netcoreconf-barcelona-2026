@@ -45,7 +45,7 @@ typography:
     fontWeight: 700
   cover-title:
     fontFamily: "Poppins, Segoe UI, Arial, sans-serif"
-    fontSize: "31px"
+    fontSize: "29px"
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.5px"
@@ -220,7 +220,7 @@ A night-violet stage lit by sunset amber and magenta glow, with a separate indig
 ### Hierarchy
 
 - **Display** (700, 5.5rem): single verdict words on stage (DENY, ↩). One per slide at most.
-- **Cover Title** (600, 31px, 1.12, -0.5px): the talk title on the official cover only.
+- **Cover Title** (600, 29px, 1.12, -0.5px): the talk title on the official cover only. The cover text column starts at 53.5 % of the width, clear of the artwork.
 - **Headline** (600, 1.55rem, 1.2, -0.01em): slide title, single line, sitting in the template's header band above the rule and left of the event logo.
 - **Title** (600, 1.25–1.875rem, ~1.25): card and section headings inside the body field.
 - **Metric** (600, 2rem): evidence figures on stage (9 → 4, 55,6%), in Sunset Amber.

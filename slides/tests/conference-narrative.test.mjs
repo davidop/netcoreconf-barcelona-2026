@@ -68,7 +68,54 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
 })
 
 // Pins the slide count: inserting a slide would renumber /7, /8, /9 and /13.
-const LAYOUT_SEPARATORS_BEFORE_CHANGE = 26
+// 26 separators for the 13 talk slides + 6 for the three Q&A appendix slides (#14–#16),
+// which sit after the thanks slide so no talk slide moves.
+const LAYOUT_SEPARATORS_BEFORE_CHANGE = 32
+
+// Splits slides.md at each per-slide frontmatter block; index 0 is the cover (#1).
+const pagesOf = (slides) => slides.split(/^---\r?\n(?:[\w-]+:.*\r?\n)+---\r?$/m)
+
+test('La numeración de la charla no cambia: el anexo va después de #13', () => {
+  const pages = pagesOf(load('../slides.md'))
+  assert.equal(pages.length, 16)
+  assert.match(pages[4], /# La arquitectura detrás del hechizo/)
+  assert.match(pages[6], /# Mission Control/)
+  assert.match(pages[7], /<IncidentImprovement/)
+  assert.match(pages[8], /# El escudo de la gobernanza/)
+  assert.match(pages[12], /<ConferenceThanks/)
+  for (const n of [13, 14, 15]) assert.match(pages[n], /^\s*# Anexo · /m, `#${n + 1} es un anexo`)
+})
+
+test('#5 y el anexo explican caso de uso, escenarios y porqué con iconos oficiales', () => {
+  const slides = load('../slides.md')
+  const pages = pagesOf(slides)
+  const arch = load('../components/ArchDiagram.vue')
+  const flow = load('../components/UseCaseFlow.vue')
+  const icon = load('../components/ProductIcon.vue')
+  const brand = load('../../assets/brand/README.md')
+  assert.match(pages[4], /<ArchDiagram><template #local>/)
+  assert.match(pages[13], /<UseCaseFlow \/>/)
+  assert.match(pages[14], /incident|INC-2042/)
+  for (const result of ['PASS → espera revisión', 'DENY → BLOCKED', 'Vuelta a v1 · LOCAL']) {
+    assert.ok(pages[14].includes(result), 'Falta el resultado ' + result)
+  }
+  assert.match(pages[14], /Ningún rollback en Azure/)
+  assert.match(pages[15], /Problema.*Decisión.*Consecuencia/s)
+  // Each icon used is allowed by ProductIcon and has its provenance recorded.
+  const used = new Set([...(arch + flow).matchAll(/ProductIcon name="([a-z-]+)"/g)].map(m => m[1]))
+  for (const name of used) {
+    assert.ok(icon.includes(`'${name}'`), 'ProductIcon no admite ' + name)
+    assert.ok(brand.includes(`slides/public/brand/${name}.svg`) || brand.includes(`\`${name}.svg\``), 'Sin procedencia: ' + name)
+  }
+  // Text alternative and honest status: approval is drawn as not implemented.
+  assert.match(arch, /<figcaption class="nc-sr-only">/)
+  assert.match(arch, /NO IMPLEMENTADO/)
+  assert.match(arch, /explica, no decide/)
+  assert.match(flow, /<ol class="uc"/)
+  assert.match(flow, /Datos sintéticos/)
+  // No emoji stands in for a product icon any more.
+  assert.doesNotMatch(pages[4], /📈|💶|🧪|🛡️/)
+})
 
 test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
   const slides = load('../slides.md')
