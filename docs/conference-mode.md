@@ -42,7 +42,7 @@ La incidencia de ejemplo en `order-processing` es **sintética**. El objetivo es
 
 | Momento | Pregunta de Érika (negocio + Copilot) | Caso que Érika lanza en Slidev | Evidencia actual (la lee David) |
 |---|---|---|---|
-| Acto 1 — ¿ha aprendido? | «Quiero menos pasos, la misma calidad y una justificación comprensible». | En Slidev #12: `incident-improvement`. | 9→4 llamadas **locales** (55,6 % de ese fixture), duraciones observadas localmente, 4/4 Guardianes, hashes y estado de revisión. **No autogeneración real**. |
+| Acto 1 — ¿ha mejorado? | «Quiero menos pasos, la misma calidad y una justificación comprensible». | En Slidev #12: `incident-improvement`. | 9→4 llamadas **locales** (55,6 % de ese fixture), duraciones observadas localmente, 4/4 Guardianes, hashes y estado de revisión. **No autogeneración real**. |
 | Acto 2 — ¿se puede permitir? | «¿Qué sucede si propongo 8 reintentos, aunque la política admite 3?». | En #12: `incident-policy-block`. | `DENY` backend independiente de cualquier LLM; sin aprobaciones ni despliegues. |
 | Acto 3 — ¿y si falla? | «¿Cómo protegemos a los usuarios si v2 se degrada?». | En #12: `incident-regression`. | Regresión sintética, restauración real del **manifiesto local** v2→v1 con SHA-256. No rollback Azure. |
 

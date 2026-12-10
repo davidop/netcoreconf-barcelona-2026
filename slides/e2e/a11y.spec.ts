@@ -72,3 +72,14 @@ test('Reduced motion swaps the 3D wizard for a named static image (#6)', async (
   await expect(wizard.locator('svg.merlin-fallback')).toBeVisible()
   await expect(wizard.locator('canvas')).toHaveCount(0)
 })
+
+test('An enlarged capture on #10 and #15 has no axe violations', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const slide of [10, 15]) {
+    await page.goto(`/${slide}`)
+    await page.waitForLoadState('networkidle')
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator(`.slidev-page-${slide} .evidence-zoom`)).toBeVisible()
+    expect(await axeViolations(page, slide)).toEqual([])
+  }
+})

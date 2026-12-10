@@ -218,3 +218,31 @@ test('Las capturas de #10 y #15 se proyectan a una escala legible', async ({ pag
     }
   }
 })
+
+test('En #10 y #15 cada clic amplía una captura y el último vuelve a la diapositiva', async ({ page }) => {
+  // The evidence must be readable from the back of the room: one click per capture, then back.
+  for (const [slide, names] of [
+    [10, [/Comparar instrucciones/, /Medir en Application Insights/]],
+    [15, [/PASS no es aprobación/, /La puerta real: publicar/]],
+  ] as const) {
+    await page.goto(`/${slide}`)
+    await page.waitForLoadState('networkidle')
+    const zoom = page.locator(`.slidev-page-${slide} .evidence-zoom`)
+    await expect(zoom).toHaveCount(0)
+    for (const name of names) {
+      await page.keyboard.press('ArrowRight')
+      await expect(page.getByRole('group', { name })).toBeVisible()
+      const img = zoom.locator('img')
+      await expect.poll(() => naturalWidth(img)).toBeGreaterThan(0)
+      // Enlarged: object-fit contain draws the capture at the smaller of the two box ratios.
+      const scale = await img.evaluate(el => {
+        const i = el as HTMLImageElement
+        return Math.min(i.offsetWidth / i.naturalWidth, i.offsetHeight / i.naturalHeight)
+      })
+      expect(scale, `#${slide} ${name}`).toBeGreaterThan(1.2)
+    }
+    await page.keyboard.press('ArrowRight')
+    await expect(zoom).toHaveCount(0)
+    await expect(page).toHaveURL(new RegExp(`/${slide}(\\?|$)`))
+  }
+})

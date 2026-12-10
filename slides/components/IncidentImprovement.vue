@@ -121,7 +121,7 @@ watch(readOnly, mirror => { if (mirror) request?.abort() })
 <template>
   <section class="incident" aria-label="MerlinOps: mejora supervisada de un workflow de incidencias" :aria-busy="processing">
     <header class="heading">
-      <div><strong>EL APRENDIZ SE MEJORA · INC-2042</strong><small>Incidencia en order-processing · Guardianes y Quality Gates</small></div>
+      <div><strong>COMPARAR EL WORKFLOW · INC-2042</strong><small>v1 frente a v2 de MerlinOps · incidencia en order-processing · Guardianes y Quality Gates</small></div>
       <span class="provenance">LOCAL · SIMULATED</span>
     </header>
     <ul class="pipeline" aria-label="Estado de los tres productos">
