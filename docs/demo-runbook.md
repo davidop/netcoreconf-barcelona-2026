@@ -93,7 +93,7 @@ Abrir Slidev en `http://localhost:3030`. La charla sigue un hilo: **problema →
   - Las «9 → 4 llamadas» no son spans.
   - El chip «Live run» del dashboard significa que el AppHost está en marcha, no el modo LIVE.
   - Las misiones del acto 2 no aparecen aquí: van a la API desplegada y a Application Insights.
-- **Antes de proyectar (David):** abrir la URL de inicio de sesión que imprime la consola en una ventana aparte, cerrar el aviso de actualización de Aspire y quedarse en «Seguimientos». **No abrir la ficha del recurso**: muestra la ruta local del proyecto con la carpeta del usuario. No revelar las variables de entorno. Tener una captura de respaldo del waterfall (**aún no existe en el repo**: hacerla en el ensayo y registrarla según `assets/brand/README.md`).
+- **Antes de proyectar (David):** abrir la URL de inicio de sesión que imprime la consola en una ventana aparte, cerrar el aviso de actualización de Aspire y quedarse en «Seguimientos». **No abrir la ficha del recurso**: muestra la ruta local del proyecto con la carpeta del usuario. No revelar las variables de entorno. Captura de respaldo del waterfall: `slides/public/captures/aspire-trace.png` (registrada en `slides/data/captures.json`). Con Slidev en marcha, también se abre en `http://localhost:3030/captures/aspire-trace.png`.
 - **Ensayo:** el cambio Slidev → dashboard → Slidev, con el tiempo cronometrado y la legibilidad del waterfall en el proyector.
 
 ## Frases de Érika: estado
@@ -165,7 +165,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 - **Qué dice (borrador):** «Esto es lo que acaba de pasar, al momento: el mismo grafo de Guardianes de Agent Framework, primero con v1 y luego con v2. Datos sintéticos, en este portátil. En la nube esta misma traza tarda unos cinco minutos en llegar; por eso, la misión del acto 2 la buscaremos al final».
 - **Qué no dice:** no compara las duraciones de v1 y v2 ni presenta las «9 → 4 llamadas» como spans.
 - **Después:** vuelve a Slidev.
-- **Respaldo:** si el dashboard no está disponible, enseña la captura.
+- **Respaldo:** si el dashboard no está disponible, enseña la captura `aspire-trace` y dice que es de un ensayo, no de esta ejecución.
 
 **Resultado que se puede decir:** v1 9 llamadas de herramienta local, v2 4, un 55,6 % de reducción **de ese fixture**, cuatro Guardianes en un grafo MAF real, duraciones del proceso local, estado de evaluación y trazabilidad. **No** afirmar reducción de tokens/coste Azure; en #12 no interviene Foundry. **v2 está predefinido**: la modificación autónoma elegida como meta no existe todavía.
 

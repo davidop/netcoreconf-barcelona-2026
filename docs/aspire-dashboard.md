@@ -46,6 +46,6 @@ Executor spans carry `executor.id`, `executor.type` and `message.type` only. MAF
 - Open the login URL before going on stage; the token is in the console and in the browser's address bar.
 - Dismiss the "Aspire 17.0.1 is available" banner.
 - Do not open the resource details pane: it shows the local project path, including the user profile folder. Environment values are masked by default; do not reveal them.
-- Keep the Traces view and one trace's waterfall. Have a screenshot as fallback.
+- Keep the Traces view and one trace's waterfall. Fallback screenshot: [`slides/public/captures/aspire-trace.png`](../slides/public/captures/aspire-trace.png), taken on 2026-12-10 after a warm-up. In it v1 takes 0.66 ms and v2 0.93 ms, which is one more reason not to read durations as an improvement.
 
 [← Back to status](status.md)
