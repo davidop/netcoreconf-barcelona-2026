@@ -68,7 +68,7 @@
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 8px; background: #fff;
 }
-.uc-tile--text { font-family: Consolas, monospace; font-size: .55rem; font-weight: 700; color: #241358; }
+.uc-tile--text { font-family: var(--nc-font-title); font-size: .55rem; font-weight: 700; color: #241358; }
 .uc-node--rule b { color: var(--nc-warm); }
 .uc-result {
   margin: 0; padding: 3px 7px; border-radius: 5px; font-size: .74rem; font-weight: 700;
