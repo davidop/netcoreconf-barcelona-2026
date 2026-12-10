@@ -17,6 +17,12 @@
         ],
         "createdAt": "2026-12-09T16:20:05.044Z",
         "reason": "Claude triage: the .scroller frame's only child is the diagram canvas, which is the framed content itself; all nodes are inset at least 46px inside it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "open sans",
+        "createdAt": "2026-12-10T11:32:07.519Z",
+        "reason": "Claude triage: Open Sans is the body font declared in DESIGN.md typography (self-hosted via @fontsource), used by the slides and now the stack diagram"
       }
     ]
   }
