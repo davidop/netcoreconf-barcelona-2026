@@ -95,4 +95,4 @@ Los roles no cambian: Érika propone y ejecuta, y nunca aprueba su propia propue
 ## Pendiente de Érika
 
 - Validar o sustituir los casos de #4. Si cambia alguno, hay que cambiar también su fila en #16.
-- Escribir con sus palabras las frases marcadas como borrador en el runbook. Para escena le bastan sus [tarjetas](tarjetas-erika.md): tres frases por acto.
+- Escribir con sus palabras las frases marcadas como borrador en el runbook. Para escena le bastan sus [tarjetas](tarjetas-erika.md): una por intervención, con tres frases cada una.
