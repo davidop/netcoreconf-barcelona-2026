@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banners/merlinops-hero.svg" alt="MerlinOps — El aprendiz de agente, magia, telemetría y gobernanza bajo control" width="100%"/></p>
+<p align="center"><img src="assets/banners/social-preview.png" alt="MerlinOps — El aprendiz de agente. Magia, telemetría y gobernanza bajo control. .NET 10, Agent Framework, Copilot Studio y Foundry. NetCoreConf Barcelona 2026, Érika Cepeda y David Oliva Paredes" width="100%"/></p>
 <p align="center">
 <a href="https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/ci.yml/badge.svg"/></a>
 <a href="https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml"><img alt="Browser E2E" src="https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml/badge.svg"/></a>
