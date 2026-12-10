@@ -161,7 +161,7 @@ npm install
 npm run dev
 ~~~
 
-O arranca las dos cosas con un solo comando con el AppHost local de Aspire, tras un `npm ci` en `slides/`: `dotnet run --project src/MerlinOps.AppHost`. Además abre el dashboard de Aspire con las trazas de la API y un recurso `preflight` que se arranca con ▶ ([dashboard de Aspire](aspire-dashboard.md)). No lo combines con las dos terminales de arriba: usan los mismos puertos.
+O arranca las dos cosas con un solo comando con el AppHost local de Aspire, tras un `npm ci` en `slides/`: `dotnet run --project src/MerlinOps.AppHost`. Además arranca el dashboard de Aspire (abre la URL de inicio de sesión que imprime la consola) con las trazas de la API y un recurso `preflight` que se arranca con ▶ ([dashboard de Aspire](aspire-dashboard.md)). No lo combines con las dos terminales de arriba: usan los mismos puertos.
 
 Abre **Mission Control (diapositiva 11)** para el Replay sintético. Abre **la escena de automejora de la incidencia (diapositiva 12)**, donde Érika ejecuta la mejora y Merlín (David) la comprueba, para la comparación real v1/v2 con MAF en local. La API local es necesaria para las pruebas ejecutables; la web pública en Pages es un Replay de solo lectura.
 

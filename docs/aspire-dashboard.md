@@ -22,13 +22,13 @@ dotnet run --project src/MerlinOps.AppHost
 | --- | --- | --- | --- |
 | `merlinops-api` | `src/MerlinOps.Api` on `localhost:5080` | With the AppHost | Traces and metrics over loopback OTLP (below) |
 | `slides` | `npm run dev` in `slides/` (`slidev --port 3030`) | With the AppHost; does not wait for the API, Replay works without it | None. State and console only |
-| `preflight` | `tools/conference-preflight.ps1 -ExerciseLocal` from the repository root (Windows PowerShell on Windows, `pwsh` elsewhere; execution policy `RemoteSigned` for that process only) | Only with ▶ in the dashboard, after the API is running; shown under `merlinops-api` | None of its own. Its three requests to `localhost:5080` appear as API traces |
+| `preflight` | `tools/conference-preflight.ps1 -ExerciseLocal` from the repository root (on Windows, Windows PowerShell with execution policy `RemoteSigned` for that process only, which a Group Policy setting still overrides; `pwsh` elsewhere) | Only with ▶ in the dashboard, after the API is running; shown under `merlinops-api` | None of its own. Its three `POST /api/incident/compare` requests (and the `GET /api/integrations/preflight` check) appear as API traces; `/health` is filtered out |
 
-- **No installer.** `slides` is a plain executable, not `AddJavaScriptApp`: in Aspire 13.6.5 that integration always adds a `slides-installer` that runs `npm install` before the deck, even with `WithNpm(install: false)`. That needs the network and can rewrite `package-lock.json`. Dependencies come from `npm ci` once.
-- **The preflight only talks to `localhost:5080`** and runs the three synthetic cases. It does not query Azure, Foundry or Copilot Studio. The resource ends as *Finished* (exit 0) or with an error exit code; the reason is in its console.
+- **No installer.** `slides` is a plain executable, not `AddJavaScriptApp`. In a model test with Aspire 13.6.5, `AddJavaScriptApp(...).WithNpm(install: false)` still produced a `slides-installer` resource, although the API docs say `install: false` should not create one. An installer would run `npm install`, which needs the network and can rewrite `package-lock.json`. Dependencies come from `npm ci` once.
+- **The preflight only talks to `localhost:5080`** and runs the three synthetic cases. It does not query Azure, Foundry or Copilot Studio. The resource ends as *Finished* whether it passes or fails: check that the exit code is 0 and that the console ends with `[PASS] Tres casos ejecutados…`. Otherwise the reason is in its console.
 - Aspire also adds a hidden `merlinops-api-rebuilder` helper; it is not a service.
 - Checked on 2026-12-10 in one local run on Windows: `slides` and `merlinops-api` reached *Running* (`/health` and `localhost:3030` answered 200), `preflight` stayed *Not started* until ▶, then ran under Windows PowerShell, printed `[PASS]` for the three synthetic cases and ended *Finished*. Its three `POST /api/incident/compare` requests appeared in Traces, each with 31 spans. Not checked on macOS or Linux (`pwsh`), nor on the stage laptop.
-- Model tests: `tests/MerlinOps.AppHost.Tests` builds the AppHost model without starting anything and checks ports, proxies, privacy variables, explicit start, the wait on the API and that nothing installs packages.
+- Model tests: `tests/MerlinOps.AppHost.Tests` builds the AppHost model without starting anything and checks ports, proxies, privacy variables, explicit start, the wait on the API and that no installer resource is added before the deck (`slides` runs `npm run dev` only).
 
 ## What appears
 

@@ -16,8 +16,9 @@ var api = builder.AddProject<Projects.MerlinOps_Api>("merlinops-api")
 var repoRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
 
 // The Slidev deck: `npm run dev` in slides/ (slidev --port 3030). Not proxied, so the deck keeps http://localhost:3030.
-// A plain executable, not AddJavaScriptApp: that integration always adds an installer that runs `npm install`,
-// which needs the network and can rewrite package-lock.json. Dependencies come from `npm ci` in the runbook.
+// A plain executable, not AddJavaScriptApp: in Aspire 13.6.5, AddJavaScriptApp(...).WithNpm(install: false) still
+// produced a "slides-installer" resource in a model test. An `npm install` needs the network and can rewrite
+// package-lock.json. Dependencies come from `npm ci` in the runbook.
 // The deck does not wait for the API (Replay works without it) and exports no telemetry:
 // it only appears here for its state and console output.
 builder.AddExecutable("slides", "npm", Path.Combine(repoRoot, "slides"), "run", "dev")
@@ -25,7 +26,8 @@ builder.AddExecutable("slides", "npm", Path.Combine(repoRoot, "slides"), "run", 
 
 // Conference preflight with -ExerciseLocal: three synthetic cases against localhost:5080 only.
 // Explicit start, so it only runs when the presenter presses ▶ in the dashboard; it waits for the API.
-// Windows PowerShell 5.1 is always present on Windows; the execution policy applies to this process only.
+// Windows PowerShell 5.1 ships with Windows; the execution policy is set for this process only
+// (a Group Policy setting still takes precedence).
 string[] preflightArgs = ["-NoProfile", "-NonInteractive", "-File", Path.Combine("tools", "conference-preflight.ps1"), "-ExerciseLocal"];
 var preflight = OperatingSystem.IsWindows()
     ? builder.AddExecutable("preflight", "powershell", repoRoot, ["-ExecutionPolicy", "RemoteSigned", .. preflightArgs])

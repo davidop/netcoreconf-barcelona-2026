@@ -38,7 +38,7 @@ Terminal A, con todo bajo Aspire: la API en `localhost:5080`, Slidev en `localho
 dotnet run --project src/MerlinOps.AppHost
 ```
 
-El preflight con `-ExerciseLocal` es el recurso `preflight` del dashboard, debajo de `merlinops-api`: se lanza con **▶** y espera a que la API esté arriba. Termina en «Finished» si los tres casos sintéticos pasan; si no, el motivo sale en su consola. El AppHost **no** ejecuta `npm install`.
+El preflight con `-ExerciseLocal` es el recurso `preflight` del dashboard, debajo de `merlinops-api`: se lanza con **▶** y espera a que la API esté arriba. Al acabar pasa a «Finished» **tanto si pasa como si falla**: lo que cuenta es el código de salida 0 y que la consola termine en `[PASS] Tres casos ejecutados…`. Con cualquier otro código, el motivo está en su consola. El AppHost **no** ejecuta `npm install`.
 
 **Plan B, si el AppHost no arranca:** las tres terminales de siempre. Slidev funciona igual y en el acto 1 se enseña la captura del dashboard. **No mezclar** el AppHost con estas terminales: comparten `localhost:5080` y `localhost:3030`.
 
