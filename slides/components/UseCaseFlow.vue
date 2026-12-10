@@ -45,7 +45,7 @@
 <style scoped>
 .uc {
   list-style: none; margin: 1.6rem 0 0; padding: 0;
-  display: grid; grid-template-columns: .95fr 1.05fr 1.2fr 1.15fr; gap: 0 50px;
+  display: grid; grid-template-columns: .95fr 1.05fr 1.2fr 1.15fr; gap: 0 56px;
 }
 .uc-step {
   position: relative; display: flex; flex-direction: column; gap: .45rem;
@@ -61,17 +61,18 @@
 .uc-sub { margin: 0; font-size: .72rem; color: var(--nc-muted); }
 .uc-chip {
   align-self: flex-start; margin-top: auto; padding: 2px 7px; border-radius: 5px;
-  font-size: .62rem; font-weight: 700; letter-spacing: .04em;
+  font-size: .7rem; font-weight: 700; letter-spacing: .04em; line-height: 1.3;
   background: #304a6c; color: #d6dce5;
 }
 .uc-node { display: flex; align-items: center; gap: .5rem; }
 .uc-node b { display: block; font-size: .76rem; line-height: 1.2; color: var(--nc-text); }
-.uc-node small { display: block; font-size: .67rem; line-height: 1.25; color: var(--nc-muted); }
+.uc-node small { display: block; font-size: .7rem; line-height: 1.25; color: var(--nc-muted); }
 /* Official icons sit on a light tile so they keep their own colours on the violet field. */
 .uc-tile {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 8px; background: #fff;
 }
+/* The YAML tile stands in for a product icon in a fixed 34 px tile: icon-sized, exempt from the 11 px text floor. */
 .uc-tile--text { font-family: var(--nc-font-title); font-size: .55rem; font-weight: 700; color: #241358; }
 .uc-node--rule b { color: var(--nc-warm); }
 .uc-result {
@@ -81,7 +82,7 @@
 .uc-result--deny { background: #5e2534; color: #ffb1bb; }
 /* Orthogonal connector into the next step, with its verb above the line. */
 .uc-arrow {
-  position: absolute; top: 50%; right: -50px; width: 50px; height: 1px;
+  position: absolute; top: 50%; right: -56px; width: 56px; height: 1px;
   background: var(--nc-warm);
 }
 .uc-arrow::after {
@@ -90,7 +91,7 @@
 }
 .uc-arrow span {
   position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
-  font-size: .58rem; color: var(--nc-warm); white-space: nowrap;
+  font-size: .7rem; color: var(--nc-warm); white-space: nowrap;
 }
 .uc-foot { margin: 1.2rem 0 0; font-size: .75rem; color: var(--nc-muted); text-align: center; }
 

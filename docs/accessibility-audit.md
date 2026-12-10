@@ -86,3 +86,39 @@ For every subsequent evaluation record date, commit, test environment, exact sco
 | 4 | Visual check at 1280 × 720, nothing past the footer rule | #4, #5, #16, #18, #19 | Pass after enlarging #4 and #5 |
 
 **Not assessed:** screen-reader session on the new slides, contrast of the small labels over the template's gradient (manual), and scanning the feedback QR with a phone from the back of the room.
+
+## Evaluation 2026-12-10 — accent contrast, gate colour and 11 px text floor
+
+- **Base commit:** `6a0de92` (`main`) plus branch `fix/accent-contrast-gate-colour`.
+- **Environment:** Windows 11, Playwright 1.65.2 with Chromium, axe-core 4.14.1, Impeccable 4.10.0 rendered detector. Deck served with `slidev` for the detector and with `vite preview` for the E2E suite. Synthetic data only; the comparison panel on #12 was fed a stubbed local API using the strings the real API returns. No Azure access.
+- **Scope:** all 19 slides at 1920 × 1080, 1280 × 720 and 390 × 844. Mission Control (#11) stepped to the end of every replay scenario. The comparison panel (#12) run in its four missions. #1 and #19 also checked with the organiser artwork blocked (the public build's fallbacks).
+- **Changes assessed:**
+  - The stage accents (`--nc-muted` #e2d9f6, `--nc-warm` #ffd6a8, `--nc-pink` #ffd0f2) keep their hue and are lightened.
+  - The bottom-right glow of both fallback gradients drops from .7 to .55 alpha.
+  - Label opacity is removed on #1 and #19.
+  - The gate value on #11 takes its state colour.
+  - Projected text has an 11 canvas px floor. Two exceptions: the presenter-view speaker cue and the YAML icon tile.
+  - The #7 architecture lanes use `h2`.
+
+| # | Check | Where | Result |
+| --- | --- | --- | --- |
+| 1 | Accent contrast by calculation against the lightest background measured behind text on the official artwork (#7d3dcd) | All slides | 4.51–4.55:1 (before: 3.46–4.04:1) |
+| 2 | Accent contrast by calculation at each glow peak of the fallback gradient | Public build, phone reading mode | Lowest 4.58:1 at the bottom-right glow (before: 4.27:1). The large DENY word reaches 3.09:1 there. |
+| 3 | Impeccable detector, `low-contrast` | Slides 1–19 at 1920 × 1080 and 390 × 844, first scroll position | 0 (before: 6) |
+| 4 | Impeccable detector, text under 11 px | Same | Only the YAML icon tile (8.8 px), by design |
+| 5 | Gate value conveys state by text as well as colour | #11 | Pass (PASS / DENY / PENDING / WAITING) |
+| 6 | Nothing clipped by a fixed-height console or past the canvas | #11 all scenarios, #12 all missions, #1 and #19 without artwork | Pass, except the decision box in two #12 missions (below) |
+| 7 | axe, WCAG 2.2 A/AA tags | Slides 1–19 | No violations |
+| 8 | Heading order on the #7 diagram | #7 | Pass (`h1` → `h2`; the visual layer stays `aria-hidden`) |
+
+- **Known limits:**
+  - axe reports text over the background image or gradient as "incomplete", so rows 1–3 rest on calculation and on the Impeccable detector, not on axe.
+  - Row 1 rests on one sampled pixel of the artwork.
+  - On #12, the decision box still scrolls in the PASS mission (116 px of content in a 64 px box) and in the missing-evidence mission (88 in 64). It was already scrolling before these changes, in a 53 px box. It is keyboard-focusable.
+
+**Not assessed:**
+
+- Phone reading mode at every scroll position.
+- The venue projector, including whether amber, pink and lavender stay distinguishable at their new lightness.
+- A screen-reader session.
+- 200 % and 400 % zoom.
