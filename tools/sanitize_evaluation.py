@@ -23,10 +23,14 @@ PATTERNS = (
     (re.compile(r"\beyJ[A-Za-z0-9._-]{10,}"), "[REDACTED_TOKEN]"),
     (re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"), "[REDACTED_EMAIL]"),
     (re.compile(r"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"), "[REDACTED_GUID]"),
+    (re.compile(r"(?i)\b[0-9a-f]{32}\b"), "[REDACTED_GUID]"),
 )
+# Checked BEFORE redaction, on the raw cell, so a secret inside a URL or JWT-like string still refuses.
 CRITICAL = re.compile(
-    r"(?is)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
-    r"(?:password|client_secret|access_token)\s*[:=]\s*\S+"
+    r"(?is)-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|"
+    r"[\"']?(?:password|client_secret|access_token|refresh_token|api[_-]?key|secret)[\"']?\s*[:=]\s*\S+|"
+    r"\b(?:AccountKey|SharedAccessKey)\s*=|"
+    r"\bAuthorization:\s*Basic\s+\S+"
 )
 
 

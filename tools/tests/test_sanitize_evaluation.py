@@ -1,4 +1,6 @@
+import contextlib
 import csv
+import io
 import importlib.util
 import tempfile
 import unittest
@@ -27,6 +29,9 @@ class SanitizeEvaluationTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
+        stdout = contextlib.redirect_stdout(io.StringIO())
+        stdout.__enter__()
+        self.addCleanup(stdout.__exit__, None, None, None)
         self.dir = Path(self._tmp.name)
         self.src = self.dir / "in.csv"
         self.dst = self.dir / "out.csv"
@@ -62,6 +67,70 @@ class SanitizeEvaluationTests(unittest.TestCase):
         self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
         self.assertEqual(read_csv(self.dst)[0], ["QUESTION", "Test Method", "SCORE"])
         self.assertFalse(self.dst.read_bytes().startswith(b"\xef\xbb\xbf"))
+
+
+    def _refuses(self, value, header=("Question", "Actual response")):
+        self.dst.unlink(missing_ok=True)
+        write_csv(self.src, list(header), [["ok", value]])
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code = module.main([str(self.src), str(self.dst)])
+        self.assertNotEqual(code, 0, value)
+        self.assertFalse(self.dst.exists(), value)
+        return err.getvalue()
+
+    def test_refuses_each_secret_format(self):
+        samples = {
+            "json_quoted_key": '{"client_secret": "abc"}',
+            "password": "password: hunter2",
+            "access_token": "access_token=abc",
+            "refresh_token": "refresh_token : abc",
+            "api_key": "api_key=abc",
+            "api-key": "api-key: abc",
+            "apikey": "apikey=abc",
+            "secret": "secret = abc",
+            "quoted_password": "\"password\":\"abc\"",
+            "account_key": "AccountKey=abc==",
+            "shared_access_key": "SharedAccessKey=abc",
+            "basic_auth": "Authorization: Basic dXNlcjpwYXNz",
+            "private_key": "-----BEGIN PRIVATE KEY-----",
+            "rsa_private_key": "-----BEGIN RSA PRIVATE KEY-----",
+            "encrypted_private_key": "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+            "pgp_private_key": "-----BEGIN PGP PRIVATE KEY BLOCK-----",
+        }
+        for name, value in samples.items():
+            with self.subTest(name):
+                self._refuses(value)
+
+    def test_redacts_compact_guid_but_not_ordinary_words_or_numbers(self):
+        write_csv(self.src, ["Question", "Actual response"],
+                  [["q", "id 0123456789abcdef0123456789ABCDEF and 12345678901234567890123456789012 and deadbeef"]])
+        self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
+        out = read_csv(self.dst)[1][1]
+        self.assertNotIn("0123456789abcdef", out)
+        self.assertIn("[REDACTED_GUID]", out)
+        self.assertIn("deadbeef", out)
+
+    def test_guid_and_email_inside_a_url_go_with_the_url(self):
+        write_csv(self.src, ["Question", "Actual response"],
+                  [["q", "https://x.example/u/a@b.com/11111111-2222-3333-4444-555555555555 end"]])
+        self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
+        self.assertEqual(read_csv(self.dst)[1][1], "[REDACTED_URL] end")
+
+    def test_secret_inside_url_or_jwt_like_string_is_still_refused(self):
+        self._refuses("see https://x.example/p?password=abc")
+        self._refuses("tok eyJhbGciOiJIUzI1NiJ9.abcdefghijk.abcdefghijk client_secret=zzz")
+
+    def test_refusal_reports_location_but_not_the_secret(self):
+        err = self._refuses("client_secret=SUPERSECRETVALUE")
+        self.assertIn("column 1", err)
+        self.assertIn("row 1", err)
+        self.assertNotIn("SUPERSECRETVALUE", err)
+
+    def test_only_kept_columns_are_scanned(self):
+        # Behaviour pinned: columns outside the allow-list are dropped, never scanned.
+        write_csv(self.src, ["Question", "Owner"], [["q", "password=abc"]])
+        self.assertEqual(module.main([str(self.src), str(self.dst)]), 0)
+        self.assertNotIn("password", self.dst.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

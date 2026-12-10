@@ -32,8 +32,8 @@ python tools/sanitize_evaluation.py <input.csv> <output.csv> [--keep COLUMN ...]
 ```
 
 - Keeps an allow-list of columns (default: question, expected response, actual response, test method, result, score), matched case-insensitively. A UTF-8 BOM in the input is handled; the output is UTF-8 without BOM.
-- Replaces emails, GUIDs (tenant, environment and agent IDs), URLs, and bearer/JWT-like strings with `[REDACTED_EMAIL]`, `[REDACTED_GUID]`, `[REDACTED_URL]` and `[REDACTED_TOKEN]`.
-- Fails closed: a private key block, `client_secret`, `access_token` or `password` assignment exits non-zero and writes nothing. The message names the column and row, never the value.
+- Replaces emails, GUIDs, dashed or compact 32-hex (tenant, environment and agent IDs), URLs, and bearer/JWT-like strings with `[REDACTED_EMAIL]`, `[REDACTED_GUID]`, `[REDACTED_URL]` and `[REDACTED_TOKEN]`.
+- Fails closed: a PEM private key block (including encrypted and PGP), a `password`, `client_secret`, `access_token`, `refresh_token`, `api_key`/`api-key`/`apikey` or `secret` assignment (JSON-quoted keys included), an `AccountKey=` or `SharedAccessKey=` connection-string key, or an `Authorization: Basic` header exits non-zero and writes nothing. Secrets are checked before redaction, so one inside a URL still refuses. Only the kept columns are scanned. The message names the column and row, never the value.
 - It is a scrubber, not a guarantee. A person must read every output row and confirm no names, emails, tenant or environment identifiers remain before the file is committed.
 
 Never commit the raw export. Keep it outside the repo.
