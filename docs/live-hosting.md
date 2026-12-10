@@ -22,9 +22,9 @@ MerlinOps__CopilotDelegation__Audience=<api-app-client-id>
 MerlinOps__CopilotDelegation__AllowedUsers__0=<presenter-object-id>
 MerlinOps__PublicSurface=DelegationOnly
 AllowedHosts=<container-app-fqdn>          # never "*"
-# A2A adapter (docs/copilot-studio-compatibility.md), set by the deploy script with -EnableA2A; not on the hosted app yet:
-# MerlinOps__CopilotDelegation__A2AEnabled=true
-# MerlinOps__CopilotDelegation__A2APublicBaseUrl=https://<container-app-fqdn>
+# A2A adapter (docs/copilot-studio-compatibility.md), set by the deploy script with -EnableA2A; on since 2026-12-10:
+MerlinOps__CopilotDelegation__A2AEnabled=true
+MerlinOps__CopilotDelegation__A2APublicBaseUrl=https://<container-app-fqdn>
 ```
 
 - **`PublicSurface=DelegationOnly`** returns 404 for every route except `/health` and `/api/integrations/copilot/*`. The developer endpoints (`/api/incident/compare`, `/api/runs/*`, `/api/config`, …) are unauthenticated by design and must never be public. Startup fails if this mode is set without delegation.
@@ -135,6 +135,26 @@ The role took effect in about 8 minutes this time (24 minutes for a user account
 
 What this does **not** prove: model cost (`costUsd` is always null), quality evaluations, live event streaming or any human approval. The 55.6% fewer tool calls that the PASS explanation repeats comes from the synthetic fixture (9 vs 4 local calls), not from a measured saving.
 
+## Review routes and A2A enabled in the hosted app (2026-12-10)
+
+Two owner-confirmed deployments from `main` at about 02:00 UTC, by two sessions working in parallel:
+
+1. **`--0000007`, image `20261210-7a016a6`**, by the session rolling out the human review (#77), as step 2 of its plan ([runbook](../copilot-studio/live-connection.md#human-review-tools--prepared-not-applied)). It added the review routes. That session reported `/health` 200, `/api/config` 404, and 401 without a token on the review routes. Connector 0.4.0, the review tools and publishing are separate steps.
+2. **`--0000008`, image `20261210-247575d`**, with `-EnableA2A`. It adds #84, the A2A adapter with an explicit scenario, and turns A2A on. The first attempt failed with `ContainerAppOperationInProgress` because it overlapped with deployment 1, and it changed nothing. It was re-run after checking with that session that nothing was being verified on `--0000007`: replacing a revision drops the reviews held in memory.
+
+| Check (2026-12-10 02:18 UTC, from outside) | Result |
+| --- | --- |
+| Revision `--0000008` | Healthy, 100 % of traffic; `--0000007` no longer active |
+| Settings | Unchanged (Entra, allow-list, Foundry with managed identity, App Insights), plus `A2AEnabled` and `A2APublicBaseUrl` |
+| `GET /health` / `GET /api/config` | 200 / 404 |
+| A2A card, `…/a2a/.well-known/agent-card.json` and `…/agent.json` | 200; `url` is this app's A2A endpoint; protocol versions 1.0 and 0.3 |
+| `POST …/a2a` without a token | 401 |
+| `POST /api/integrations/copilot/mission` and `GET …/missions/pending-review` without a token (02:24 UTC) | 401 / 401 |
+
+- **Smoke-test race, fixed in the script.** The script's own A2A check reported 404: it ran while the previous revision, which has no A2A, still answered, because `/health` passes on either revision. The script now waits until the new revision is healthy and takes all traffic before it checks. It also refuses to start while another operation is in progress.
+- **Not connected yet.** No Copilot Studio agent has called the A2A endpoint. A real token was not used against it. The next steps (client secret, redirect URI, connection, a mission from the test pane) each need the owner's confirmation ([A2A client secret](#a2a-client-secret)).
+- **Behaviour change for the published agent.** Since `--0000007`, a PASS mission returns `humanApproval: REQUESTED` (it was `NOT_REQUESTED`) and expires after 30 minutes without a review. The live connector is still 0.3.1, which declares no enum for that field. The agent's instructions still say "always `NOT_REQUESTED`" until the #77 rollout updates them.
+
 ## Deploying a new image, Foundry and telemetry
 
 [`tools/deploy-merlinops-api.ps1`](../tools/deploy-merlinops-api.ps1) is **read-only by default**. It checks that Azure CLI is signed in to the expected tenant, then reports the current image, the app's managed identity, whether that identity holds an inference role on the Foundry account and whether App Insights is reachable, and prints the plan. Nothing changes without `-Apply`, which needs the owner's confirmation for that specific deployment.
@@ -149,7 +169,7 @@ What this does **not** prove: model cost (`costUsd` is always null), quality eva
 ./tools/deploy-merlinops-api.ps1 ... -EnableA2A -Apply
 ```
 
-With `-EnableA2A` the script also sets `A2AEnabled=true` and `A2APublicBaseUrl=https://<app-fqdn>`, and the smoke test checks that the card answers 200 with this app's URL and that an anonymous A2A call gets 401. Leaving the switch off on a later run does not turn A2A off; set `MerlinOps__CopilotDelegation__A2AEnabled=false` for that.
+With `-EnableA2A` the script also sets `A2AEnabled=true` and `A2APublicBaseUrl=https://<app-fqdn>`, and the smoke test checks that the card answers 200 with this app's URL and that an anonymous A2A call gets 401, after waiting for the new revision to be healthy with all traffic. Leaving the switch off on a later run does not turn A2A off; set `MerlinOps__CopilotDelegation__A2AEnabled=false` for that.
 
 ### A2A client secret
 

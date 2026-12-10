@@ -7,7 +7,7 @@ test('Slidev loads the conference cover', async ({ page }) => {
 })
 
 test('Mission Control retains truthful synthetic provenance', async ({ page }) => {
-  await page.goto('/7')
+  await page.goto('/11')
   const mission = page.getByRole('region', { name: 'Mission Control MerlinOps' })
   await expect(mission).toBeVisible()
   await expect(mission.getByText('REPLAY · SYNTHETIC')).toBeVisible()
@@ -18,7 +18,7 @@ test('Mission Control retains truthful synthetic provenance', async ({ page }) =
 
 
 test('Erika incident improvement stage states actual and pending integrations', async ({ page }) => {
-  await page.goto('/8')
+  await page.goto('/12')
   const panel = page.getByRole('region', { name: 'MerlinOps: mejora supervisada de un workflow de incidencias' })
   await expect(panel).toBeVisible()
   await expect(panel.getByText('LOCAL · SIMULATED')).toBeVisible()
@@ -49,15 +49,28 @@ test('Editable conference cover shows both MVPs, titles, GitHub link and sponsor
 })
 
 test('Dialogue and closing slides identify both speakers with portraits or initials', async ({ page }) => {
-  for (const slide of ['/3', '/13']) {
+  for (const slide of ['/3', '/19']) {
     await page.goto(slide)
     await expect(page.getByRole('img', { name: 'Érika Cepeda' }).first()).toBeVisible()
     await expect(page.getByRole('img', { name: 'David Oliva' }).first()).toBeVisible()
   }
   const thanks = page.getByRole('region', { name: 'Diapositiva de agradecimiento de NetCoreConf Barcelona 2026' })
   await expect(thanks).toBeVisible()
-  await expect(thanks.getByAltText('Código QR al repositorio de MerlinOps')).toBeVisible()
-  await expect(thanks.getByRole('link', { name: /^GitHub Escanea para explorar la demo/ })).toHaveAttribute('href', 'https://github.com/davidop/netcoreconf-barcelona-2026')
+  // The last slide asks for feedback; the repository QR moved to #18.
+  const feedback = thanks.getByAltText('Código QR para valorar la sesión')
+  await expect(feedback).toBeVisible()
+  expect(await feedback.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect(thanks.getByAltText('Código QR al repositorio de MerlinOps')).toHaveCount(0)
+})
+
+test('#18 lists the demos and links the repository with its QR', async ({ page }) => {
+  await page.goto('/18')
+  const slide = page.locator('.slidev-page-18')
+  await expect(slide.getByRole('heading', { level: 1 })).toHaveText('Pruébalo: demos y código')
+  await expect(slide.locator('.demo-list > li')).toHaveCount(4)
+  const repo = slide.getByRole('link', { name: /github\.com\/davidop\/netcoreconf-barcelona-2026/ })
+  await expect(repo).toHaveAttribute('href', 'https://github.com/davidop/netcoreconf-barcelona-2026')
+  await expect(repo.getByAltText('Código QR al repositorio de MerlinOps')).toBeVisible()
 })
 
 
@@ -82,7 +95,7 @@ test('Stage directions are shown to the presenters in presenter view', async ({ 
 })
 
 test('Deck declares Spanish and names every Mission Control button', async ({ page }) => {
-  await page.goto('/7')
+  await page.goto('/11')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   const mission = page.getByRole('region', { name: 'Mission Control MerlinOps' })
   for (const name of ['Reproducir', 'Pausar', 'Evento anterior', 'Evento siguiente', 'Reiniciar el replay'])
@@ -91,32 +104,32 @@ test('Deck declares Spanish and names every Mission Control button', async ({ pa
 })
 
 test('Presenter clicker keeps working after a mouse click on a demo button', async ({ page }) => {
-  await page.goto('/7')
+  await page.goto('/11')
   await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
   await page.keyboard.press('ArrowRight')
-  await expect(page).toHaveURL(/\/8$/)
+  await expect(page).toHaveURL(/\/12$/)
   await page.getByRole('button', { name: 'Ejecutar v1 vs v2' }).focus()
   await page.keyboard.press('PageDown')
-  await expect(page).toHaveURL(/\/9$/)
+  await expect(page).toHaveURL(/\/13$/)
 })
 
 test('Arrow keys in a scenario select change the option, not the slide', async ({ page }) => {
-  await page.goto('/7')
+  await page.goto('/11')
   const select = page.locator('#mission-scenario')
   await select.focus()
   await page.keyboard.press('ArrowDown')
   await expect(select).toHaveValue('1')
-  await expect(page).toHaveURL(/\/7$/)
+  await expect(page).toHaveURL(/\/11$/)
   await page.keyboard.press('Escape')
   await page.keyboard.press('ArrowRight')
-  await expect(page).toHaveURL(/\/8$/)
+  await expect(page).toHaveURL(/\/12$/)
 })
 
 test.describe('Phone held upright (reading mode)', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('every slide reflows at native size with no sideways scroll', async ({ page }) => {
-    for (let n = 1; n <= 16; n++) { // includes the Q&A appendix (#14–#16)
+    for (let n = 1; n <= 19; n++) { // every slide, cover to thanks
       await page.goto(`/${n}`)
       const slide = page.locator(`#slide-content .slidev-page-${n}`)
       await expect(slide).toBeVisible()
@@ -131,13 +144,13 @@ test.describe('Phone held upright (reading mode)', () => {
   })
 
   test('demo consoles offer 44 px touch targets and the replay runs', async ({ page }) => {
-    for (const n of [7, 8]) {
+    for (const n of [11, 12]) {
       await page.goto(`/${n}`)
       const sizes = await page.locator(`#slide-content .slidev-page-${n} :is(button, select)`).evaluateAll(els =>
         els.map(el => Math.round(Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))))
       expect(Math.min(...sizes), `slide ${n} smallest control`).toBeGreaterThanOrEqual(44)
     }
-    await page.goto('/7')
+    await page.goto('/11')
     await page.getByRole('button', { name: 'Reproducir', exact: true }).tap()
     await expect(page.locator('.event-row').first()).toBeVisible({ timeout: 5000 })
   })
@@ -147,7 +160,7 @@ test('Landscape phones and the projector keep the 16:9 stage', async ({ browser 
   for (const viewport of [{ width: 844, height: 390 }, { width: 1920, height: 1080 }]) {
     const context = await browser.newContext({ viewport })
     const page = await context.newPage()
-    await page.goto(`${test.info().project.use.baseURL}/7`)
+    await page.goto(`${test.info().project.use.baseURL}/11`)
     await expect(page.locator('#slide-content')).toBeVisible()
     const transform = await page.locator('#slide-content').evaluate(el => getComputedStyle(el).transform)
     expect(transform, `${viewport.width}×${viewport.height}`).not.toBe('none')
@@ -157,7 +170,7 @@ test('Landscape phones and the projector keep the 16:9 stage', async ({ browser 
 
 test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ page }) => {
   const captureLabel = /CAPTURA PENDIENTE|Captura real · entorno de desarrollo · datos sintéticos/
-  await page.goto('/6')
+  await page.goto('/10')
   await expect(page.getByRole('heading', { name: 'El ciclo' })).toBeVisible()
   for (const title of ['Acto 1 Menos vueltas', 'Acto 2 Hasta aquí', 'Acto 3 Vuelta a terreno seguro']) {
     await expect(page.locator('.loop .loop-act').getByText(title)).toBeVisible()
@@ -169,7 +182,7 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   const appInsights = page.getByRole('img', { name: /INCIDENT_RETRY_LIMIT/ })
   await expect(appInsights).toBeVisible()
   expect(await appInsights.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await page.goto('/11')
+  await page.goto('/15')
   const passReview = page.getByRole('img', { name: /AWAITING_HUMAN_REVIEW/ })
   await expect(passReview).toBeVisible()
   expect(await passReview.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -178,14 +191,14 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   expect(await publishGate.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.')).toBeVisible()
   await expect(page.getByText(captureLabel).first()).toBeVisible()
-  await page.goto('/12')
+  await page.goto('/17')
   await expect(page.getByRole('heading', { name: 'Qué hacer el lunes' })).toBeVisible()
 })
 
-test('Las capturas de #6 y #11 se proyectan a una escala legible', async ({ page }) => {
+test('Las capturas de #10 y #15 se proyectan a una escala legible', async ({ page }) => {
   // A full-window screenshot shrunk into a half-width column is unreadable from the room.
   // offsetWidth is the layout width on Slidev's canvas, before the viewport transform.
-  for (const slide of ['/6', '/11']) {
+  for (const slide of ['/10', '/15']) {
     await page.goto(slide)
     const images = page.locator('.capture-frame img')
     await expect(images).toHaveCount(2)

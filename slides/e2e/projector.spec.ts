@@ -8,7 +8,11 @@ const API = 'http://localhost:5080'
 const MISSION = 'Mission Control MerlinOps'
 const INCIDENT = 'MerlinOps: mejora supervisada de un workflow de incidencias'
 
-/** Slide numbers move when slides are added, so tests find the panel instead of hard-coding #7 or #8. */
+// slideOf() walks the deck from #1; with the storytelling order the panels sit at #11 and #12,
+// so two page scans can take most of the default 30 s.
+test.describe.configure({ timeout: 60_000 })
+
+/** Slide numbers move when slides are added, so tests find the panel instead of hard-coding #11 or #12. */
 async function slideOf(page: Page, region: string) {
   for (let n = 1; n <= 30; n++) {
     await page.goto(`/${n}`)
