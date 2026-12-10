@@ -131,9 +131,12 @@ public sealed class TelemetryTests
         var missionId = service.Submit(Actor, new DelegationRequest("INC-2042", "corr-telemetry-3", "incident-regression")).Receipt!.MissionId;
         await service.WhenCompleted(missionId);
 
-        var tags = Assert.Single(seen, t => (string?)t["merlinops.scenario"] == "incident-regression");
-        Assert.Equal(["merlinops.decision", "merlinops.mission.status", "merlinops.scenario"], tags.Keys.Order().ToArray());
-        Assert.Equal("COMPLETED", tags["merlinops.mission.status"]);
+        // The meter is process-wide and other test classes complete incident-regression missions in
+        // parallel, so assert on every measurement rather than expecting a single one.
+        Assert.Contains(seen, t => (string?)t["merlinops.scenario"] == "incident-regression"
+            && (string?)t["merlinops.mission.status"] == "COMPLETED");
+        Assert.All(seen, t => Assert.Equal(["merlinops.decision", "merlinops.mission.status", "merlinops.scenario"],
+            t.Keys.Order(StringComparer.Ordinal).ToArray()));
     }
 
     private const string Reviewer = "22222222-bbbb-4bbb-8bbb-000000000002";
