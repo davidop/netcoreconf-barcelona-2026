@@ -36,26 +36,26 @@ class: nc-official-slide
 layout: default
 ---
 
-# La aprendiz y Merlín: dos perspectivas.
+# La aprendiz propone. Merlín comprueba.
 
 <div class="duel">
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
-    <h2>¿Qué necesita un buen agente de Copilot?</h2>
-    <p>Caso de uso, delegación, experiencia, privacidad y criterios de aceptación.</p>
+    <h2>Del caso de uso al valor</h2>
+    <p>Caso de uso, experiencia, delegación y criterios de éxito.</p>
   </div>
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
-    <h2>¿Quién demuestra que la mejora es segura?</h2>
-    <p>Evidencia de .NET y MAF, Guardianes, telemetría, reglas fuera del modelo y vuelta atrás.</p>
+    <h2>Arquitectura bajo control</h2>
+    <p>Arquitectura, evidencias, políticas y recuperación.</p>
   </div>
 </div>
 
-<div class="slide-caption">Ella propone la mejora; él pide las pruebas.</div>
+<div class="slide-caption"><strong>Yo propongo el hechizo. Merlín pide las pruebas.</strong></div>
 
-<SpeakerCue erika="define la experiencia Copilot y lanza las mejoras" david="controla MAF y las reglas" />
+<SpeakerCue erika="propone el caso de uso y los criterios de éxito" david="explica la arquitectura y comprueba las evidencias" />
 
-<!-- Diálogo alternado. Érika es especialista en M365 Copilot y Copilot Studio: propone cada mejora y la ejecuta. «Aprendiz» se refiere al motor de ingeniería de MerlinOps, no a Copilot Studio; que se note por lo que cuenta y hace, no decirlo. El público no interactúa con la infraestructura. -->
+<!-- Nota para ponentes: diálogo alternado. «Aprendiz» se refiere al motor de ingeniería de MerlinOps; Érika es experta en M365 Copilot y Copilot Studio: propone cada mejora y la ejecuta. Que se note por lo que cuenta y hace, no decirlo. El público no interactúa con la infraestructura. -->
 
 ---
 layout: default
@@ -65,16 +65,21 @@ layout: default
 
 <div class="mascot-layout">
   <MerlinOps3D status="planning" />
-  <div>
-    <h2>Un aprendiz. Cuatro guardianes.</h2>
-    <p>El supervisor coordina especialistas en telemetría, FinOps, calidad y gobernanza.</p>
-    <p><strong>No decide por encima de las políticas.</strong> Propone, mide, explica y pide aprobación.</p>
+  <div class="guardian-content">
+    <h2>Cuatro preguntas. Una política.</h2>
+    <ul class="guardian-grid">
+      <li><strong>Telemetría</strong><span>«Enséñame las trazas».</span></li>
+      <li><strong>FinOps</strong><span>«¿Cuánto cuesta?».</span></li>
+      <li><strong>Calidad</strong><span>«¿Sigue funcionando?».</span></li>
+      <li><strong>Gobernanza</strong><span>«¿Quién lo autoriza?».</span></li>
+    </ul>
+    <p class="guardian-principle">Propone, mide y explica. <strong>Las políticas ponen los límites.</strong></p>
   </div>
 </div>
 
-<SpeakerCue erika="define la misión de Copilot" david="presenta a los Guardianes" />
+<SpeakerCue erika="propone la misión y los criterios" david="explica el motor y sus límites" />
 
-<!-- El personaje representa eventos técnicos del motor, no una IA infalible. -->
+<!-- Nota para ponentes: los Guardianes son recursos narrativos; no atribuirles capacidades autónomas ni mediciones de coste no implementadas. El personaje representa eventos técnicos, no una IA infalible. -->
 
 ---
 layout: default
@@ -133,9 +138,9 @@ layout: default
 
 <div class="slide-caption">Mejora supervisada · datos sintéticos</div>
 
-<SpeakerCue erika="enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
+<SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, dos versiones" david="enseña de dónde sale la evidencia" />
 
-<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta la captura de Evaluate: instrucciones publicadas (v1) frente a borrador (v2), sin publicar. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Érika presenta la captura de Evaluate: instrucciones publicadas (v1) frente a borrador (v2), sin publicar. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: la v1 envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default

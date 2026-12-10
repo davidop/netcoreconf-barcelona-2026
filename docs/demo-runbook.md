@@ -70,25 +70,27 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, apertura en #3 (borrador, 30–45 s):**
 
-> «Llevo tiempo ayudando a empresas a adoptar Microsoft 365 Copilot y a crear agentes en Copilot Studio. Y siempre llega la misma pregunta: el agente funciona, pero ¿cómo sé que lo que cambia, lo cambia a mejor? Hoy vengo como aprendiz: no de Copilot Studio, sino del motor que hay detrás. Y mi maestro es muy exigente».
+> «En M365 Copilot y Copilot Studio, el caso de uso y la experiencia van primero. Yo propongo qué delegar y cómo sabremos si mejora; Merlín me enseña el motor y pide las pruebas. Hoy venimos a comprobarlo juntos».
 
-**David:** se presenta como Merlín y explica las reglas de la magia.
+**David:** se presenta como Merlín y explica arquitectura, evidencias, políticas y recuperación.
 
-**Érika, Copilot Studio y delegación en #4–#6 (borrador, 30–45 s):**
+**Érika, Copilot Studio y delegación en #4–#5 (borrador, 30–45 s):**
 
-> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Lo que quiero ahora es delegar: que una incidencia pase a un motor que la resuelva con menos pasos. Pero pongo tres condiciones: que no pierda calidad, que no toque datos que no debe y que me explique qué ha hecho».
+> «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Aquí propongo delegar una incidencia y comprobarla con las mismas evidencias: comparar versiones, bloquear lo que supera la política y demostrar cómo volver a la versión local anterior».
 
 **Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps con mi identidad. Los datos son sintéticos, y quien decide no es mi agente».
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
-**David:** MAF, los cuatro Guardianes, gobernanza y fronteras LIVE/LOCAL. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
+**David:** explica el motor MAF, las evidencias, la política y la recuperación local, y las fronteras LIVE/LOCAL. Los nombres de los Guardianes son recursos narrativos, no promesas de agentes de IA ni de medición de costes. En #5: «¿razonar o workflow?». Es una ilustración con secuencias sintéticas predefinidas: v1 repite pasos, como pasa cuando se decide cada vez; v2 fija la secuencia. Ningún agente elige los pasos de v1 en esta demo. El modelo explica, la regla decide.
 
 ## El ciclo (8–11 min) · #6
 
+**Érika, presentación de los tres actos en #6 (borrador):** «Primero comparamos v1 y v2 con las mismas evidencias; después bloqueamos la propuesta que supera el límite de reintentos; y, si la versión nueva falla, demostramos la restauración local».
+
 **Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas contra la versión publicada y contra el borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): las dos versiones aprueban 4 de 5 en «Comparar significado», pero la v1 envía misiones que nadie ha pedido y la v2 no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
 
-**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y qué acto enseña cada uno.
+**David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y dónde encaja cada acto.
 
 ## Acto 1 — ¿mejora realmente? (11–20 min) · `incident-improvement`
 
@@ -97,6 +99,12 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
 
 **En el modo A parcial, el acto 1 no pasa por el agente:** la misión `PASS` → `AWAITING_HUMAN_REVIEW` se enseña como captura (`mission-pass-review`) en la vuelta al ciclo (#11). Así solo hay una misión en directo y no se arriesga la ventana de 60 s antes del acto 2.
+
+**Anticipo hipotético antes de pulsar ▶ (borrador; aún no se ha ejecutado la comparación ni se conoce el resultado):**
+
+- **Érika:** «He reducido las llamadas. ¿Ya puedo presumir?».
+- **David:** «Primero, las evidencias».
+- **Érika:** «Merlín no firma ni un hechizo sin documentación».
 
 **Érika:** selecciona **01 · Optimización supervisada** en Slidev #8 y pulsa **▶ Ejecutar v1 vs v2**.
 
@@ -178,9 +186,9 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 | Min | Contenido | Érika | David |
 |---|---|---|---|
-| 0–5 | #1, #2, #3 | Problema de negocio, adopción M365 Copilot | Introduce Merlín y las reglas de magia |
-| 5–8 | #4–#5 | Experiencia Copilot Studio y delegación deseada | MAF, Guardianes, «¿razonar o workflow?» |
-| 8–11 | #6 | El ciclo; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
+| 0–5 | #1, #2, #3 | Caso de uso, experiencia y criterios de éxito | Arquitectura, evidencias, políticas y recuperación |
+| 5–8 | #4–#5 | Propone qué delegar y cómo comprobarlo | Explica el motor, la política y la recuperación local; «¿razonar o workflow?» |
+| 8–11 | #6 | Presenta los tres actos; captura de Evaluate | Captura de Application Insights; de dónde sale la evidencia |
 | 11–20 | #8 | Define valor y calidad; ejecuta v1 vs v2 | Lee la mejora y enseña medición local |
 | 20–27 | Agente (modo A parcial) + #9 (respaldo #8) | Pide ocho reintentos al agente en directo y luego el resultado | Anota el `traceId`, avisa del retraso de unos cinco minutos y revela el DENY |
 | 27–33 | #8 + #10 | Pide prueba de recuperación y lanza el rollback | Comprueba que la huella coincide (SHA-256) |

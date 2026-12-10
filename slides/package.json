@@ -18,6 +18,7 @@
     "vue": "3.5.17"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@slidev/cli": "53.1.0",
     "@slidev/theme-seriph": "0.25.0",

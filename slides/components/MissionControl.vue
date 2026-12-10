@@ -83,7 +83,7 @@ async function simulateViaSse() {
   error.value = ''
   connecting.value = true
   try {
-    const response = await fetch(API+'/api/runs/maf-simulate', {
+    const response = await fetch(API+'/api/runs/maf-stream', {
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({scenario:scenarios[selected.value].id}),
       signal:request.signal,

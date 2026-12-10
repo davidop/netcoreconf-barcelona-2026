@@ -120,11 +120,16 @@ public sealed class FoundryModelExplainer : IModelExplainer
         _logger = logger;
         _agents = [Create(options.PrimaryDeployment), Create(options.FallbackDeployment)];
 
+        // invoke_agent span (gen_ai.agent.name = MerlinExplainer) above the chat span. The hosted chat client is
+        // already instrumented, so MAF adds no second chat span; sensitive data (prompts, model text) stays off.
         (string, AIAgent) Create(string deployment) => (deployment, new ChatClientAgent(chatClientFactory(deployment), new ChatClientAgentOptions
         {
             Name = "MerlinExplainer",
             ChatOptions = new ChatOptions { Instructions = Instructions, MaxOutputTokens = options.MaxOutputTokens },
-        }));
+        })
+            .AsBuilder()
+            .UseOpenTelemetry(MerlinOpsTelemetry.FoundrySourceName, agent => agent.EnableSensitiveData = false)
+            .Build());
     }
 
     public async Task<ModelInferenceEvidence> ExplainAsync(IncidentImprovementReport report, CancellationToken cancellationToken)

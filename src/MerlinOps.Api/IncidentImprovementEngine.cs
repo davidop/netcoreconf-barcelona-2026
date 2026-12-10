@@ -142,9 +142,9 @@ public sealed class IncidentImprovementEngine(PolicyEngine policy)
             quality.BindAsExecutor("QualityGuardian"),
             governance.BindAsExecutor("GovernanceGuardian")
         };
-        var builder = new WorkflowBuilder(orchestrator);
+        var builder = new WorkflowBuilder(orchestrator).WithName("incident-guardians-" + version);
         builder.AddFanOutEdge(orchestrator, guardians).WithOutputFrom(guardians);
-        var workflow = builder.Build();
+        var workflow = builder.WithOpenTelemetry(activitySource: MerlinOpsTelemetry.WorkflowSource).Build();
         await using Run run = await InProcessExecution.RunAsync(workflow, version + ":" + fixture.IncidentId);
         var completed = new HashSet<string>(StringComparer.Ordinal);
         foreach (WorkflowEvent evt in run.NewEvents)

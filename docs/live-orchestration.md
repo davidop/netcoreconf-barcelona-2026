@@ -61,4 +61,8 @@ A UI command is merely a **request**. The backend is the authority for authoriza
 
 ## Actual repository state when this was agreed
 
-The Vue Mission Control can select three scenarios, play/pause/step/reset SYNTHETIC Replay and invoke a locally simulated MAF run. However, `/api/runs/maf-simulate` completes before the UI subscribes to `/api/runs/{id}/stream`, which then emits saved events with a delay. Therefore this is **not live workflow streaming**. There is no dedicated private presenter surface, backend command authorization or working v1/v2 comparison and local rollback yet.
+The Vue Mission Control can select three scenarios, play/pause/step/reset SYNTHETIC Replay and invoke a locally simulated MAF run. However, `/api/runs/maf-simulate` completes before the UI subscribes to `/api/runs/{id}/stream`, which then emits saved events with a delay. Therefore this is **not live workflow streaming**.
+
+**Update 2026-12-09:** `POST /api/runs/maf-stream` starts the local MAF run in the background and returns `202` at once; Mission Control now subscribes to `/api/runs/{id}/stream` while the run executes. The engine publishes each event as the MAF streaming run raises it (`RunStreamingAsync` / `WatchStreamAsync`), and every SSE event carries `id` = sequence, so a reconnecting `EventSource` resumes with `Last-Event-ID` without repeats. Honest limits: the four Guardians are deterministic and finish in milliseconds, so most events are already buffered when the UI connects; the 300 ms gap between events is presentational pacing, not workflow latency; the events stay SIMULATED and SYNTHETIC. Mission Control still closes the stream on error instead of resuming. Evidence: `tests/MerlinOps.Tests/WorkflowStreamingTests.cs`.
+
+There is no dedicated private presenter surface, backend command authorization or working v1/v2 comparison and local rollback yet.
