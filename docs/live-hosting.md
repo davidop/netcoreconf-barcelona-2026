@@ -22,6 +22,9 @@ MerlinOps__CopilotDelegation__Audience=<api-app-client-id>
 MerlinOps__CopilotDelegation__AllowedUsers__0=<presenter-object-id>
 MerlinOps__PublicSurface=DelegationOnly
 AllowedHosts=<container-app-fqdn>          # never "*"
+# A2A adapter, not set on the hosted app yet (docs/copilot-studio-compatibility.md):
+# MerlinOps__CopilotDelegation__A2AEnabled=true
+# MerlinOps__CopilotDelegation__A2APublicBaseUrl=https://<container-app-fqdn>
 ```
 
 - **`PublicSurface=DelegationOnly`** returns 404 for every route except `/health` and `/api/integrations/copilot/*`. The developer endpoints (`/api/incident/compare`, `/api/runs/*`, `/api/config`, …) are unauthenticated by design and must never be public. Startup fails if this mode is set without delegation.
