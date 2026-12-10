@@ -37,6 +37,9 @@ public sealed class CopilotDelegationOptions
     public int MaxConcurrentMissions { get; set; } = 1;
 
     public int MissionTimeoutSeconds { get; set; } = 60;
+
+    /// <summary>How long a PASS mission waits for a verified human review before it expires.</summary>
+    public int ReviewWindowMinutes { get; set; } = 30;
 }
 
 public sealed record DelegationRequest(string IncidentId, string CorrelationId, string Scenario);
@@ -50,7 +53,20 @@ public sealed record MissionView(
     string? TechnicalDecision, string? DecisionReason, string? Outcome, string? HumanApproval,
     int? V1ToolCalls, int? V2ToolCalls, bool CloudWritesEnabled, DateTimeOffset AcceptedAt, DateTimeOffset? CompletedAt,
     string? ModelStatus, string? Model, bool? ModelFallbackUsed, string? ModelExplanation,
-    int? ModelInputTokens, int? ModelOutputTokens, IReadOnlyList<string>? ModelAttempts);
+    int? ModelInputTokens, int? ModelOutputTokens, IReadOnlyList<string>? ModelAttempts,
+    string? ReviewerRole, DateTimeOffset? ReviewedAt, DateTimeOffset? ReviewExpiresAt);
+
+/// <summary>A mission awaiting review. Never the submitter's object ID or name: only whether the caller submitted it.</summary>
+public sealed record PendingReviewView(
+    string MissionId, string Scenario, string TechnicalDecision, string? DecisionReason,
+    DateTimeOffset AcceptedAt, DateTimeOffset ReviewExpiresAt, bool SelfSubmitted);
+
+public sealed record PendingReviewList(IReadOnlyList<PendingReviewView> Missions);
+
+public enum ReviewResultKind { Reviewed, Replayed, NotFound, SelfReview, NotAwaiting, Expired, AlreadyReviewed }
+
+/// <summary>Result of a review attempt. The view is present only for Reviewed and Replayed.</summary>
+public sealed record ReviewResult(ReviewResultKind Kind, MissionView? View);
 
 public enum DelegationResultKind { Accepted, Replayed, Conflict, Busy }
 
@@ -117,19 +133,34 @@ public static class DelegationContract
 
 public sealed class CopilotDelegationService : IDisposable
 {
+    // Review states (humanApproval) and the outcomes a review can record. A review never deploys anything.
+    private const string NotRequested = "NOT_REQUESTED", Requested = "REQUESTED", Approved = "APPROVED",
+        Rejected = "REJECTED", Expired = "EXPIRED";
+    private const string AwaitingReview = "AWAITING_HUMAN_REVIEW", ApprovedNoDeployment = "APPROVED_NO_DEPLOYMENT",
+        ReviewExpired = "REVIEW_EXPIRED";
+    private const int MaxPendingListed = 10;
+
     private readonly IIncidentEvaluator _evaluator;
     private readonly CopilotDelegationOptions _options;
+    private readonly IMissionReviewWorkflow _reviews;
+    private readonly TimeProvider _time;
     private readonly SemaphoreSlim _slots;
     private readonly ConcurrentDictionary<string, Mission> _byId = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Mission> _byActorCorrelation = new(StringComparer.Ordinal);
     private readonly object _gate = new();
+    private long _sequence;
 
-    public CopilotDelegationService(IIncidentEvaluator evaluator, Microsoft.Extensions.Options.IOptions<CopilotDelegationOptions> options)
+    public CopilotDelegationService(IIncidentEvaluator evaluator, Microsoft.Extensions.Options.IOptions<CopilotDelegationOptions> options,
+        IMissionReviewWorkflow? reviews = null, TimeProvider? time = null)
     {
         _evaluator = evaluator;
         _options = options.Value;
+        _reviews = reviews ?? new MafMissionReviewWorkflow();
+        _time = time ?? TimeProvider.System;
         _slots = new SemaphoreSlim(Math.Max(1, _options.MaxConcurrentMissions));
     }
+
+    private TimeSpan ReviewWindow => TimeSpan.FromMinutes(Math.Max(1, _options.ReviewWindowMinutes));
 
     public DelegationResult Submit(string actor, DelegationRequest request)
     {
@@ -151,7 +182,7 @@ public sealed class CopilotDelegationService : IDisposable
                 MissionId: "msn-" + Guid.NewGuid().ToString("N"),
                 TraceId: parent.TraceId != default ? parent.TraceId.ToHexString() : Guid.NewGuid().ToString("N"),
                 Actor: actor, PayloadHash: payloadHash, Scenario: request.Scenario,
-                AcceptedAt: DateTimeOffset.UtcNow);
+                AcceptedAt: _time.GetUtcNow(), Sequence: ++_sequence);
             _byActorCorrelation[key] = mission;
             _byId[mission.MissionId] = mission;
             mission.Completion = RunAsync(mission, parent);
@@ -160,8 +191,100 @@ public sealed class CopilotDelegationService : IDisposable
     }
 
     /// <summary>Owner or operator only; anyone else gets nothing, so mission IDs are not an oracle.</summary>
-    public MissionView? Find(string missionId, string actor, bool isOperator) =>
-        _byId.TryGetValue(missionId, out var mission) && (isOperator || mission.Actor == actor) ? mission.View() : null;
+    public MissionView? Find(string missionId, string actor, bool isOperator)
+    {
+        if (!_byId.TryGetValue(missionId, out var mission) || !(isOperator || mission.Actor == actor)) return null;
+        mission.ReviewLock.Wait();
+        try
+        {
+            ExpireIfDue(mission);
+            return mission.View();
+        }
+        finally { mission.ReviewLock.Release(); }
+    }
+
+    /// <summary>
+    /// Missions awaiting a review whose window is still open, newest first, at most 10. Carries no identity:
+    /// only whether the caller submitted the mission, so a reviewer can tell it cannot be approved by them.
+    /// </summary>
+    public PendingReviewList ListPendingReviews(string caller)
+    {
+        var awaiting = new List<(Mission Mission, PendingReviewView View)>();
+        foreach (var mission in _byId.Values)
+        {
+            mission.ReviewLock.Wait();
+            try
+            {
+                ExpireIfDue(mission);
+                if (mission.HumanApproval != Requested || mission.Report is not { } r || mission.ReviewExpiresAt is not { } expiresAt)
+                    continue;
+                awaiting.Add((mission, new PendingReviewView(mission.MissionId, mission.Scenario, r.TechnicalDecision,
+                    r.DecisionReason, mission.AcceptedAt, expiresAt, IsSubmitter(caller, mission))));
+            }
+            finally { mission.ReviewLock.Release(); }
+        }
+        return new PendingReviewList(awaiting
+            .OrderByDescending(a => a.Mission.AcceptedAt).ThenByDescending(a => a.Mission.Sequence)
+            .Take(MaxPendingListed).Select(a => a.View).ToList());
+    }
+
+    /// <summary>
+    /// Records a verified review. The caller has already authenticated the reviewer and checked the operator
+    /// role; this method enforces the rest, in this order (the order is the contract): unknown mission,
+    /// four-eyes, idempotent replay, window, awaiting review. Only then is the decision sent to the review port.
+    /// An approval is recorded as APPROVED_NO_DEPLOYMENT and deploys nothing.
+    /// </summary>
+    public async Task<ReviewResult> ReviewAsync(string missionId, string reviewer, ReviewDecision decision, string reviewId,
+        CancellationToken cancellationToken)
+    {
+        if (!_byId.TryGetValue(missionId, out var mission)) return new ReviewResult(ReviewResultKind.NotFound, null);
+
+        await mission.ReviewLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (IsSubmitter(reviewer, mission)) return new ReviewResult(ReviewResultKind.SelfReview, null);
+
+            if (mission.HumanApproval is Approved or Rejected)
+                return mission.ReviewId == reviewId && mission.Decision == decision
+                    ? new ReviewResult(ReviewResultKind.Replayed, mission.View())
+                    : new ReviewResult(ReviewResultKind.AlreadyReviewed, null);
+
+            ExpireIfDue(mission);
+            if (mission.HumanApproval == Expired) return new ReviewResult(ReviewResultKind.Expired, null);
+            if (mission.HumanApproval != Requested) return new ReviewResult(ReviewResultKind.NotAwaiting, null);
+
+            // REQUESTED without a pending review means an earlier completion failed and consumed it: fail closed
+            // until the window expires rather than recording a decision the workflow did not produce.
+            var pending = mission.Pending ?? throw new InvalidOperationException("The pending review is no longer available.");
+            var expected = decision == ReviewDecision.Approve ? ApprovedNoDeployment : Rejected;
+            string outcome;
+            try
+            {
+                outcome = await pending.CompleteAsync(new ReviewPortResponse(decision, _options.OperatorRole), cancellationToken);
+            }
+            catch
+            {
+                // CompleteAsync is one-shot even when it throws; release it and leave the mission REQUESTED.
+                await ReleasePendingAsync(mission);
+                throw;
+            }
+            if (outcome != expected)
+            {
+                await ReleasePendingAsync(mission);
+                throw new InvalidOperationException("The review workflow recorded an unexpected outcome.");
+            }
+
+            mission.Outcome = outcome;
+            mission.HumanApproval = decision == ReviewDecision.Approve ? Approved : Rejected;
+            mission.ReviewedAt = _time.GetUtcNow();
+            mission.ReviewerRole = _options.OperatorRole;
+            mission.Decision = decision;
+            mission.ReviewId = reviewId;
+            await ReleasePendingAsync(mission);
+            return new ReviewResult(ReviewResultKind.Reviewed, mission.View());
+        }
+        finally { mission.ReviewLock.Release(); }
+    }
 
     public Task WhenCompleted(string missionId) =>
         _byId.TryGetValue(missionId, out var mission) ? mission.Completion ?? Task.CompletedTask : Task.CompletedTask;
@@ -179,8 +302,32 @@ public sealed class CopilotDelegationService : IDisposable
         {
             mission.Status = "RUNNING";
             var report = await _evaluator.EvaluateAsync(mission.Scenario, timeout.Token);
-            mission.Report = report;
-            mission.Status = "COMPLETED";
+
+            // Only a PASS whose outcome is still AWAITING_HUMAN_REVIEW reaches the review port: DENY, rollback
+            // and recovery outcomes never do. Checked on the outcome, not on the technical decision.
+            IPendingReview? pending = null;
+            if (report.Outcome == AwaitingReview)
+            {
+                try { pending = await _reviews.StartAsync(mission.MissionId, mission.Scenario, timeout.Token); }
+                catch (Exception) { pending = null; } // fail closed: the review stays NOT_REQUESTED
+            }
+
+            await mission.ReviewLock.WaitAsync(CancellationToken.None);
+            try
+            {
+                mission.Report = report;
+                mission.Outcome = report.Outcome;
+                // The evaluator never grants approval: only a review recorded by this service can.
+                mission.HumanApproval = NotRequested;
+                if (pending is not null)
+                {
+                    mission.Pending = pending;
+                    mission.HumanApproval = Requested;
+                    mission.ReviewExpiresAt = _time.GetUtcNow() + ReviewWindow;
+                }
+                mission.Status = "COMPLETED";
+            }
+            finally { mission.ReviewLock.Release(); }
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested)
         {
@@ -193,11 +340,34 @@ public sealed class CopilotDelegationService : IDisposable
         }
         finally
         {
-            mission.CompletedAt = DateTimeOffset.UtcNow;
+            mission.CompletedAt = _time.GetUtcNow();
             Record(activity, mission);
             _slots.Release();
         }
     }
+
+    /// <summary>Lazy expiry; the caller holds the mission's ReviewLock. The window boundary itself is expired.</summary>
+    private void ExpireIfDue(Mission mission)
+    {
+        if (mission.HumanApproval != Requested || mission.ReviewExpiresAt is not { } expiresAt || _time.GetUtcNow() < expiresAt)
+            return;
+        mission.HumanApproval = Expired;
+        mission.Outcome = ReviewExpired;
+        var release = ReleasePendingAsync(mission);
+        if (!release.IsCompletedSuccessfully) release.AsTask().GetAwaiter().GetResult();
+    }
+
+    /// <summary>Takes the pending review exactly once (atomic swap) and disposes it; later calls find nothing.</summary>
+    private static async ValueTask ReleasePendingAsync(Mission mission)
+    {
+        var pending = Interlocked.Exchange(ref mission.Pending, null);
+        if (pending is null) return;
+        try { await pending.DisposeAsync(); }
+        catch (Exception) { /* The review state is already settled; a failed release must not change it. */ }
+    }
+
+    private static bool IsSubmitter(string caller, Mission mission) =>
+        string.Equals(caller, mission.Actor, StringComparison.OrdinalIgnoreCase);
 
     private static void Record(Activity? activity, Mission mission)
     {
@@ -226,14 +396,36 @@ public sealed class CopilotDelegationService : IDisposable
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
             request.IncidentId + "\n" + request.CorrelationId + "\n" + request.Scenario)));
 
-    public void Dispose() => _slots.Dispose();
+    public void Dispose()
+    {
+        foreach (var mission in _byId.Values)
+        {
+            var pending = Interlocked.Exchange(ref mission.Pending, null);
+            if (pending is null) continue;
+            var release = pending.DisposeAsync();
+            if (!release.IsCompletedSuccessfully) release.AsTask().GetAwaiter().GetResult();
+        }
+        _slots.Dispose();
+    }
 
-    private sealed record Mission(string MissionId, string TraceId, string Actor, string PayloadHash, string Scenario, DateTimeOffset AcceptedAt)
+    private sealed record Mission(string MissionId, string TraceId, string Actor, string PayloadHash, string Scenario,
+        DateTimeOffset AcceptedAt, long Sequence)
     {
         public volatile string Status = "PENDING_EVALUATION";
         public IncidentImprovementReport? Report;
         public DateTimeOffset? CompletedAt;
         public Task? Completion;
+
+        // Review state: read and written only under ReviewLock. ReviewId is idempotency only, never in a view.
+        public readonly SemaphoreSlim ReviewLock = new(1, 1);
+        public string? Outcome;
+        public string? HumanApproval;
+        public DateTimeOffset? ReviewExpiresAt;
+        public DateTimeOffset? ReviewedAt;
+        public string? ReviewerRole;
+        public ReviewDecision? Decision;
+        public string? ReviewId;
+        public IPendingReview? Pending;
 
         public DelegationReceipt Receipt => new(MissionId, true, "PENDING_EVALUATION", false);
 
@@ -241,10 +433,11 @@ public sealed class CopilotDelegationService : IDisposable
         {
             var r = Report;
             return new MissionView(MissionId, TraceId, "LOCAL_SYNTHETIC", Scenario, Status,
-                r?.TechnicalDecision, r?.DecisionReason, r?.Outcome, r?.HumanApproval,
+                r?.TechnicalDecision, r?.DecisionReason, Outcome, HumanApproval,
                 r?.V1.ToolCalls, r?.V2.ToolCalls, false, AcceptedAt, CompletedAt,
                 r?.Foundry.Status, r?.Foundry.Model, r?.Foundry.FallbackUsed, r?.Foundry.Explanation,
-                r?.Foundry.InputTokens, r?.Foundry.OutputTokens, r?.Foundry.Attempts);
+                r?.Foundry.InputTokens, r?.Foundry.OutputTokens, r?.Foundry.Attempts,
+                ReviewerRole, ReviewedAt, ReviewExpiresAt);
         }
     }
 }

@@ -200,9 +200,10 @@ public sealed class CopilotDelegationTests
     }
 
     [Theory]
-    [InlineData("incident-improvement", "PASS", "AWAITING_HUMAN_REVIEW")]
-    [InlineData("incident-policy-block", "DENY", "BLOCKED")]
-    public async Task Mission_runs_the_local_maf_workflow_and_never_approves(string scenario, string decision, string outcome)
+    [InlineData("incident-improvement", "PASS", "AWAITING_HUMAN_REVIEW", "REQUESTED")]
+    [InlineData("incident-policy-block", "DENY", "BLOCKED", "NOT_REQUESTED")]
+    public async Task Mission_runs_the_local_maf_workflow_and_only_requests_review(
+        string scenario, string decision, string outcome, string humanApproval)
     {
         using var factory = new DelegationFactory();
         using var client = factory.CreateClient().As(Erika);
@@ -214,7 +215,7 @@ public sealed class CopilotDelegationTests
         Assert.Equal("LOCAL_SYNTHETIC", view.GetProperty("provenance").GetString());
         Assert.Equal(decision, view.GetProperty("technicalDecision").GetString());
         Assert.Equal(outcome, view.GetProperty("outcome").GetString());
-        Assert.Equal("NOT_REQUESTED", view.GetProperty("humanApproval").GetString());
+        Assert.Equal(humanApproval, view.GetProperty("humanApproval").GetString());
         Assert.False(view.GetProperty("cloudWritesEnabled").GetBoolean());
         Assert.Equal(9, view.GetProperty("v1ToolCalls").GetInt32());
         Assert.Equal(4, view.GetProperty("v2ToolCalls").GetInt32());
@@ -274,7 +275,7 @@ public sealed class CopilotDelegationTests
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("missionId").GetString()!;
     }
 
-    private sealed class DelegationFactory(IIncidentEvaluator? evaluator = null, int timeoutSeconds = 30, string? publicSurface = null)
+    internal sealed class DelegationFactory(IIncidentEvaluator? evaluator = null, int timeoutSeconds = 30, string? publicSurface = null)
         : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -301,7 +302,7 @@ public sealed class CopilotDelegationTests
         }
     }
 
-    private sealed class GateEvaluator : IIncidentEvaluator
+    internal sealed class GateEvaluator : IIncidentEvaluator
     {
         private readonly TaskCompletionSource _open = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public void Release() => _open.TrySetResult();

@@ -48,6 +48,9 @@ if (delegation.Enabled)
     }
     else
         builder.Services.AddSingleton<IIncidentEvaluator>(sp => sp.GetRequiredService<LocalIncidentEvaluator>());
+    // Verified human review of PASS missions: a MAF workflow paused at a RequestPort; it deploys nothing.
+    builder.Services.AddSingleton<IMissionReviewWorkflow, MafMissionReviewWorkflow>();
+    builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddSingleton<CopilotDelegationService>();
     builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, DelegationCallerHandler>();
     builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)
