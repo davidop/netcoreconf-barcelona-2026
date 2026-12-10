@@ -26,7 +26,7 @@ spec:
     cloudWritesAllowed: false
     sourceData: "SYNTHETIC_FIXTURE"
   governance:
-    reviewer: "David (MerlinOps.Operator role), verified server-side from his own Entra token; never the submitter (four-eyes)"
+    reviewer: "David; the MerlinOps.Operator role is assigned to him and the API verifies it from his own token at review time, never the submitter (four-eyes). The roles claim in a connector token is not yet verified"
     proposalIsApproval: false
     evaluationPassIsApproval: false
     rejectMissingEvidence: true
