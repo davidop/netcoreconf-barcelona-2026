@@ -142,7 +142,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Clics en #10:** → amplía Evaluate, → amplía Application Insights, → vuelve a la diapositiva completa. Los clics se ven igual en la vista de presentador y en el proyector.
 
-**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas con las instrucciones publicadas y con las del borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): los dos textos aprueban 4 de 5 en «Comparar significado», pero con las instrucciones publicadas el agente envía misiones que nadie ha pedido y con las nuevas no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña».
+**Érika, con la captura de Evaluate (borrador):** «Esto ya lo tenéis en Copilot Studio: la misma batería de pruebas con las instrucciones publicadas y con las del borrador. No publico nada hasta ver la comparación». La captura es real (9/12/2026, entorno de desarrollo): los dos textos aprueban 4 de 5 en «Comparar significado», pero con las instrucciones publicadas el agente envía misiones que nadie ha pedido y con las nuevas no. La nota que se puede decir: «el número empata; la evidencia está en cada caso, y el evaluador también se diseña». Es el **caso C** ([casos](storytelling-borrador.md)), la única anécdota real de la charla, y el pie de #10 ya lo dice.
 
 **David, con la captura de Application Insights:** de dónde sale la evidencia. Es la telemetría de la API a la que llama el agente (misión, `traceId`, decisión), no la telemetría propia de Copilot Studio. Presenta los ocho pasos del ciclo y dónde encaja cada acto.
 
@@ -153,6 +153,8 @@ Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de 
 **Érika, voz de negocio (30–45 s):**
 
 > «En Copilot Studio quiero que un agente se encargue de una incidencia, pero no me basta que diga que es más inteligente. Necesito que pueda delegar, dar menos pasos, preservar la calidad y explicar qué hizo. Si no puedo medirlo, no puedo confiar en él».
+
+Versión más corta y cercana (borrador, 10/12): «Cuando le digo a un cliente “la versión nueva es mejor”, lo primero que me pregunta es “¿mejor que qué?”. Pues vamos a comparar: misma incidencia, mismas pruebas». INC-2042 es la de #4: pedidos que fallan a ratos con 503 (sintética).
 
 **En el modo A parcial, el acto 1 no pasa por el agente:** la misión `PASS` → `AWAITING_HUMAN_REVIEW` se enseña como captura (`mission-pass-review`) en la vuelta al ciclo (#15). Así solo hay una misión en directo y no se arriesga la ventana de 60 s antes del acto 2.
 
@@ -211,6 +213,8 @@ Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de 
 
 **David:** explica el bloqueo. Presenta límite de **3 reintentos**, `DENY` backend independiente de la recomendación de un agente, ausencia de autorizaciones y despliegues. Un `PASS` técnico **no** es aprobación humana.
 
+**David, en #13, con palabras de bar (borrador):** «Ocho reintentos contra un servicio que ya da 503 no lo arreglan: le impiden recuperarse. Mi agente, el modelo y yo podemos opinar lo que queramos; quien dice “hasta aquí” es una regla escrita, y ante la duda dice que no». La fuente, si alguien pregunta, es el antipatrón [Retry Storm](https://learn.microsoft.com/azure/architecture/antipatterns/retry-storm/) de Microsoft Learn. **Matiz para preguntas:** los 3 reintentos están en `policies/guardrails.yaml`; la puerta de calidad del 90 % del caso INC-2042 es una regla determinista del backend (`PolicyEngine.EvaluateIncidentWorkflow`), no un valor del YAML.
+
 **Puente de Érika:** «Aunque supere las comprobaciones, ¿cómo demostramos que puede recuperarse si v2 se degrada?».
 
 ## Acto 3 — Una recuperación demostrable (28–33 min) · `incident-regression`
@@ -245,7 +249,7 @@ Es la comparación del **workflow** (v1 frente a v2), no la de instrucciones de 
 
 ## Cierre (40–45 min) · #17–#19
 
-**David, en #17:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide.
+**David, en #17:** qué hacer el lunes con las herramientas que ya tienen; costes de Foundry N/D: la inferencia es real, pero el coste no se mide. Desde el 10/12, #17 se lee por perfil: Érika lee «si creas el agente» y David lee «si lo operas» y «si lo apruebas».
 
 **Érika, cierre en #17 (borrador, 20–30 s):**
 

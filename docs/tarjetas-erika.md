@@ -23,7 +23,7 @@ Una regla para todas: puede cambiar cualquier frase siempre que no afirme nada q
 
 - **Quiero:** que cada persona reconozca un caso suyo.
 - **Hago:** cuento los cinco casos de menos a más, con un ejemplo mío en cada uno. El 0 lo resuelve Copilot Studio sin nada más.
-- **Significa:** del 1 al 4 ya no basta con configurar el agente: hay que medir, limitar, volver atrás y enseñar la evidencia.
+- **Significa:** del 1 al 4 ya no basta con configurar el agente: hay que medir, limitar, volver atrás y enseñar la evidencia. En la demo, los cuatro le pasan a la misma incidencia: INC-2042, pedidos que fallan a ratos con 503 ([casos](storytelling-borrador.md)).
 - **Paso:** David pregunta qué falta en cada caso, sin responder todavía.
 - **Ojo:** los casos de la diapositiva son casos tipo. Validarlos o cambiarlos antes del ensayo; si cambia uno, cambia también su fila en #16. Hasta entonces, no presentarlos como clientes reales.
 
@@ -54,12 +54,13 @@ Una regla para todas: puede cambiar cualquier frase siempre que no afirme nada q
 - **Quiero:** enseñar lo que ya da Copilot Studio antes de publicar.
 - **Hago:** presento los tres actos y pulso → para ampliar Evaluate: «La misma batería de pruebas con las instrucciones publicadas y con las nuevas. No publico nada hasta ver la comparación».
 - **Significa:** «El número empata, 4 de 5; la evidencia está en cada caso, y el evaluador también se diseña».
+- **Frase de bar (caso C, la anécdota real):** «El número empataba. Lo que no empataba es que una de las dos versiones enviaba misiones sin que nadie se lo pidiera». El pie de #10 ya lo dice.
 - **Paso:** → amplía Application Insights y habla David; otro → vuelve a la diapositiva completa.
 - **Ojo:** aquí se comparan **instrucciones**. «v1» y «v2» se reservan para el workflow del acto 1.
 
 ## 7 · Acto 1 · Menos vueltas · #12 · min 15–22
 
-- **Quiero:** saber si la versión nueva del workflow es mejor de verdad, no solo más corta. «Si no puedo medirlo, no puedo confiar en él».
+- **Quiero:** saber si la versión nueva del workflow es mejor de verdad, no solo más corta. «Si no puedo medirlo, no puedo confiar en él». Versión más cercana: «Cuando le digo a un cliente “la versión nueva es mejor”, lo primero que me pregunta es “¿mejor que qué?”. Pues vamos a comparar».
 - **Hago:** elijo «01 · Optimización supervisada» y pulso ▶ Ejecutar v1 vs v2: «Misma incidencia, mismas pruebas. Que hablen los datos».
 - **Significa:** «Cuatro pasos en lugar de nueve en este caso de prueba, y la misma calidad». Es un PASS, y un PASS no es una aprobación.
 - **Paso:** David lee la evidencia y enseña la traza en el dashboard de Aspire. Para acabar el acto, pregunto: «¿Y si le pido una mejora que parece buena, pero que es insegura?».
