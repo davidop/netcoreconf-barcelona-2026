@@ -76,8 +76,10 @@ public sealed class MissionReviewWorkflowTests
         var mine = stopped.Where(a => a.TraceId == root.TraceId).ToArray();
         Assert.Contains(mine, a => a.DisplayName.Contains("mission-review", StringComparison.Ordinal));
         // MAF emits no payload attributes; this pins that no input, output or message content reaches telemetry.
-        // MAF "message.*" tags are routing metadata (CLR type names, executor IDs), never content, so they are exempt by key.
-        foreach (var key in mine.SelectMany(a => a.TagObjects).Select(t => t.Key).Where(k => !k.StartsWith("message.", StringComparison.Ordinal)))
+        // Exact allow-list: MAF routing metadata tags that name a message by CLR type or executor ID, never content.
+        string[] allowedMessageKeys = ["message.type", "message.source_id", "message.target_id"];
+        var tags = mine.SelectMany(a => a.TagObjects).ToArray();
+        foreach (var key in tags.Select(t => t.Key).Where(k => !allowedMessageKeys.Contains(k)))
         {
             Assert.DoesNotContain("input", key, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("output", key, StringComparison.OrdinalIgnoreCase);
@@ -85,5 +87,12 @@ public sealed class MissionReviewWorkflowTests
         }
         // session.id carries the run ID, which is the opaque mission ID; reviewer identity must never appear.
         Assert.DoesNotContain(mine.SelectMany(a => a.TagObjects), t => t.Value?.ToString()?.Contains("MerlinOps.Operator") == true);
+        // Every value, allow-listed keys included, must be free of scenario, decision and payload content.
+        // The mission ID in session.id is the one opaque value allowed to appear.
+        foreach (var forbidden in new[] { "incident-improvement", "Approve", "Reject", "ReviewDecision" })
+            Assert.DoesNotContain(tags, t => t.Value?.ToString()?.Contains(forbidden, StringComparison.Ordinal) == true);
+        // message.type holds a CLR type name only: no spaces, quotes, braces or JSON.
+        foreach (var type in tags.Where(t => t.Key == "message.type").Select(t => t.Value?.ToString() ?? ""))
+            Assert.Matches(@"^[A-Za-z0-9_.+`,\[\]]+$", type);
     }
 }
