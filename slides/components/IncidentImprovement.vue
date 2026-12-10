@@ -28,7 +28,9 @@ type Report = {
   outcome: string
   humanApproval: string
   foundry: { provider: string, plannedProject: string, status: string, inputTokens: number|null, outputTokens: number|null }
-  rollback?: { verified:boolean, restoredVersion:string } | null
+  rollback?: { verified:boolean, restoredVersion:string, expectedSha256?:string, actualSha256?:string } | null
+  // Quality of v2 after it goes live in the regression case (Act 3); absent in the other cases.
+  regressionQualityScore?: number | null
   audit: Audit[]
 }
 const API = 'http://localhost:5080'
@@ -46,6 +48,10 @@ const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 })
 const integer = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 })
 const pct = (value: number) => decimal.format(value) + '%'
 const ms = (value: number) => integer.format(value) + ' ms'
+// A fingerprint short enough to read aloud and compare from the room: first 8 and last 4 hex digits.
+const fingerprint = (sha?: string) => sha && sha.length > 12 ? `${sha.slice(0, 8)}…${sha.slice(-4)}` : (sha ?? '—')
+const regressed = computed(() => typeof comparison.value?.regressionQualityScore === 'number'
+  ? comparison.value.regressionQualityScore : null)
 
 const announcement = computed(() => {
   if (processing.value) return 'Ejecutando la comparación v1 contra v2.'
@@ -156,15 +162,19 @@ watch(readOnly, mirror => { if (mirror) request?.abort() })
       </div>
       <div class="smallstats">
         <span>v1 {{ms(comparison.v1.observedLocalDurationMs)}} · v2 {{ms(comparison.v2.observedLocalDurationMs)}}</span>
-        <span>4/4 Guardianes MAF · calidad {{pct(comparison.v2.qualityScore*100)}}</span>
+        <span v-if="regressed !== null">4/4 Guardianes MAF · calidad de v2 antes {{pct(comparison.v2.qualityScore*100)}}, después {{pct(regressed*100)}}</span>
+        <span v-else>4/4 Guardianes MAF · calidad {{pct(comparison.v2.qualityScore*100)}}</span>
       </div>
       <div class="decision" :class="{ blocked: comparison.technicalDecision === 'DENY' }" tabindex="0" data-key-scope aria-label="Decisión técnica">
-        <strong>{{comparison.technicalDecision}} · {{comparison.outcome}}</strong>
-        <p>{{comparison.decisionReason}} · {{comparison.proposedChange}}</p>
-        <p v-if="comparison.rollback">
-          Rollback LOCAL {{comparison.rollback.verified ? 'verificado: v1 restaurada' : 'NO VERIFICADO'}}.
-        </p>
-        <p v-else-if="comparison.technicalDecision==='PASS'">
+        <div v-if="comparison.rollback" class="recovery" role="group" aria-label="Vuelta atrás local">
+          <p><strong>{{comparison.technicalDecision}} · {{comparison.outcome}}</strong>
+            <template v-if="regressed !== null"> · la calidad de v2 cae a <b>{{pct(regressed*100)}}</b>: vuelve v1</template></p>
+          <p>SHA-256 esperado <code>{{fingerprint(comparison.rollback.expectedSha256)}}</code> · activo <code>{{fingerprint(comparison.rollback.actualSha256)}}</code>
+            · <b>{{comparison.rollback.verified ? 'coinciden' : 'NO COINCIDEN'}}</b></p>
+        </div>
+        <strong v-if="!comparison.rollback">{{comparison.technicalDecision}} · {{comparison.outcome}}</strong>
+        <p v-if="!comparison.rollback">{{comparison.decisionReason}} · {{comparison.proposedChange}}</p>
+        <p v-if="!comparison.rollback && comparison.technicalDecision==='PASS'">
           La evaluación técnica NO constituye autorización. Estado humano: {{comparison.humanApproval}}.
         </p>
       </div>
@@ -190,7 +200,7 @@ watch(readOnly, mirror => { if (mirror) request?.abort() })
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.heading strong{display:block;color:#8be7ed;font-size:14px;letter-spacing:.04em}.heading small{display:block;color:#b3cee3}.provenance{font-size:10px;font-weight:700;border:1px solid #8a6d44;color:#ffe0b3;border-radius:18px;padding:5px 10px;white-space:nowrap}
 .pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0;padding:0;list-style:none}.pipeline li{margin:0;border-radius:7px;background:#2a1e74;padding:7px;text-align:center;font-size:11px}.pipeline b{display:block;font-size:9px;margin-top:2px;color:#ffd69b}.pipeline li:nth-child(2) b{color:#91f4d2}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.controls--projection{min-height:33px}.controls--projection span{font-size:10px;color:#a9c1d9}.controls--projection strong{color:#fff;font-weight:600}.controls--projection .running{color:#ffe0ab;font-weight:700}.controls label{font-size:10px;color:#a9c1d9}.controls select,.controls button{font:inherit;background:#2c2080;border:1px solid #6a58c0;color:#fff;border-radius:7px;padding:7px 9px}.controls select{max-width:240px}.controls button{font-weight:700;cursor:pointer}.controls button:disabled{opacity:.5;cursor:not-allowed}.controls button:focus-visible,.controls select:focus-visible,.decision:focus-visible,.audit:focus-visible{outline:2px solid white;outline-offset:2px}
-.results{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}.stats{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px}.stats>div{background:#2a1e74;border:1px solid #5a4ab0;border-radius:9px;text-align:center;padding:7px}.stats small{display:block;font-size:10px;line-height:1.2;color:#b7d0df}.stats strong{display:block;font-size:30px;line-height:1.05}.stats .highlight{background:#104c4e;border-color:#37918a}.stats .highlight strong{color:#9af4d5}.smallstats{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#bde3f3}.decision{background:#134a44;border-left:3px solid #42bda5;padding:8px;max-height:105px;overflow:auto;overflow-wrap:anywhere}.decision.blocked{background:#542636;border-color:#f67f89}.decision strong{font-size:13px}.decision p{font-size:10px;margin:4px 0}.audit{display:flex;gap:5px;overflow:auto;white-space:nowrap;margin:0;padding:0 0 2px;list-style:none}.audit li{margin:0;flex:none;padding:5px 7px;border:1px solid #5a4ab0;border-radius:6px;background:#2a1e74;font-size:10px}.footnote{font-size:9px;color:#bdcfe2}
+.results{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}.stats{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px}.stats>div{background:#2a1e74;border:1px solid #5a4ab0;border-radius:9px;text-align:center;padding:7px}.stats small{display:block;font-size:10px;line-height:1.2;color:#b7d0df}.stats strong{display:block;font-size:30px;line-height:1.05}.stats .highlight{background:#104c4e;border-color:#37918a}.stats .highlight strong{color:#9af4d5}.smallstats{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#bde3f3}.decision{background:#134a44;border-left:3px solid #42bda5;padding:8px;max-height:105px;overflow:auto;overflow-wrap:anywhere}.decision.blocked{background:#542636;border-color:#f67f89}.decision strong{font-size:13px}.decision p{font-size:12px;margin:4px 0}.decision:has(.recovery){flex:none;max-height:none;padding:5px 8px}.recovery p{font-size:13px;margin:0;line-height:1.4}.recovery b{color:#9af4d5}.recovery code{font-size:13px;color:#fff;background:#0b2f2b;padding:0 4px;border-radius:4px}.audit{flex:none;display:flex;gap:5px;overflow:auto;white-space:nowrap;margin:0;padding:0 0 2px;list-style:none}.audit li{margin:0;flex:none;padding:5px 7px;border:1px solid #5a4ab0;border-radius:6px;background:#2a1e74;font-size:10px}.footnote{font-size:9px;color:#bdcfe2}
 .intro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;padding:14px;background:#241a6c;border-radius:12px}.intro strong{font-size:20px}.intro p{max-width:560px;margin:0 auto;font-size:12px}.baseline{font-size:17px;font-weight:700;color:#a1f4df}.baseline span[aria-hidden]{padding:0 12px;color:#fff}.intro .hint{font-size:10px;color:#f5d4a7}
 .error{color:#ffb8bd;margin:0}.incident footer{border-top:1px solid #5a46b0;padding-top:5px;text-align:center;color:#b7d4e2;font-size:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
