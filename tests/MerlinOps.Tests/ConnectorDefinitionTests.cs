@@ -99,11 +99,26 @@ public sealed class ConnectorDefinitionTests
     }
 
     [Fact]
-    public void Contract_and_connector_share_version_0_4_0()
+    public void Connector_0_4_1_is_derived_from_contract_0_4_0()
     {
-        Assert.Equal("0.4.0", Load("apiDefinition.swagger.json").GetProperty("info").GetProperty("version").GetString());
+        // 0.4.1 changes connector descriptions only; routes and schemas still mirror contract 0.4.0.
+        var info = Load("apiDefinition.swagger.json").GetProperty("info");
+        Assert.Equal("0.4.1", info.GetProperty("version").GetString());
+        Assert.Contains("copilot-delegation.openapi.yaml 0.4.0", info.GetProperty("description").GetString());
         var yaml = File.ReadAllText(Path.Combine(ConnectorDir, "..", "..", "contracts", "copilot-delegation.openapi.yaml"));
         Assert.Matches(new Regex(@"^\s{2}version: 0\.4\.0\s*$", RegexOptions.Multiline), yaml);
+    }
+
+    [Fact]
+    public void Connector_text_does_not_promise_a_platform_confirmation()
+    {
+        // The demo agent's harness has no confirm-before-run setting for connector tools; the confirmation
+        // is asked by the agent's instructions. No description may tell readers to configure one.
+        var text = File.ReadAllText(Path.Combine(ConnectorDir, "apiDefinition.swagger.json"));
+        Assert.DoesNotContain("confirm before it runs", text, StringComparison.OrdinalIgnoreCase);
+        var review = Load("apiDefinition.swagger.json").GetProperty("paths")
+            .GetProperty("/api/integrations/copilot/mission/{missionId}/review").GetProperty("post");
+        Assert.Contains("never infer a decision from a PASS", review.GetProperty("description").GetString());
     }
 
     [Fact]

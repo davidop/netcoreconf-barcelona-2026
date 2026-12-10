@@ -2,8 +2,8 @@
   "swagger": "2.0",
   "info": {
     "title": "MerlinOps Delegation",
-    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Since 0.4.0 an operator can list the missions awaiting review and record a verified review; an approval deploys nothing and only the API decides whether a review counts. Configure ReviewMission in Copilot Studio to ask the user to confirm before it runs. Derived from contracts/copilot-delegation.openapi.yaml 0.4.0. The host is a placeholder: set the real Container App host at import time and never commit it.",
-    "version": "0.4.0"
+    "description": "Delegates a synthetic incident evaluation (INC-2042) to the MerlinOps .NET / Microsoft Agent Framework service and reads its result. A mission is an acknowledgement and an evaluation, never an approval, deployment or cloud change. Since 0.4.0 an operator can list the missions awaiting review and record a verified review; an approval deploys nothing and only the API decides whether a review counts. Copilot Studio offers no confirm-before-run setting for these tools on the demo agent's harness: the agent's instructions ask the user to confirm before ReviewMission, which is model behavior, not a control. Connector 0.4.1 changes descriptions only and is derived from contracts/copilot-delegation.openapi.yaml 0.4.0. The host is a placeholder: set the real Container App host at import time and never commit it.",
+    "version": "0.4.1"
   },
   "host": "merlinops.example.invalid",
   "basePath": "/",
@@ -76,7 +76,7 @@
       "post": {
         "operationId": "ReviewMission",
         "summary": "Approve or reject a mission awaiting review",
-        "description": "Records a human review of a mission awaiting review. Requires the incident.evaluate scope and the MerlinOps.Operator role, and the reviewer cannot be the submitter (four-eyes). Only the API decides whether a review counts: it checks the role, the review window and the mission state. An approval is recorded as APPROVED_NO_DEPLOYMENT and deploys nothing. In Copilot Studio, configure this operation to ask the user to confirm before it runs.",
+        "description": "Records a human review of a mission awaiting review. Requires the incident.evaluate scope and the MerlinOps.Operator role, and the reviewer cannot be the submitter (four-eyes). Only the API decides whether a review counts: it checks the role, the review window and the mission state. An approval is recorded as APPROVED_NO_DEPLOYMENT and deploys nothing. Call it only when the user has explicitly asked to approve or reject this specific mission and has confirmed the mission ID and the decision; never infer a decision from a PASS.",
         "x-ms-visibility": "important",
         "parameters": [
           {
