@@ -5,7 +5,8 @@ import MerlinOps3D from './MerlinOps3D.vue'
 import { useStageSync } from '../composables/useStageSync'
 
 type Event = { sequence:number, kind:string, agent:string, message:string, gate:string, metric?:number, traceId:string }
-type Scenario = { id:string, name:string, status:string, events:Event[] }
+/** sseScenario: the API simulation run by the developer-only SIMULATED SSE button (an older story than the acts). */
+type Scenario = { id:string, name:string, status:string, sseScenario?:string, events:Event[] }
 const API = 'http://localhost:5080'
 const REQUEST_TIMEOUT_MS = 8000
 /** EventSource reconnects by itself and sends Last-Event-ID; after this many drops without progress, give up. */
@@ -38,6 +39,8 @@ const visualState = computed(() => {
   return 'planning'
 })
 const localApiEnabled = computed(() => typeof location !== 'undefined' && ['localhost','127.0.0.1'].includes(location.hostname))
+// Off on stage: the SSE simulation tells an older story than the three acts. Developers open #11 with ?sse.
+const sseEnabled = computed(() => localApiEnabled.value && new URLSearchParams(location.search).has('sse'))
 const reconnectNotice = computed(() => reconnecting.value
   ? `Reconectando con la API local… se reanuda tras el evento ${shownLastSequence.value}, sin repetir eventos.` : '')
 const resetLabel = computed(() => provenance.value === 'REPLAY' ? 'Reiniciar el replay' : 'Volver al replay sintético')
@@ -84,7 +87,7 @@ function play() {
 function reset() { changeScenario(selected.value) }
 
 async function simulateViaSse() {
-  if(!localApiEnabled.value || connecting.value) return
+  if(!sseEnabled.value || connecting.value) return
   stop()
   request?.abort()
   request = new AbortController()
@@ -94,7 +97,7 @@ async function simulateViaSse() {
   try {
     const response = await fetch(API+'/api/runs/maf-stream', {
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({scenario:scenarios[selected.value].id}),
+      body:JSON.stringify({scenario:scenarios[selected.value].sseScenario ?? scenarios[selected.value].id}),
       signal:request.signal,
     })
     if(!response.ok) throw new Error(`La API local ha rechazado el escenario (HTTP ${response.status}).`)
@@ -220,7 +223,7 @@ const shownLastSequence = computed(() => readOnly.value ? mirroredLastSequence.v
       <button type="button" @click="previous" :disabled="provenance!=='REPLAY' || position===0" aria-label="Evento anterior" title="Evento anterior">‹</button>
       <button type="button" @click="next" :disabled="provenance!=='REPLAY' || position>=currentEvents.length" aria-label="Evento siguiente" title="Evento siguiente">›</button>
       <button type="button" @click="reset" :aria-label="resetLabel" :title="resetLabel">↺</button>
-      <button type="button" class="simulate" @click="simulateViaSse" :disabled="!localApiEnabled || connecting" :aria-busy="connecting">
+      <button v-if="sseEnabled" type="button" class="simulate" @click="simulateViaSse" :disabled="connecting" :aria-busy="connecting">
         {{ connecting ? 'Conectando…' : 'SIMULATED SSE' }}
       </button>
     </div>
@@ -268,7 +271,7 @@ const shownLastSequence = computed(() => readOnly.value ? mirroredLastSequence.v
 .mission-commands label{color:#a0b7d3;font-size:10px}
 .mission-commands--projection{min-height:39px}.mission-commands--projection span{color:#a0b7d3;font-size:10px}.mission-commands--projection strong{color:#e7f4ff;font-weight:600}
 .mission-commands select,.mission-commands button{font:inherit;color:#e7f4ff;border:1px solid #6a58c0;background:#2c2080;border-radius:7px;padding:5px 9px;cursor:pointer}
-.mission-commands select{max-width:172px}.mission-commands button:disabled{opacity:.43;cursor:not-allowed}.mission-commands .simulate{border-color:#698de4;color:#cbd4ff}
+.mission-commands select{max-width:280px}.mission-commands button:disabled{opacity:.43;cursor:not-allowed}.mission-commands .simulate{border-color:#698de4;color:#cbd4ff}
 .mission-commands button:focus-visible,.mission-commands select:focus-visible,.timeline:focus-visible{outline:2px solid #9bf6ff;outline-offset:2px}
 .mission-body{display:grid;grid-template-columns:36% 64%;height:291px}
 .agent-focus{border-right:1px solid #4a3a9e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px}.agent-label{text-align:center}.agent-label strong{display:block;font-size:18px}.agent-label small{color:#a3bfd9}.guardian-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0;list-style:none}.guardian-chips li{margin:0;font-size:9px;border:1px solid #2f7390;border-radius:12px;padding:3px 5px;color:#a8dbe9}

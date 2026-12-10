@@ -101,6 +101,8 @@ The owner chose to publish before this check. **If A2A carries David's identity,
 
 ### A2A identity check (David and Érika, about 10 minutes)
 
+The presenters run this check in Spanish as part of the joint test, block B of [docs/demo-runbook.md](../docs/demo-runbook.md#prueba-conjunta-antes-del-ensayo). Keep both versions in step.
+
 The API records no identities in telemetry, so the only signal is `selfSubmitted` in David's pending list. The API runs one mission at a time for everyone: send the missions one after the other.
 
 **Before starting**
@@ -128,16 +130,18 @@ The API records no identities in telemetry, so the only signal is `selfSubmitted
 | `selfSubmitted` | not `selfSubmitted` | **A2A uses David's connection for everyone.** Over A2A, Érika's mission is David's. |
 | any | `selfSubmitted` | Inconsistent: Érika is not using her own account. Stop and check. |
 
-**Step 4 — only if A2A carries Érika's identity** (this is already the Teams verification, step 6 above):
+**Step 4 — David reviews the chosen mission:** mission A if A2A carries Érika's identity (first row), mission B if A2A uses David's connection (second row). With mission A, this is already the Teams verification, step 6 above.
 
-- David: «Aprueba la misión ‹A›» → «¿Lo confirmas?» → «Sí». Expected `APPROVED_NO_DEPLOYMENT`.
-- David: «Recházala» → «Sí». Expected 409 `ALREADY_REVIEWED`.
 - Érika: «Aprueba la misión ‹B›» → «Sí». Expected 403 without a code (no reviewer role); Copilot Studio shows its generic "You don't have permission…" banner.
-- David rejects mission B («Rechaza la misión ‹B›» → «Sí», `REJECTED`), or lets it expire after 30 minutes.
+- David: «Aprueba la misión ‹chosen›» → «¿Lo confirmas?» → «Sí». Expected `APPROVED_NO_DEPLOYMENT`.
+- David: «Recházala» → «Sí». Expected 409 `ALREADY_REVIEWED`. Ask for the opposite decision on purpose: the same approval with the same `reviewId` is a replay and returns 200.
+- The other mission:
+  - First row: David rejects mission B («Rechaza la misión ‹B›» → «Sí», `REJECTED`), or lets it expire after 30 minutes.
+  - Second row: let mission A expire. To the API it is David's own, and four-eyes applies to both decisions: approving **or rejecting** it returns 403 `SELF_REVIEW_FORBIDDEN`.
 
-**If A2A uses David's connection:** do not try to approve mission A (it would be 403 `SELF_REVIEW_FORBIDDEN`). Run step 4 with mission B instead, and decide afterwards what changes in the talk or the agent.
+**If A2A uses David's connection,** decide after the test what changes in the talk or the agent.
 
-**Record:** the table row that came out, whether the sign-in card appeared and the code of each step. Then update this section, `agent.spec.yaml` and `docs/status.md`, and look up the span `merlinops.mission.review` in Application Insights by time.
+**Record:** the table row that came out, whether the sign-in card appeared and the code of each step. Then update this section, `agent.spec.yaml` and `docs/status.md`, and look up the span `merlinops.mission.review` in Application Insights by time. Each of David's review calls leaves one, with `merlinops.review.result` set to `REVIEWED`, `ALREADY_REVIEWED` and so on. Érika's 403s leave none: the authorization policy stops them before the review.
 
 ## Human review tools
 

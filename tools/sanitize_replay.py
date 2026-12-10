@@ -29,7 +29,8 @@ CRITICAL = re.compile(
 SAFE_NAME = re.compile(r"^[a-zA-Z0-9_.-]{1,64}$")
 SAFE_KIND = re.compile(r"^[a-z][a-z0-9_.-]{1,64}$")
 ALLOWED_GATES = {"NONE", "PASS", "DENY", "PENDING", "SIMULATED"}
-ALLOWED_STATES = {"COMPLETED", "BLOCKED", "ROLLED_BACK", "FAILED"}
+# AWAITING_HUMAN_REVIEW and ROLLED_BACK_LOCAL are the outcomes POST /api/incident/compare reports.
+ALLOWED_STATES = {"COMPLETED", "BLOCKED", "ROLLED_BACK", "FAILED", "AWAITING_HUMAN_REVIEW", "ROLLED_BACK_LOCAL"}
 
 
 class SanitizationError(ValueError):

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(terraform* apply*)",
+      "Bash(terraform* destroy*)",
+      "Bash(terraform* import*)",
+      "Bash(terraform* state rm*)",
+      "Bash(terraform* state mv*)",
+      "Bash(terraform* state push*)",
+      "Bash(terraform* force-unlock*)",
+      "Bash(az * create *)",
+      "Bash(az * delete *)",
+      "Bash(az * update *)",
+      "Bash(az * set *)",
+      "Bash(az * add *)",
+      "Bash(az * remove *)",
+      "Bash(az * assign *)",
+      "Bash(az * reset *)",
+      "Bash(az * import *)",
+      "Bash(az * purge *)",
+      "Bash(az * grant *)",
+      "Bash(az * admin-consent *)",
+      "Bash(az * deploy *)",
+      "Bash(az * start *)",
+      "Bash(az * stop *)",
+      "Bash(az * restart *)",
+      "Bash(az containerapp up*)",
+      "Bash(az acr build*)",
+      "Bash(az rest *--method p*)",
+      "Bash(az rest *--method P*)",
+      "Bash(az rest *--method d*)",
+      "Bash(az rest *--method D*)",
+      "Bash(az rest *-m p*)",
+      "Bash(az rest *-m P*)",
+      "Bash(az rest *-m d*)",
+      "Bash(az rest *-m D*)",
+      "Bash(*deploy-merlinops-api.ps1*)",
+      "Bash(*.tfstate*)",
+      "Bash(*.tfvars*)",
+      "Bash(terraform* state pull*)",
+      "Bash(terraform* show *-json*)",
+      "PowerShell(terraform* apply*)",
+      "PowerShell(terraform* destroy*)",
+      "PowerShell(terraform* import*)",
+      "PowerShell(terraform* state rm*)",
+      "PowerShell(terraform* state mv*)",
+      "PowerShell(terraform* state push*)",
+      "PowerShell(terraform* force-unlock*)",
+      "PowerShell(az * create *)",
+      "PowerShell(az * delete *)",
+      "PowerShell(az * update *)",
+      "PowerShell(az * set *)",
+      "PowerShell(az * add *)",
+      "PowerShell(az * remove *)",
+      "PowerShell(az * assign *)",
+      "PowerShell(az * reset *)",
+      "PowerShell(az * import *)",
+      "PowerShell(az * purge *)",
+      "PowerShell(az * grant *)",
+      "PowerShell(az * admin-consent *)",
+      "PowerShell(az * deploy *)",
+      "PowerShell(az * start *)",
+      "PowerShell(az * stop *)",
+      "PowerShell(az * restart *)",
+      "PowerShell(az containerapp up*)",
+      "PowerShell(az acr build*)",
+      "PowerShell(az rest *--method p*)",
+      "PowerShell(az rest *--method d*)",
+      "PowerShell(az rest *-m p*)",
+      "PowerShell(az rest *-m d*)",
+      "PowerShell(*deploy-merlinops-api.ps1*)",
+      "PowerShell(*.tfstate*)",
+      "PowerShell(*.tfvars*)",
+      "PowerShell(terraform* state pull*)",
+      "PowerShell(terraform* show *-json*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-files.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -85,7 +85,7 @@ test('Slide 3 keeps Érika proposing and David checking evidence', async ({ page
   await expect(page.getByText('ÉRIKA · LA APRENDIZ')).toBeVisible()
   await expect(page.getByText('Del caso de uso al valor')).toBeVisible()
   await expect(page.getByText('DAVID · MERLÍN')).toBeVisible()
-  await expect(page.getByText('Arquitectura, evidencias, políticas y recuperación.')).toBeVisible()
+  await expect(page.getByText('Pruebas, reglas que no se negocian y un camino de vuelta.')).toBeVisible()
   await expect(page.getByText('Yo propongo el hechizo. Merlín pide las pruebas.')).toBeVisible()
   // The audience never sees stage directions.
   await expect(page.locator('.nc-cue')).toHaveCount(0)

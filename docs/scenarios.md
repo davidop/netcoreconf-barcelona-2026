@@ -4,6 +4,8 @@
 
 ![Three narrative scenarios](../assets/scenarios/three-scenarios.svg)
 
+> **Since 2026-12-10 the Replay on slide #11 does not use these scenarios.** It replays the three acts of the talk with the synthetic INC-2042 ([`slides/data/replay.json`](../slides/data/replay.json), transcribed from a local run of `POST /api/incident/compare`). The scenarios below remain the API's `/api/runs` simulation, reachable from #11 only with `/11?sse` for development.
+
 ## Cast and vocabulary
 
 **MerlinOps**: supervisor, embodied by the animated wizard. **TelemetryGuardian**: latency and reliability observations. **FinOpsGuardian**: cost estimates. **QualityGuardian**: synthetic quality score. **GovernanceGuardian**: policy analysis; final authorization remains backend-enforced, not entrusted to a generative model.

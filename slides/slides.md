@@ -42,12 +42,12 @@ layout: default
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="erika" :size="64" /><div class="role">ÉRIKA · LA APRENDIZ</div></div>
     <h2>Del caso de uso al valor</h2>
-    <p>Caso de uso, experiencia, delegación y criterios de éxito.</p>
+    <p>Qué le pedimos al agente, para quién y cómo sabremos que lo hace mejor.</p>
   </div>
   <div class="duel-pane">
     <div class="duel-pane__who"><SpeakerAvatar who="david" :size="64" /><div class="role">DAVID · MERLÍN</div></div>
     <h2>Arquitectura bajo control</h2>
-    <p>Arquitectura, evidencias, políticas y recuperación.</p>
+    <p>Pruebas, reglas que no se negocian y un camino de vuelta.</p>
   </div>
 </div>
 
@@ -66,18 +66,18 @@ layout: default
 <ol class="cases">
   <li class="case case--simple"><span class="case-n" aria-hidden="true">0</span><b>«Un agente que responda con nuestra intranet»</b><small>Copilot Studio lo resuelve solo</small></li>
   <li class="case"><span class="case-n" aria-hidden="true">1</span><b>«Funciona, pero da vueltas»</b><small>¿La versión nueva es mejor?</small></li>
-  <li class="case"><span class="case-n" aria-hidden="true">2</span><b>«Reintenta sin parar»</b><small>¿Quién pone el límite?</small></li>
+  <li class="case"><span class="case-n" aria-hidden="true">2</span><b>«Súbele los reintentos y cerramos antes»</b><small>¿Quién pone el límite?</small></li>
   <li class="case"><span class="case-n" aria-hidden="true">3</span><b>«Funcionaba el martes»</b><small>¿Cómo volvemos atrás?</small></li>
   <li class="case"><span class="case-n" aria-hidden="true">4</span><b>«¿Con qué datos lo decidió?»</b><small>¿Dónde está la evidencia?</small></li>
 </ol>
 
 <div class="cases-scale" aria-hidden="true"><span>Configurar un agente</span><span>Gobernar un sistema</span></div>
 
-<p class="slide-caption">Casos tipo · en la demo, con datos sintéticos</p>
+<p class="slide-caption">Casos tipo · en la demo, con datos sintéticos · los casos 1–4 le pasan a la misma incidencia: INC-2042, pedidos que fallan a ratos (503)</p>
 
 <SpeakerCue erika="cuenta cada caso con un ejemplo suyo" david="pregunta qué falta en cada uno" />
 
-<!-- BORRADOR (docs/storytelling-borrador.md): Érika valida o sustituye cada caso con ejemplos suyos antes de la charla; hasta entonces no presentarlos como clientes reales. El caso 0 lo resuelve Copilot Studio sin backend propio: no todo necesita MerlinOps. Los casos 1–4 son los que resuelve la demo (#16 los cierra uno a uno). -->
+<!-- BORRADOR (docs/storytelling-borrador.md): Érika valida o sustituye cada caso con ejemplos suyos antes de la charla; hasta entonces no presentarlos como clientes reales. El caso 0 lo resuelve Copilot Studio sin backend propio: no todo necesita MerlinOps. Los casos 1–4 son cuatro momentos de la misma incidencia sintética, INC-2042 (order-processing, 503 intermitentes y comprobaciones de dependencias repetidas, en src/MerlinOps.Api/IncidentImprovementEngine.cs): el agente da vueltas, alguien propone subir los reintentos, la versión nueva sale peor y auditoría pregunta por qué. #16 los cierra uno a uno. -->
 
 ---
 layout: default
@@ -106,7 +106,7 @@ layout: default
 <div class="mascot-layout">
   <MerlinOps3D status="planning" />
   <div class="guardian-content">
-    <h2>Cuatro preguntas. Una política.</h2>
+    <h2>Cuatro Guardianes. Una política.</h2>
     <ul class="guardian-grid">
       <li><strong>Telemetría</strong><span>«Enséñame las trazas».</span></li>
       <li><strong>FinOps</strong><span>«¿Cuánto cuesta?».</span></li>
@@ -119,7 +119,7 @@ layout: default
 
 <SpeakerCue erika="propone la misión y los criterios" david="explica el motor y sus límites" />
 
-<!-- Nota para ponentes: los Guardianes son recursos narrativos; no atribuirles capacidades autónomas ni mediciones de coste no implementadas. El personaje representa eventos técnicos, no una IA infalible. -->
+<!-- Nota para ponentes: los Guardianes son recursos narrativos; no atribuirles capacidades autónomas ni mediciones de coste no implementadas. El personaje representa eventos técnicos, no una IA infalible. FinOps, en voz alta: «hoy cuenta llamadas, no euros». El coste de cada misión se deja vacío a propósito (CostUsd siempre null). -->
 
 ---
 layout: default
@@ -202,7 +202,7 @@ clicks: 3
   <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
 </div>
 
-<div class="slide-caption">Mejora supervisada inspirada en self-learning · datos sintéticos</div>
+<div class="slide-caption">Empatan a 4 de 5, pero una de las dos enviaba misiones que nadie le había pedido · mejora inspirada en self-learning</div>
 
 <EvidenceZoom :items="[
   { id: 'evaluate-compare', label: 'Comparar instrucciones · Evaluate en Copilot Studio' },
@@ -211,7 +211,7 @@ clicks: 3
 
 <SpeakerCue erika="presenta los tres actos y enseña Evaluate: misma batería, instrucciones publicadas frente a las nuevas" david="enseña de dónde sale la evidencia" />
 
-<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Clics: → amplía Evaluate, → amplía Application Insights, → vuelve a la diapositiva completa. Érika presenta la captura de Evaluate: es una comparación de INSTRUCCIONES del agente (el texto publicado frente al de las instrucciones nuevas); v1 y v2 quedan para el workflow de MerlinOps de #12, que es otra comparación. Las dos ejecuciones se hicieron sobre el borrador y no se publicó nada. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: con las instrucciones publicadas, el agente envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
+<!-- Inspirado en self-learning. Las métricas sintéticas no son facturación ni telemetría de producción. Érika presenta los tres actos sobre el ciclo (Menos vueltas · Hasta aquí · Vuelta a terreno seguro). Clics: → amplía Evaluate, → amplía Application Insights, → vuelve a la diapositiva completa. Érika presenta la captura de Evaluate: es una comparación de INSTRUCCIONES del agente (el texto publicado frente al de las instrucciones nuevas); v1 y v2 quedan para el workflow de MerlinOps de #12, que es otra comparación. Las dos ejecuciones se hicieron sobre el borrador y no se publicó nada. Las dos aprueban 4 de 5 en Comparar significado; la diferencia está en los casos: con las instrucciones publicadas, el agente envía misiones que nadie ha pedido. En Evaluate también se diseña el evaluador: Calidad general marca como «pregunta sin responder» las respuestas que se niegan a propósito. CASO C (docs/storytelling-borrador.md): es la anécdota real de la charla, encontrada con la herramienta del producto en el entorno de desarrollo el 9/12; contarla como «el cambio de instrucciones que nadie revisó»: el número empata y lo que importa está en cada caso. Ejecuciones exportadas y saneadas en copilot-studio/evaluation/. David presenta Application Insights: telemetría de la API a la que llama el agente, no telemetría propia de Copilot Studio. -->
 
 ---
 layout: default
@@ -233,13 +233,13 @@ layout: default
 
 # Merlín: ¿de verdad ha mejorado MerlinOps?
 
-<div class="demo-context"><b>Comparar el workflow</b>, no las instrucciones: MerlinOps prueba v1 y v2 de su PROPIO workflow de incidencias. Cuatro Guardianes en MAF, las mismas evidencias para las dos versiones, telemetría de la ejecución local y políticas fuera del LLM.</div>
+<div class="demo-context"><b>Comparar el workflow</b>, no las instrucciones: MerlinOps prueba v1 y v2 de su PROPIO workflow de incidencias. Misma incidencia, mismas pruebas: que hablen los datos.</div>
 
 <IncidentImprovement />
 
 <SpeakerCue erika="presenta el objetivo y ejecuta el workflow v1 frente a v2" david="enseña trazas y 9 → 4" />
 
-<!-- Comparación del WORKFLOW (v1 y v2 de MerlinOps), no de instrucciones: la de instrucciones es la captura de Evaluate en #10. ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación, y pulsa ▶ en los actos 1 y 3 (en el 2 solo si falla el agente). Nunca aprueba su propia propuesta. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. Este panel usa la API local: aquí no intervienen Copilot Studio ni Foundry. El flujo v2 es predefinido, no autogenerado. -->
+<!-- Comparación del WORKFLOW (v1 y v2 de MerlinOps), no de instrucciones: la de instrucciones es la captura de Evaluate en #10. ÉRIKA (especialista en Copilot Studio): propone el caso empresarial, criterios UX y evaluación, y pulsa ▶ en los actos 1 y 3 (en el 2 solo si falla el agente). Nunca aprueba su propia propuesta. DAVID prepara MAF y lee la evidencia: 9→4 llamadas medidas a herramientas locales con un fixture sintético, DENY y rollback local. Este panel usa la API local: aquí no intervienen Copilot Studio ni Foundry. El flujo v2 es predefinido, no autogenerado. Lo que David puede añadir de palabra: cuatro Guardianes en un grafo MAF real, las mismas evidencias para las dos versiones, telemetría de la ejecución local (dashboard de Aspire) y políticas fuera del LLM. -->
 
 ---
 layout: default
@@ -250,15 +250,15 @@ layout: default
 <div class="split-flow">
   <div class="big-word denied">DENY</div>
   <div>
-    <h2>Fail closed</h2>
-    <p>Riesgo crítico detectado → bloqueo inmediato. Sin despliegue y sin excepción implícita.</p>
-    <p>Políticas YAML evaluadas en .NET → decisión determinista en backend → auditoría → alternativas seguras.</p>
+    <h2>Hasta aquí</h2>
+    <p>Ocho reintentos contra un servicio que ya da 503 no lo arreglan: le impiden recuperarse. La regla dice tres.</p>
+    <p>Y la regla no se deja convencer: decide el backend, no el agente ni el modelo. Ante la duda, no.</p>
   </div>
 </div>
 
 <SpeakerCue erika="propone 8 reintentos y lanza el caso" david="revela el DENY independiente del LLM" />
 
-<!-- David, en el rol de Merlín, explica el DENY de backend. Érika, la aprendiz, reformula la mejora. -->
+<!-- David, en el rol de Merlín, explica el DENY de backend. Érika, la aprendiz, reformula la mejora. Detalle técnico: política YAML (policies/guardrails.yaml, max_incident_retries: 3) evaluada en .NET, fail-closed: si falta o se debilita, la API no arranca; DENY → BLOCKED, sin aprobación ni despliegue. Por qué ocho reintentos es mala idea (fuentes públicas, verificadas el 10/12): Microsoft Learn, «Retry Storm antipattern» (learn.microsoft.com/azure/architecture/antipatterns/retry-storm/): reintentar a menudo contra un servicio ocupado le impide recuperarse y empeora el problema; y «Best practices for transient fault handling»: un 503 puede indicar que el servicio no responderá a más intentos, y reintentos en varias capas se multiplican. No citar cifras de incidentes reales. -->
 
 ---
 layout: default
@@ -269,8 +269,8 @@ layout: default
 <div class="split-flow">
   <div class="big-word rollback">↩</div>
   <div>
-    <h2>Puerta de calidad + vuelta atrás verificable</h2>
-    <p>Se activa v2 → la calidad cae → la puerta lo detecta → vuelve v1 → la huella coincide con la original.</p>
+    <h2>Decir «rollback» no basta: hay que demostrarlo</h2>
+    <p>La versión nueva sale peor. No esperamos a que se quejen: la puerta de calidad lo ve, vuelve v1 y su huella coincide con la original.</p>
     <p>Incidente simulado · la vuelta atrás es real, sobre el manifiesto local, no en Azure.</p>
   </div>
 </div>
@@ -318,7 +318,7 @@ layout: default
   <thead><tr><th scope="col">Caso</th><th scope="col">Qué hace MerlinOps</th><th scope="col">Resultado</th><th scope="col">Qué no ocurre</th></tr></thead>
   <tbody>
     <tr><th scope="row">1 · Da vueltas</th><td>v1 9 → v2 4 llamadas locales · calidad ≥&nbsp;90&nbsp;%</td><td><span class="nc-out nc-out--pass"><span aria-hidden="true">✓</span> PASS → espera revisión</span></td><td>Nadie la aprueba ni se publica</td></tr>
-    <tr><th scope="row">2 · Reintenta sin parar</th><td>8 reintentos superan el límite de 3</td><td><span class="nc-out nc-out--deny"><span aria-hidden="true">✕</span> DENY → BLOCKED</span></td><td>Ni aprobación ni despliegue</td></tr>
+    <tr><th scope="row">2 · Súbele los reintentos</th><td>8 reintentos superan el límite de 3</td><td><span class="nc-out nc-out--deny"><span aria-hidden="true">✕</span> DENY → BLOCKED</span></td><td>Ni aprobación ni despliegue</td></tr>
     <tr><th scope="row">3 · Funcionaba el martes</th><td>La calidad de v2 cae a 0,73</td><td><span class="nc-out nc-out--back"><span aria-hidden="true">↩</span> Vuelta a v1 · LOCAL</span></td><td>Ningún rollback en Azure</td></tr>
     <tr><th scope="row">4 · ¿Con qué datos?</th><td>Falta la traza de correlación</td><td><span class="nc-out nc-out--deny"><span aria-hidden="true">✕</span> DENY → BLOCKED</span></td><td>No se decide sin pruebas</td></tr>
   </tbody>
@@ -329,7 +329,7 @@ layout: default
 
 <SpeakerCue erika="recuerda cada caso del principio" david="lee el resultado y lo que no ocurre" />
 
-<!-- Cierra el hilo: cada caso de #4 con el escenario de IncidentImprovementEngine (src/MerlinOps.Api/IncidentImprovementEngine.cs) que lo resuelve. incident-improvement, incident-policy-block (max_incident_retries: 3 en policies/), incident-regression (calidad sintética 0,73; restauración del manifiesto local v2 → v1 con SHA-256, estado ROLLED_BACK_LOCAL) e incident-missing-evidence (MISSING_REQUIRED_TRACE). 9 → 4 son llamadas contadas a herramientas locales con un fixture sintético, no una mejora medida en Azure. En el panel de la demo, un PASS queda en AWAITING_HUMAN_REVIEW y nadie lo aprueba. La revisión humana de misiones delegadas existe solo en local desde el 10/12 (docs/status.md): no está desplegada ni conectada a Teams, y aprobar no despliega nada. Porqué: decisión 64 (tres escenarios conectados) y adicional 4 (ahorro, DENY y rollback). -->
+<!-- Cierra el hilo: cada caso de #4 con el escenario de IncidentImprovementEngine (src/MerlinOps.Api/IncidentImprovementEngine.cs) que lo resuelve. incident-improvement, incident-policy-block (max_incident_retries: 3 en policies/), incident-regression (calidad sintética 0,73; restauración del manifiesto local v2 → v1 con SHA-256, estado ROLLED_BACK_LOCAL) e incident-missing-evidence (MISSING_REQUIRED_TRACE). 9 → 4 son llamadas contadas a herramientas locales con un fixture sintético, no una mejora medida en Azure. En el panel de la demo, un PASS queda en AWAITING_HUMAN_REVIEW y nadie lo aprueba. La revisión humana de misiones delegadas está desplegada y publicada desde el 10/12, verificada solo en el panel de prueba con la cuenta de David; Teams con las dos cuentas queda para la prueba conjunta (docs/status.md). Aprobar no despliega nada. Si preguntan: la puerta de calidad del 90 % de INC-2042 es una regla determinista del backend (PolicyEngine.EvaluateIncidentWorkflow), no un valor del YAML; los 3 reintentos sí están en policies/guardrails.yaml. Porqué: decisión 64 (tres escenarios conectados) y adicional 4 (ahorro, DENY y rollback). -->
 
 ---
 layout: default
@@ -338,17 +338,17 @@ layout: default
 # Qué hacer el lunes
 
 <div class="check-grid">
-  <div>✓ Una batería de pruebas en Evaluate antes de cada cambio</div>
-  <div>✓ Monitor y Application Insights para medir después</div>
-  <div>✓ Reglas fuera del modelo para lo que no se negocia</div>
-  <div>✓ Publicación con revisión de otra persona</div>
-  <div>✓ Conectores protegidos por identidad</div>
-  <div>✓ Un plan de vuelta atrás probado</div>
+  <div>✓ <b>Si creas el agente:</b> Evaluate antes de cada cambio y Monitor después</div>
+  <div>✓ <b>Si creas el agente:</b> conectores protegidos por identidad</div>
+  <div>✓ <b>Si lo operas:</b> reglas fuera del modelo para lo que no se negocia</div>
+  <div>✓ <b>Si lo operas:</b> un plan de vuelta atrás probado</div>
+  <div>✓ <b>Si lo apruebas:</b> que quien propone no apruebe</div>
+  <div>✓ <b>Si lo apruebas:</b> una traza de cada decisión en Application Insights</div>
 </div>
 
 <SpeakerCue erika="resume usar, delegar, construir y gobernar" david="PASS técnico nunca autoriza cambios" />
 
-<!-- Lo marcado como LIVE en esta charla solo cuenta como verificado tras un ensayo real autorizado. -->
+<!-- Lo marcado como LIVE en esta charla solo cuenta como verificado tras un ensayo real autorizado. Leer por perfil: quien crea el agente (Érika), quien lo opera y quien lo aprueba (David). Lo de «creas» y «apruebas» ya se puede hacer con lo que tiene el producto; lo de «operas» es lo que hemos construido en el repo. -->
 
 ---
 layout: default
