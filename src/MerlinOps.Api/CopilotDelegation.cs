@@ -131,6 +131,43 @@ public static class DelegationContract
     }
 }
 
+public static class ReviewContract
+{
+    private static readonly HashSet<string> AllowedFields = new(StringComparer.Ordinal) { "decision", "reviewId" };
+
+    /// <summary>
+    /// Strict parse of a review body: no extra fields, the decision is exactly APPROVE or REJECT (never inferred
+    /// from chat text), and the reviewId is a caller-chosen idempotency key of 8-80 characters.
+    /// </summary>
+    public static bool TryParse(JsonElement body, out (ReviewDecision Decision, string ReviewId) review, out string? error)
+    {
+        review = default;
+        if (body.ValueKind != JsonValueKind.Object) { error = "BODY_NOT_OBJECT"; return false; }
+
+        string? decision = null, reviewId = null;
+        foreach (var property in body.EnumerateObject())
+        {
+            if (!AllowedFields.Contains(property.Name)) { error = "UNKNOWN_FIELD"; return false; }
+            if (property.Value.ValueKind != JsonValueKind.String) { error = "FIELD_NOT_STRING"; return false; }
+            if (property.Name == "decision") decision = property.Value.GetString();
+            else reviewId = property.Value.GetString();
+        }
+
+        ReviewDecision parsed;
+        switch (decision)
+        {
+            case "APPROVE": parsed = ReviewDecision.Approve; break;
+            case "REJECT": parsed = ReviewDecision.Reject; break;
+            default: error = "INVALID_DECISION"; return false;
+        }
+        if (reviewId is null || reviewId.Length is < 8 or > 80) { error = "INVALID_REVIEW_ID"; return false; }
+
+        review = (parsed, reviewId);
+        error = null;
+        return true;
+    }
+}
+
 public sealed class CopilotDelegationService : IDisposable
 {
     // Review states (humanApproval) and the outcomes a review can record. A review never deploys anything.
@@ -460,6 +497,26 @@ public static class DelegationClaims
 
     public static bool HasRole(ClaimsPrincipal user, string role) =>
         user.FindAll("roles").Concat(user.FindAll(ClaimTypes.Role)).Any(c => c.Value == role);
+}
+
+/// <summary>
+/// Reviewer: delegated scope + the operator role. No allow-list: the role is the grant. Whether the reviewer
+/// submitted the mission is decided by the service (four-eyes), not here.
+/// </summary>
+public sealed class DelegationReviewerRequirement : IAuthorizationRequirement;
+
+public sealed class DelegationReviewerHandler(Microsoft.Extensions.Options.IOptions<CopilotDelegationOptions> options)
+    : AuthorizationHandler<DelegationReviewerRequirement>
+{
+    protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, DelegationReviewerRequirement requirement)
+    {
+        var o = options.Value;
+        if (DelegationClaims.Actor(context.User) is not null
+            && DelegationClaims.HasScope(context.User, o.RequiredScope)
+            && DelegationClaims.HasRole(context.User, o.OperatorRole))
+            context.Succeed(requirement);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>Delegated scope + backend allow-list. A header, a chat message or a correlation ID is never authorization.</summary>

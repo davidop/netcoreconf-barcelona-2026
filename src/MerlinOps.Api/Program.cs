@@ -53,6 +53,7 @@ if (delegation.Enabled)
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddSingleton<CopilotDelegationService>();
     builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, DelegationCallerHandler>();
+    builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, DelegationReviewerHandler>();
     builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options =>
         {
@@ -63,7 +64,8 @@ if (delegation.Enabled)
         });
     builder.Services.AddAuthorizationBuilder()
         .AddPolicy("CopilotDelegationCaller", policy => policy.RequireAuthenticatedUser().AddRequirements(new DelegationCallerRequirement()))
-        .AddPolicy("CopilotDelegationReader", policy => policy.RequireAuthenticatedUser());
+        .AddPolicy("CopilotDelegationReader", policy => policy.RequireAuthenticatedUser())
+        .AddPolicy("CopilotDelegationReviewer", policy => policy.RequireAuthenticatedUser().AddRequirements(new DelegationReviewerRequirement()));
 }
 
 // Public hosting (Azure Container Apps) exposes only health + the Entra-protected delegation routes.
@@ -111,17 +113,8 @@ if (delegation.Enabled)
     // REST fallback of contracts/copilot-delegation.openapi.yaml. Acknowledges a mission; never a result or an approval.
     app.MapPost("/api/integrations/copilot/mission", async (HttpRequest request, CopilotDelegationService service, CancellationToken ct) =>
     {
-        // Bounded read: also covers chunked requests that declare no Content-Length.
-        var buffer = new byte[DelegationContract.MaxBodyBytes + 1];
-        int total = 0, read;
-        while ((read = await request.Body.ReadAsync(buffer.AsMemory(total), ct)) > 0)
-        {
-            total += read;
-            if (total > DelegationContract.MaxBodyBytes) return Results.BadRequest(new { error = "BODY_TOO_LARGE" });
-        }
-        JsonElement body;
-        try { body = JsonDocument.Parse(buffer.AsMemory(0, total)).RootElement; }
-        catch (JsonException) { return Results.BadRequest(new { error = "INVALID_JSON" }); }
+        var (body, rejection) = await ReadBoundedJsonAsync(request, ct);
+        if (rejection is not null) return rejection;
         if (!DelegationContract.TryParse(body, out var parsed, out var error))
             return Results.BadRequest(new { error });
 
@@ -145,6 +138,57 @@ if (delegation.Enabled)
         var view = service.Find(missionId, DelegationClaims.Actor(user) ?? "", isOperator);
         return view is null ? Results.NotFound() : Results.Json(view, DelegationContract.ResponseJson);
     }).RequireAuthorization("CopilotDelegationReader");
+
+    // Missions awaiting a verified human review. Reviewer policy: scope + operator role.
+    app.MapGet("/api/integrations/copilot/missions/pending-review", (HttpContext context, CopilotDelegationService service) =>
+        Results.Json(service.ListPendingReviews(DelegationClaims.Actor(context.User)!), DelegationContract.ResponseJson))
+        .RequireAuthorization("CopilotDelegationReviewer");
+
+    // A review is counted only here, after the token checks; chat text never approves. It deploys nothing.
+    // The reviewer's object ID and the reviewId are never logged or echoed.
+    app.MapPost("/api/integrations/copilot/mission/{missionId}/review", async (string missionId, HttpRequest request,
+        CopilotDelegationService service, CancellationToken ct) =>
+    {
+        var (body, rejection) = await ReadBoundedJsonAsync(request, ct);
+        if (rejection is not null) return rejection;
+        if (!ReviewContract.TryParse(body, out var review, out var error))
+            return Results.BadRequest(new { error });
+
+        ReviewResult result;
+        try
+        {
+            result = await service.ReviewAsync(missionId, DelegationClaims.Actor(request.HttpContext.User)!, review.Decision, review.ReviewId, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception)
+        {
+            // The service already failed closed; never leak exception detail to the caller.
+            return Results.StatusCode(StatusCodes.Status500InternalServerError);
+        }
+        return result.Kind switch
+        {
+            ReviewResultKind.Reviewed or ReviewResultKind.Replayed => Results.Json(result.View, DelegationContract.ResponseJson),
+            ReviewResultKind.NotFound => Results.NotFound(),
+            ReviewResultKind.SelfReview => Results.Json(new { error = "SELF_REVIEW_FORBIDDEN" }, statusCode: StatusCodes.Status403Forbidden),
+            ReviewResultKind.NotAwaiting => Results.Conflict(new { error = "NOT_AWAITING_REVIEW" }),
+            ReviewResultKind.Expired => Results.Conflict(new { error = "REVIEW_EXPIRED" }),
+            _ => Results.Conflict(new { error = "ALREADY_REVIEWED" }),
+        };
+    }).RequireAuthorization("CopilotDelegationReviewer");
+
+    // Bounded read: also covers chunked requests that declare no Content-Length.
+    static async Task<(JsonElement Body, IResult? Rejection)> ReadBoundedJsonAsync(HttpRequest request, CancellationToken ct)
+    {
+        var buffer = new byte[DelegationContract.MaxBodyBytes + 1];
+        int total = 0, read;
+        while ((read = await request.Body.ReadAsync(buffer.AsMemory(total), ct)) > 0)
+        {
+            total += read;
+            if (total > DelegationContract.MaxBodyBytes) return (default, Results.BadRequest(new { error = "BODY_TOO_LARGE" }));
+        }
+        try { return (JsonDocument.Parse(buffer.AsMemory(0, total)).RootElement, null); }
+        catch (JsonException) { return (default, Results.BadRequest(new { error = "INVALID_JSON" })); }
+    }
 }
 
 app.MapGet("/health", () => Results.Ok(new
