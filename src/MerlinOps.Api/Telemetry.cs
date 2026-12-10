@@ -36,6 +36,10 @@ public static class MerlinOpsTelemetry
     public static readonly Counter<long> Missions = Meter.CreateCounter<long>(
         "merlinops.missions", description: "Delegated missions by final status, scenario and technical decision.");
 
+    /// <summary>Review attempts by decision and result only: never an identity, review ID or mission ID.</summary>
+    public static readonly Counter<long> Reviews = Meter.CreateCounter<long>(
+        "merlinops.mission.reviews", description: "Human review attempts on delegated missions by decision and result.");
+
     public static readonly Counter<long> ModelExplanations = Meter.CreateCounter<long>(
         "merlinops.model.explanations", description: "Foundry explanation outcomes by status and answering deployment.");
 

@@ -277,6 +277,67 @@ public sealed class CopilotDelegationService : IDisposable
     public async Task<ReviewResult> ReviewAsync(string missionId, string reviewer, ReviewDecision decision, string reviewId,
         CancellationToken cancellationToken)
     {
+        // The span is a child of the caller's Activity.Current. Tags are allow-listed: never the reviewer's or
+        // submitter's object ID, the review ID, the correlation ID or a token.
+        using var activity = MerlinOpsTelemetry.Source.StartActivity("merlinops.mission.review", ActivityKind.Internal);
+        var decisionTag = decision == ReviewDecision.Approve ? "APPROVE" : "REJECT";
+        activity?.SetTag("merlinops.review.decision", decisionTag);
+        activity?.SetTag("merlinops.cloud_writes_enabled", false);
+        try
+        {
+            var result = await ReviewCoreAsync(missionId, reviewer, decision, reviewId, cancellationToken);
+            var kind = ReviewResultTag(result.Kind);
+            if (activity is not null)
+            {
+                // An unknown ID is caller input, so it is not echoed; outcome and approval need a mission view.
+                if (result.Kind != ReviewResultKind.NotFound) activity.SetTag("merlinops.mission.id", missionId);
+                activity.SetTag("merlinops.review.result", kind);
+                if (result.View is { } view)
+                {
+                    activity.SetTag("merlinops.outcome", view.Outcome);
+                    activity.SetTag("merlinops.human_approval", view.HumanApproval);
+                }
+                var ok = result.Kind is ReviewResultKind.Reviewed or ReviewResultKind.Replayed;
+                activity.SetStatus(ok ? ActivityStatusCode.Ok : ActivityStatusCode.Error, ok ? null : kind);
+            }
+            RecordReview(decisionTag, kind);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            // Type name only: exception text could carry paths or payload fragments.
+            if (activity is not null)
+            {
+                activity.SetTag("merlinops.mission.id", missionId);
+                activity.SetTag("merlinops.review.result", "FAILED");
+                activity.SetTag("error.type", ex.GetType().Name);
+                activity.SetStatus(ActivityStatusCode.Error, "FAILED");
+            }
+            RecordReview(decisionTag, "FAILED");
+            throw;
+        }
+    }
+
+    private static void RecordReview(string decision, string result) =>
+        MerlinOpsTelemetry.Reviews.Add(1,
+            new KeyValuePair<string, object?>("merlinops.review.decision", decision),
+            new KeyValuePair<string, object?>("merlinops.review.result", result));
+
+    private static string ReviewResultTag(ReviewResultKind kind) => kind switch
+    {
+        ReviewResultKind.Reviewed => "REVIEWED",
+        ReviewResultKind.Replayed => "REPLAYED",
+        ReviewResultKind.NotFound => "NOT_FOUND",
+        ReviewResultKind.SelfReview => "SELF_REVIEW",
+        ReviewResultKind.NotAwaiting => "NOT_AWAITING",
+        ReviewResultKind.Expired => "EXPIRED",
+        ReviewResultKind.AlreadyReviewed => "ALREADY_REVIEWED",
+        _ => "UNKNOWN",
+    };
+
+    private async Task<ReviewResult> ReviewCoreAsync(string missionId, string reviewer, ReviewDecision decision, string reviewId,
+        CancellationToken cancellationToken)
+    {
         if (!_byId.TryGetValue(missionId, out var mission)) return new ReviewResult(ReviewResultKind.NotFound, null);
 
         await mission.ReviewLock.WaitAsync(cancellationToken);
@@ -420,7 +481,8 @@ public sealed class CopilotDelegationService : IDisposable
             activity.SetTag("merlinops.decision", decision);
             activity.SetTag("merlinops.decision_reason", r?.DecisionReason);
             activity.SetTag("merlinops.outcome", r?.Outcome);
-            activity.SetTag("merlinops.human_approval", r?.HumanApproval);
+            // The mission's own value (REQUESTED for a PASS awaiting review), not the report's, which never grants approval.
+            activity.SetTag("merlinops.human_approval", mission.HumanApproval);
             activity.SetTag("merlinops.model.status", r?.Foundry.Status);
             activity.SetTag("merlinops.model.name", r?.Foundry.Model);
             activity.SetTag("merlinops.model.fallback_used", r?.Foundry.FallbackUsed);
