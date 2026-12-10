@@ -98,7 +98,7 @@ Abrir Slidev en `http://localhost:3030`. La charla sigue un hilo: **problema →
 
 ## Frases de Érika: estado
 
-Para escena, Érika tiene sus [tarjetas](tarjetas-erika.md): tres frases por acto, sin necesidad de memorizar este runbook.
+Para escena, Érika tiene sus [tarjetas](tarjetas-erika.md): una por intervención, con tres frases cada una (qué quiere, qué hace y qué significa), sin necesidad de memorizar este runbook.
 
 Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el guion y están **pendientes de que Érika las revise y las haga suyas**. Son orientativas: puede cambiarlas siempre que no afirme nada que no esté demostrado (ahorros, cifras de Foundry, una explicación del modelo). Desde el 9/12/2026 sí está demostrado que su agente de Copilot Studio envía la incidencia a la API de MerlinOps y lee el resultado, con datos sintéticos, y que un modelo de Foundry explica esa decisión sin poder cambiarla; las frases del modo A parcial se apoyan en eso. Sigue sin estar demostrado ningún ahorro real ni ningún coste de Foundry.
 
