@@ -89,7 +89,7 @@ For every subsequent evaluation record date, commit, test environment, exact sco
 
 ## Evaluation 2026-12-10 — accent contrast, gate colour and 11 px text floor
 
-- **Commits under test:** `f77d4ed` and `75797a3` on branch `fix/accent-contrast-gate-colour` (base `6a0de92`, `main`), plus the reviewer follow-up commit that adds this revision of the entry. PR #127.
+- **Commits under test:** `f77d4ed` (merged in PR #127), then `75797a3`, `c2ad4da` and the commit that adds this revision of the entry, all on branch `fix/accent-contrast-gate-colour`.
 - **Environment:** Windows 11, Playwright 1.65.2 with Chromium, axe-core 4.14.1, Impeccable 4.10.0 rendered detector. Deck served with `slidev` for the detector and the fit check, and with `vite preview` for the E2E suite. Synthetic data only; the comparison panel on #12 was fed a stubbed local API using the strings the real API returns. No Azure access.
 - **Scope:** all 19 slides. Each check ran at the viewports given in its row: the detector at 1920 × 1080 and 390 × 844, the fit check at 1920 × 1080 and 1280 × 720, axe at the Playwright default (1280 × 720).
 - **Manual evaluation:** none. Every result below is automated or calculated.
@@ -100,24 +100,25 @@ For every subsequent evaluation record date, commit, test environment, exact sco
   - The gate value on #11 takes its state colour.
   - Projected text has an 11 canvas px floor. Two exceptions: the speaker cue, which renders only in the presenter view, and the YAML icon tiles on #7 and #9. #9 now names the format in its readable label («Política YAML»).
   - The #7 architecture lanes use `h2`.
-  - The #11 footer error wraps instead of being cut with an ellipsis.
-  - On #12 the «NO constituye autorización» line follows the verdict, and the decision box has `role="group"` so its name is announced.
+  - The #11 footer error wraps instead of being cut with an ellipsis; when it takes two rows, the mascot gives up the height so the label and the Guardian chips stay inside the console.
+  - On #12 the «NO constituye autorización» line follows the verdict, and the decision box has `role="group"` so that it exposes its name (not verified with a screen reader).
+  - Two `<small>` labels that the UnoCSS reset drew at 80 % (#11 «Supervisor multiagente» 10.4 px, #12 subtitle 9.6 px) are set to 11 px. On #9 the YAML tile is `aria-hidden`, since the label now names the format.
 
 | # | Check | Where | Result |
 | --- | --- | --- | --- |
 | 1 | Accent contrast by calculation against the lightest background measured behind text on the official artwork (#7d3dcd) | Token values (calculation, not measured per slide) | 4.51–4.55:1 (before: 3.46–4.04:1) |
 | 2 | Accent contrast by calculation at each glow peak of the fallback gradient | Fallback gradient (phone reading mode, or a build without the organiser asset) | Lowest 4.58:1 at the bottom-right glow (before: 4.27:1). The large DENY word reaches 3.09:1 there. |
 | 3 | Impeccable detector, `low-contrast` | Slides 1–19 at 1920 × 1080 and 390 × 844, first scroll position | 0 (before: 6) |
-| 4 | Impeccable detector, text under 11 px | Same | Only the YAML icon tiles (#9 8.8 px, #7 about 9 px), by design. The presenter-only speaker cue (8–10 px) is not on the projected slide. |
+| 4 | Text under 11 px: computed `font-size` of every visible text element (Playwright script), plus the Impeccable detector | Slides 1–19 at 1280 × 720 (script); the detector as in row 3 | Only the YAML icon tiles (#9 8.8 px, #7 9.0 px), by design. The presenter-only speaker cue (8–10 px) is not on the projected slide. The detector had missed two 80 % `<small>` labels, now fixed. |
 | 5 | Gate value conveys state by text as well as colour | #11 | Pass (PASS / DENY / PENDING / WAITING) |
-| 6 | Nothing clipped by a fixed-height console or past the canvas | 1920 × 1080 and 1280 × 720: #11 replay scenarios and the three footer messages (stream cut, malformed presenter state, reconnecting), #12 four missions with a stubbed API, #1 and #19 without artwork | Pass, except the decision box in two #12 missions (below). The #12 API-error state was not checked. |
+| 6 | Nothing clipped by a fixed-height console or past the canvas | 1920 × 1080 and 1280 × 720 (the same 980 px canvas scaled): #11 replay scenarios and its footer messages, including the longest API error («Sin conexión con la API local…», two rows) and a forced two-row case; #12 four missions with a stubbed API; #1 and #19 without artwork. #11 also at 390 × 844. | Pass, except the decision box in two #12 missions (below). The #12 API-error state was not checked. |
 | 7 | axe, WCAG 2.2 A/AA tags | Slides 1–19 at 1280 × 720 | No violations |
 | 8 | Heading order on the #7 diagram source | #7 | `h1` → `h2` in the source. The lanes sit inside the `aria-hidden` visual layer, so assistive technology hears the figcaption, as before; this is source hygiene, not an assistive-technology fix. |
 
 - **Known limits:**
   - axe reports text over the background image or gradient as "incomplete", so rows 1–3 rest on calculation and on the Impeccable detector, not on axe.
   - Row 1 rests on one sampled pixel of the artwork.
-  - On #12, the decision box still scrolls in the PASS mission (116 px of content in a 64 px box) and in the missing-evidence mission (88 in 64). It was already scrolling before these changes, in a 53 px box. It is keyboard-focusable with a visible focus ring, and the verdict and the not-authorisation line are visible without scrolling; only the reason and proposed change scroll. Whether the scrollbar shows depends on the OS.
+  - On #12, the decision box still scrolls in the PASS mission (116 px of content in a 64 px box) and in the missing-evidence mission (88 in 64). It was already scrolling before these changes, in a 53 px box. It is keyboard-focusable with a visible focus ring. By screenshot inspection, the verdict and the not-authorisation line are visible without scrolling; only the reason and proposed change scroll. Whether the scrollbar shows depends on the OS.
 
 **Not assessed:**
 

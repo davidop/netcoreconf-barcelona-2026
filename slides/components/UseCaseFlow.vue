@@ -28,7 +28,7 @@
       <h2 class="uc-head"><span aria-hidden="true">③</span> Decisión</h2>
       <div class="uc-node"><span class="uc-tile"><ProductIcon name="azure-container-apps" :size="22" /></span><span><b>Azure Container Apps</b><small>API MerlinOps · .NET 10</small></span></div>
       <div class="uc-node"><span class="uc-tile"><ProductIcon name="microsoft-agent-framework" :size="22" /></span><span><b>Microsoft Agent Framework</b><small>4 Guardianes</small></span></div>
-      <div class="uc-node uc-node--rule"><span class="uc-tile uc-tile--text">YAML</span><span><b>Política YAML</b><small>decide</small></span></div>
+      <div class="uc-node uc-node--rule"><span class="uc-tile uc-tile--text" aria-hidden="true">YAML</span><span><b>Política YAML</b><small>decide</small></span></div>
       <div class="uc-node"><span class="uc-tile"><ProductIcon name="microsoft-foundry" :size="22" /></span><span><b>Microsoft Foundry</b><small>solo explica</small></span></div>
       <span class="uc-arrow" aria-hidden="true"><span>responde</span></span>
     </li>
