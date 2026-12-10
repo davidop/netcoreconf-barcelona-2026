@@ -37,7 +37,7 @@ Each presenter signs in to the connection as themselves; the action must use **e
 3. **🔒 Register the connector redirect.** Copy the redirect URL and the managed-identity issuer and subject from the connector's security page. Add the redirect URI and a **federated credential** to the client app.
 4. **🔒 Allow the presenters.** Add each presenter's object ID to the Container App as `MerlinOps__CopilotDelegation__AllowedUsers__N`.
    - **Done (2026-12-09):** three entries: David (`__0`) and both of Érika's accounts in the tenant, her member account (`__1`) and her guest account (`__2`) ([hosting](../docs/live-hosting.md#presenter-access-2026-12-09)).
-   - **Operator role:** David was assigned the `MerlinOps.Operator` app role on the API app, so his console can read any mission by ID (step 8). The `roles` claim only appears in tokens issued after the assignment; it has not been checked in a token yet.
+   - **Operator role:** David was assigned the `MerlinOps.Operator` app role on the API app, so his console can read any mission by ID (step 8). The `roles` claim only appears in tokens issued after the assignment; on 2026-12-10 it was shown to be present in his connector token ([human review tools](#human-review-tools)).
 5. **🔒 Create one connection per presenter.** Each presenter signs in with their own account. Test `SubmitMission` in the connector test tab: the expected result is `202 PENDING_EVALUATION`.
    - **Done for David (2026-12-09):** `SubmitMission` returned 202 `PENDING_EVALUATION` with `cloudWritesEnabled: false`, and schema validation passed. `GetMission` returned 200 `COMPLETED`, PASS → `AWAITING_HUMAN_REVIEW`, `humanApproval: NOT_REQUESTED`, `modelStatus: NOT_CONNECTED`. The test tab warned about type mismatches: nulls in `modelInputTokens`, `modelOutputTokens` and `modelAttempts` (despite `x-nullable`), and the seven-digit timestamps against `date-time`. Contract 0.3.1 omits properties without a value and declares the timestamps as plain strings. Applied on 2026-12-09, with the owner's confirmation: the API was redeployed with 0.3.1 ([evidence](../docs/live-hosting.md#redeployed-with-contract-031-2026-12-09)) and the connector was updated with `pac connector update`.
    - **Updating the connector safely:** pass the connector's *current* settings as `--api-properties-file`, taken from `pac connector download`, together with the new definition. The repo template does not contain the federated credential that Power Platform generated, so updating with the bare template could drop it. After the update, a fresh download showed the same federated credential, redirect URL, tenant and grant type, version 0.3.1, and no `date-time` format on the timestamps. The test tab was not re-run after the update.
@@ -74,23 +74,36 @@ Each presenter signs in to the connection as themselves; the action must use **e
    | 403 for a non-allow-listed account | Pending. |
    | No maker credentials in use | Both tools use end-user credentials; the connection in use is the signed-in presenter's own. |
 
-## Human review tools — prepared, not applied
+## Human review tools
 
-The API implements a verified human review locally (contract and connector 0.4.0: `ListPendingReviews` and `ReviewMission`). **Nothing below has been done:** the API is not redeployed, the connector is not updated, the agent has no review tools and nothing is published. The published agent still has only `SubmitMission` and `GetMission`, and a PASS still ends in `AWAITING_HUMAN_REVIEW`. Design: [human approval from Teams](../docs/superpowers/specs/2026-12-09-human-approval-teams-design.md).
+**Status (2026-12-10): applied and published, verified from the test pane; verification in Teams with both presenters is pending.** Each step below had the owner's confirmation for that specific action, in the designated development tenant and Copilot Studio environment. Design: [human approval from Teams](../docs/superpowers/specs/2026-12-09-human-approval-teams-design.md).
 
-Steps, in order. Each one is a cloud change: **owner confirmation required** for that specific action, in the designated development tenant and Copilot Studio environment only.
+1. **API redeployed** with `tools/deploy-merlinops-api.ps1 -Apply` (contract 0.4.0; see [live hosting](../docs/live-hosting.md)). Done.
+2. **Custom connector updated to 0.4.0** with `pac connector update`, passing the connector's current settings from `pac connector download` as `--api-properties-file` so the federated credential and redirect are kept (as in step 5 above). Done. The add-tool catalog did not offer the two new operations until an invalid operation-level `x-ms-summary` was removed from the definition (PR #94; `ConnectorDefinitionTests` now rejects it).
+3. **`ListPendingReviews` and `ReviewMission` added** to "MerlinOps Aprendiz (Upgraded)", both with *Authentication: end-user credentials*. `ReviewMission` inputs: `missionId`, `decision` and `reviewId` (the agent fills it as `rv-<8 hex>`). Done. **The agent's harness has no *ask the user to confirm before running* setting for custom connector tools.**
+4. **Instructions updated.** The agent calls `ReviewMission` only when the user explicitly says to approve or reject a given mission, never on its own initiative and never inferring a decision from a PASS. Before the call it repeats the mission ID and the decision and asks «¿Lo confirmas?», and it calls only after a yes. It flags `selfSubmitted` missions, reports the API's answer (403 and 409 included) without reinterpreting it, and repeats that an approval deploys nothing. Done.
+5. **Published** to Teams + Microsoft 365 Copilot. Done.
+6. **Verify in Teams** and record the result in `docs/status.md`. Pending (see below).
 
-1. **Redeploy the API** with `tools/deploy-merlinops-api.ps1 -Apply` (contract 0.4.0). Owner confirmation required.
-2. **Update the custom connector to 0.4.0** with `pac connector update`, passing the connector's current settings from `pac connector download` as `--api-properties-file` so the federated credential and redirect are kept (as in step 5 above). Owner confirmation required.
-3. **Add the `ListPendingReviews` and `ReviewMission` tools** to "MerlinOps Aprendiz (Upgraded)", both with *Authentication: end-user credentials*. For `ReviewMission`, set *ask the user to confirm before running*; inputs `missionId`, `decision` and `reviewId` (the agent fills it as `rv-<8 hex>`). Owner confirmation required.
-4. **Update the agent instructions:** call `ReviewMission` only when the user explicitly says to approve or reject a given mission; never on its own initiative; report the API's answer, including 403 and 409, without reinterpreting it; repeat that an approval deploys nothing. Owner confirmation required.
-5. **Publish** to Teams + Microsoft 365 Copilot. Owner confirmation required.
-6. **Verify in Teams** and record the result in `docs/status.md`: Érika submits a PASS mission, David lists it and approves it (`APPROVED_NO_DEPLOYMENT`); Érika listing or approving gets 403 (no role); David approving a mission he submitted gets 403 `SELF_REVIEW_FORBIDDEN`; approving a DENY mission gets 409. Also check that the `roles` claim is present in David's connector token (still pending from the connector verification table above). Owner confirmation required for any change this makes.
+**Owner decision on confirmation (2026-12-10).** The plan said to stop before publishing if the platform confirmation was missing. The owner chose instead to publish with a confirmation asked by the agent's instructions. That confirmation is **model behavior, not a control**: never describe it as a platform confirmation. Enforcement stays in the API.
 
-**Stop conditions:**
+**Verified from the test pane (2026-12-10, David's connection, synthetic INC-2042):**
 
-- If the *ask the user to confirm* option is not available for custom connector tools on this agent's harness, or the confirmation does not show in Teams: **stop before publishing and report.** Do not continue on instructions alone, and never claim a confirmation that does not exist.
-- If the `roles` claim is missing from the token: **stop and report.** The fix is an Entra change and needs the owner's confirmation.
+| Turn | Result |
+|---|---|
+| Submit `incident-improvement` | 202 `PENDING_EVALUATION`; the agent says it is synthetic and not an approval |
+| List pending reviews | `ListPendingReviews` returns the PASS mission (`POLICY_PASSED_APPROVAL_REQUIRED`); the agent says it is `selfSubmitted` and cannot be reviewed by the person asking |
+| "Approve mission …" | The agent repeats mission and `APPROVE` and asks «¿Lo confirmas?»; no tool call |
+| "No, espera." | No tool call; the mission stays pending |
+| "Sí, lo confirmo." | `ReviewMission` called; the API answers **403 `SELF_REVIEW_FORBIDDEN`** and the agent shows it as received |
+
+Reaching `SELF_REVIEW_FORBIDDEN` proves David's connector token carries scope `incident.evaluate` and the `roles` claim with `MerlinOps.Operator`: the four-eyes check runs only after the `CopilotDelegationReviewer` policy passes. Copilot Studio wraps any 403 from a tool in its own generic banner ("You don't have permission to use this tool"); the agent's answer below it carries the API's code.
+
+**Reviewer access (Entra, read-only, 2026-12-10):** the API app defines one role, `MerlinOps.Operator`, assigned only to David's account, with no group assignments. Érika's two accounts do not hold it, so both review tools answer her with a **403 without a body** before the four-eyes check; she never sees `SELF_REVIEW_FORBIDDEN`. That is intended: the apprentice does not review. Do not grant her the role ([security](../docs/security.md)).
+
+**Still to verify in Teams:** Érika submits a PASS mission; Érika listing or reviewing gets 403; David lists it and approves it after «¿Lo confirmas?» (`APPROVED_NO_DEPLOYMENT`); a second review gets 409 `ALREADY_REVIEWED`; the span `merlinops.mission.review` appears in Application Insights. Pending missions live in memory, so every API redeploy drops them: create new missions after one.
+
+**Stop condition still in force:** if a review tool returns 403 for David in Teams, the `roles` claim is missing from that token: **stop and report.** The fix is an Entra change and needs the owner's confirmation.
 
 Enforcement is in the API, not in the agent: a review counts only after token, scope, role, four-eyes and window checks. See [security](../docs/security.md).
 

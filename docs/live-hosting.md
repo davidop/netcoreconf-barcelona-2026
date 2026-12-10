@@ -139,7 +139,7 @@ What this does **not** prove: model cost (`costUsd` is always null), quality eva
 
 Two owner-confirmed deployments from `main` at about 02:00 UTC, by two sessions working in parallel:
 
-1. **`--0000007`, image `20261210-7a016a6`**, by the session rolling out the human review (#77), as step 2 of its plan ([runbook](../copilot-studio/live-connection.md#human-review-tools--prepared-not-applied)). It added the review routes. That session reported `/health` 200, `/api/config` 404, and 401 without a token on the review routes. Connector 0.4.0, the review tools and publishing are separate steps.
+1. **`--0000007`, image `20261210-7a016a6`**, by the session rolling out the human review (#77), as step 2 of its plan ([runbook](../copilot-studio/live-connection.md#human-review-tools)). It added the review routes. That session reported `/health` 200, `/api/config` 404, and 401 without a token on the review routes. Connector 0.4.0, the review tools and publishing are separate steps.
 2. **`--0000008`, image `20261210-247575d`**, with `-EnableA2A`. It adds #84, the A2A adapter with an explicit scenario, and turns A2A on. The first attempt failed with `ContainerAppOperationInProgress` because it overlapped with deployment 1, and it changed nothing. It was re-run after checking with that session that nothing was being verified on `--0000007`: replacing a revision drops the reviews held in memory.
 
 | Check (2026-12-10 02:18 UTC, from outside) | Result |
