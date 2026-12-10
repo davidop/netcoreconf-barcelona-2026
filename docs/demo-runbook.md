@@ -322,16 +322,18 @@ La API no guarda identidades en la telemetría: la única señal es `selfSubmitt
 | Misión A (A2A) | Misión B (REST) | Qué significa | Seguir en C con |
 |---|---|---|---|
 | sin `selfSubmitted` | sin `selfSubmitted` | A2A lleva la identidad de cada persona. | la misión A |
-| `selfSubmitted` | sin `selfSubmitted` | A2A usa la conexión de David para todos: por A2A, la misión de Érika es de David. **No aprobar la misión A**: daría 403 `SELF_REVIEW_FORBIDDEN`. | la misión B |
+| `selfSubmitted` | sin `selfSubmitted` | A2A usa la conexión de David para todos: por A2A, la misión de Érika es de David. **No aprobar ni rechazar la misión A**: las dos darían 403 `SELF_REVIEW_FORBIDDEN`. | la misión B |
 | cualquiera | `selfSubmitted` | Algo no cuadra: Érika no está usando su cuenta. Parar y revisarlo antes de seguir. | — |
 
 **C · Revisión humana**
 
 8. **Érika:** pide la lista de pendientes y que apruebe su misión. Se espera 403 en las dos (Copilot Studio lo envuelve en «You don't have permission to use this tool»): no tiene el rol de revisor.
 9. **David:** pide aprobar la misión elegida en B; el agente repite misión y decisión y pregunta «¿Lo confirmas?». Con un sí, la API devuelve `APPROVED_NO_DEPLOYMENT`.
-10. **David:** repite la aprobación. Se espera 409 `ALREADY_REVIEWED`.
-11. **David:** rechaza la otra misión de Érika («Rechaza la misión ‹…›» → «Sí», `REJECTED`) o la deja caducar a los 30 minutos.
-12. **David, unos cinco minutos después:** los spans de las dos revisiones aparecen en Application Insights. Los 403 de Érika no dejan span: la API los corta antes de la revisión.
+10. **David:** «Recházala» → «Sí». Se espera 409 `ALREADY_REVIEWED`: la misión ya tiene una decisión. Se pide la decisión contraria a propósito: si el agente repitiera la misma aprobación con el mismo `reviewId`, la API lo tomaría como un reintento y devolvería 200.
+11. **La otra misión de Érika:**
+    - Si se siguió con la misión A (fila 1): David rechaza la misión B («Rechaza la misión ‹B›» → «Sí», `REJECTED`) o la deja caducar a los 30 minutos.
+    - Si se siguió con la misión B (fila 2): la misión A se deja caducar. Para la API es de David, y la regla de cuatro ojos vale para aprobar y para rechazar: rechazarla también daría 403 `SELF_REVIEW_FORBIDDEN`.
+12. **David, unos cinco minutos después:** cada revisión suya deja un span en Application Insights, con el resultado en `result`: la aprobación del paso 9 (`REVIEWED`), el 409 del paso 10 (`ALREADY_REVIEWED`) y, en la fila 1, el rechazo del paso 11 (`REVIEWED`). Los 403 de Érika no dejan span: no tiene el rol de revisor y la API la corta antes de llegar a la revisión.
 
     ```kusto
     dependencies
