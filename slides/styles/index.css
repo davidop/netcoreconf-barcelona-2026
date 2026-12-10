@@ -16,9 +16,12 @@
   --nc-font-body: 'Open Sans', 'Segoe UI', Arial, sans-serif;
   --nc-text: #ffffff;
   --nc-text-2: #ece6fb;
-  --nc-muted: #d3c8f0;
-  --nc-warm: #ffc78f;      /* sunset orange from the official cover art */
-  --nc-pink: #ffa6e4;      /* magenta glow, lightened for projector contrast */
+  /* Accent text lands on every part of the gradient, including the light magenta
+     glows (#7d3dcd measured): each accent keeps its hue and is just light enough
+     for 4.5:1 there. The original #d3c8f0 / #ffc78f / #ffa6e4 fell to 3.5–4.4:1. */
+  --nc-muted: #e2d9f6;
+  --nc-warm: #ffd6a8;      /* sunset orange from the official cover art */
+  --nc-pink: #ffd0f2;      /* magenta glow, lightened for projector contrast */
   --nc-card: rgba(20, 11, 72, .58);
   --nc-card-strong: rgba(16, 8, 58, .74);
   --nc-card-border: rgba(255, 255, 255, .22);
