@@ -176,8 +176,26 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   const publishGate = page.getByRole('img', { name: /Última publicación/ })
   await expect(publishGate).toBeVisible()
   expect(await publishGate.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. No incluida en esta demo.')).toBeVisible()
+  await expect(page.getByText('En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.')).toBeVisible()
   await expect(page.getByText(captureLabel).first()).toBeVisible()
   await page.goto('/12')
   await expect(page.getByRole('heading', { name: 'Qué hacer el lunes' })).toBeVisible()
+})
+
+test('Las capturas de #6 y #11 se proyectan a una escala legible', async ({ page }) => {
+  // A full-window screenshot shrunk into a half-width column is unreadable from the room.
+  // offsetWidth is the layout width on Slidev's canvas, before the viewport transform.
+  for (const slide of ['/6', '/11']) {
+    await page.goto(slide)
+    const images = page.locator('.capture-frame img')
+    await expect(images).toHaveCount(2)
+    for (const img of await images.all()) {
+      await expect(img).toBeVisible()
+      const scale = await img.evaluate((el) => {
+        const image = el as HTMLImageElement
+        return image.offsetWidth / image.naturalWidth
+      })
+      expect(scale, `${slide} ${await img.getAttribute('src')}`).toBeGreaterThanOrEqual(0.6)
+    }
+  }
 })
