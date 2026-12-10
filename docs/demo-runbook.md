@@ -77,6 +77,20 @@ Las misiones de Copilot Studio se evalúan en la **API desplegada**; el panel #8
 
 Abrir Slidev en `http://localhost:3030`. Portada oficial **#1**, patrocinadores **#2**, introducción dual **#3**, arquitectura y «¿razonar o workflow?» **#5**, el ciclo **#6**, Replay de reserva **#7**, comparador MAF real local **#8**, gobernanza **#9**, rollback **#10**, vuelta al ciclo **#11**, qué hacer el lunes **#12** y gracias **#13**. Detrás de #13 hay un **anexo para preguntas**, fuera de los 45 minutos: caso de uso de principio a fin **#14**, cuatro escenarios y sus resultados **#15**, y el porqué de cada decisión **#16**. No se proyecta salvo que una pregunta lo pida.
 
+### Propuesta sin hueco asignado: dashboard de Aspire en local
+
+**No forma parte del guion todavía.** Hay que decidir en qué minuto va y ensayarlo antes de usarlo. Detalles técnicos y límites en [dashboard de Aspire](aspire-dashboard.md).
+
+- **Qué aporta:** la traza de la ejecución local **al momento**, sin los cinco minutos de espera de Application Insights. Tras `POST /api/incident/compare` se ven en cascada los workflows `incident-guardians-v1` y `incident-guardians-v2` con sus cinco Guardianes. Para un público de .NET, el dashboard de Aspire es reconocible.
+- **Arranque:** en lugar de la terminal A, `dotnet run --project src/MerlinOps.AppHost`. La API sigue en `localhost:5080`, así que Slidev y `-ExerciseLocal` no cambian. **No arrancar las dos a la vez.**
+- **Turnos, si se usa:** Érika lanza el caso con ▶ como siempre; David abre la traza y la lee como evidencia.
+- **Qué decir y qué no:**
+  - Los datos son **sintéticos** y la ejecución es local.
+  - **No comparar las duraciones de v1 y v2**: v1 se ejecuta primero y paga el arranque en frío. No es una mejora.
+  - Las «9 → 4 llamadas» no son spans.
+  - El chip «Live run» del dashboard significa que el AppHost está en marcha, no el modo LIVE.
+  - Las misiones del acto 2 no aparecen aquí: van a la API desplegada y a Application Insights.
+- **Antes de proyectar (David):** abrir la URL de inicio de sesión que imprime la consola, cerrar el aviso de actualización de Aspire y quedarse en «Seguimientos». **No abrir la ficha del recurso**: muestra la ruta local del proyecto con la carpeta del usuario. No revelar las variables de entorno. Tener una captura de respaldo.
 
 ## Frases de Érika: estado
 

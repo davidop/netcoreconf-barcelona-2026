@@ -17,6 +17,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 // Application Insights export only when APPLICATIONINSIGHTS_CONNECTION_STRING is set (never committed).
 MerlinOpsTelemetry.AddAzureMonitorIfConfigured(builder);
+// Local Aspire dashboard (docs/aspire-dashboard.md): OTLP only to a loopback endpoint the AppHost sets; remote endpoints are ignored.
+MerlinOpsTelemetry.AddLocalOtlpExportIfConfigured(builder);
 
 // Copilot Studio delegation (docs/copilot-studio-integration-design.md): off unless configured.
 var delegation = builder.Configuration.GetSection(CopilotDelegationOptions.Section).Get<CopilotDelegationOptions>() ?? new();
