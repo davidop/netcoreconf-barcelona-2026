@@ -1,0 +1,39 @@
+# Copilot Studio evaluation evidence
+
+> **Pending:** the CSV exports are pending the owner's read-only export from Copilot Studio. They will be added here after sanitization with `tools/sanitize_evaluation.py` and a human row-by-row review. Until then this folder holds only the tool's documentation; no results are included and none are inferred.
+
+## What was run (2026-12-09)
+
+An evaluation in Copilot Studio of the demo agent with a test set of 5 cases, comparing:
+
+- **v1**: the published agent instructions.
+- **v2**: a draft (SubmitMission only when asked, show the traceId).
+
+Test method "Comparar significado" (compare meaning), threshold 70. It scores how close the agent's answer is in meaning to the expected response; it does not check whether tools were called or whether a mission should have been sent.
+
+Results recorded in [`docs/status.md`](../../docs/status.md):
+
+- Both v1 and v2 pass 4 of 5 cases with "Comparar significado".
+- v1 sends missions nobody asked for; v2 does not. The meaning score does not see this difference.
+- "Calidad general" marks correct refusals as unanswered.
+- The draft was reverted to v1 and nothing was published.
+- Four runs cost 149 Copilot Credits.
+
+A pass rate is evidence, not approval. It does not replace the server-side gates or human review.
+
+## Why the export lives in the repo
+
+Copilot Studio deletes evaluation results after 89 days. A sanitized export keeps the evidence after that.
+
+## Sanitizing an export
+
+```bash
+python tools/sanitize_evaluation.py <input.csv> <output.csv> [--keep COLUMN ...]
+```
+
+- Keeps an allow-list of columns (default: question, expected response, actual response, test method, result, score), matched case-insensitively. A UTF-8 BOM in the input is handled; the output is UTF-8 without BOM.
+- Replaces emails, GUIDs (tenant, environment and agent IDs), URLs, and bearer/JWT-like strings with `[REDACTED_EMAIL]`, `[REDACTED_GUID]`, `[REDACTED_URL]` and `[REDACTED_TOKEN]`.
+- Fails closed: a private key block, `client_secret`, `access_token` or `password` assignment exits non-zero and writes nothing. The message names the column and row, never the value.
+- It is a scrubber, not a guarantee. A person must read every output row and confirm no names, emails, tenant or environment identifiers remain before the file is committed.
+
+Never commit the raw export. Keep it outside the repo.
