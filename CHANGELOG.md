@@ -2,6 +2,10 @@
 
 This repository follows an evidence-first delivery model. Tags and version names will be assigned when an explicitly verified release exists.
 
+## Unreleased — 2026-12-10 (security)
+
+- .NET packages to 10.0.16 for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): JwtBearer, Microsoft.Data.Sqlite and Mvc.Testing, and an explicit pin of the transitive `Microsoft.Bcl.Cryptography` 10.0.16.
+
 ## Unreleased — 2026-11-21
 
 ### Visual Microsoft-ecosystem reference makeover
