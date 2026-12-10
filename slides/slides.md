@@ -108,7 +108,7 @@ layout: default
 </div>
 </div>
 
-<p class="footnote"><b>Pendiente:</b> conexión de Érika · medición de coste · eventos en directo · aprobación humana.</p>
+<p class="footnote"><b>Pendiente:</b> medición de coste · eventos en directo · aprobación humana.</p>
 
 <SpeakerCue erika="explica delegación, calidad y privacidad" david="razonar frente a workflow; el modelo no decide" />
 
@@ -148,7 +148,7 @@ layout: default
 
 # Mission Control
 
-<div class="demo-context">Repetición de una ejecución grabada · datos sintéticos.</div>
+<div class="demo-context">Repetición de un escenario sintético preparado · no es una ejecución actual.</div>
 
 <MissionControl />
 

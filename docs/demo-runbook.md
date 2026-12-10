@@ -54,6 +54,20 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 - **Érika** abre el agente en Teams o en Microsoft 365 Copilot con su propia cuenta, empieza un chat nuevo y comprueba que el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps». El buscador de Teams **no** encuentra el agente porque está compartido solo con los ponentes: la primera vez se abre con el enlace que le pasa David (o con «Ver en Teams» desde Copilot Studio).
 - **Érika** hace una misión de prueba antes de salir a escena. Así se confirma que su conexión sigue válida y no aparece el inicio de sesión del conector delante del público.
 - **David** deja Application Insights en una ventana aparte en **pantalla completa** (F11 o ventana de aplicación, sin barra de direcciones): la URL del portal lleva el dominio del tenant y el GUID de la suscripción. Ocultar el menú de cuenta y ampliar solo el panel de resultados antes de proyectar.
+- **David** deja preparada en **Logs** de Application Insights esta consulta, guardada como «MerlinOps · misión por traceId», con el intervalo «Últimas 24 horas». Muestra solo los campos de la misión. En escena, **no abrir «Transacción completa»**: enseña el host de la API y el endpoint de Foundry, que la captura `appinsights-deny` no muestra, y la charla se graba.
+
+  ```kusto
+  dependencies
+  | where operation_Id == "<traceId>" and name == "merlinops.mission.evaluate"
+  | project timestamp,
+      scenario   = tostring(customDimensions["merlinops.scenario"]),
+      provenance = tostring(customDimensions["merlinops.data_provenance"]),
+      decision   = tostring(customDimensions["merlinops.decision"]),
+      reason     = tostring(customDimensions["merlinops.decision_reason"]),
+      outcome    = tostring(customDimensions["merlinops.outcome"])
+  ```
+
+  Comprobada el 10/12 (solo lectura) con la misión DENY de la captura: devuelve `incident-policy-block`, `LOCAL_SYNTHETIC`, `DENY`, `INCIDENT_RETRY_LIMIT`, `BLOCKED`. El `traceId` que devuelve el agente es el `operation_Id`.
 - Comprobar que no queda ninguna misión en curso: la API acepta una a la vez y responde 429 hasta 60 s.
 - Si algo de esto falla, el acto 2 se hace en #8 (modo C) sin intentar reparar nada en la nube durante la charla.
 
@@ -128,7 +142,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide** (el 9/12 lo hizo en el panel de prueba con la versión publicada, en una misión PASS); si no, David busca en #11 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
 3. **David** lee esos campos en pantalla. La decisión la ha tomado la política del backend, no el agente de Érika ni el modelo. Si la explicación cita una reducción del 55,6 %, es la del caso de prueba sintético, no un ahorro medido.
 
-**David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #6 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#11, minuto 33)**, cuando ya ha pasado ese tiempo: petición, span `merlinops.mission.evaluate`, decisión `DENY`, `LOCAL_SYNTHETIC`. Sin usuario ni correlación en las etiquetas.
+**David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #6 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#11, minuto 33)**, cuando ya ha pasado ese tiempo, con la consulta guardada: escenario, `LOCAL_SYNTHETIC`, decisión `DENY`, motivo y resultado `BLOCKED`. Sin usuario ni correlación en las etiquetas, y sin abrir «Transacción completa».
 
 **Si falla el directo, pasar a #8 sin discutirlo en escena:**
 
@@ -166,7 +180,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika, en #11 (borrador):** «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía».
 
-**David:** primero busca en Application Insights, por su `traceId`, la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones: no la prometas.
+**David:** primero pega su `traceId` en la consulta guardada de Application Insights y busca la misión DENY que lanzó Érika en el acto 2 (ver respaldo si sale vacía). Después enseña la captura de la misión con PASS que queda en `AWAITING_HUMAN_REVIEW`: el sistema se detiene y una persona decide. Explica qué comprobaría un aprobador (la evidencia, las reglas superadas, el plan de vuelta atrás), sin escenificar una aprobación. Dice tal cual: «En vuestra empresa, esto es una aprobación en Teams o Power Automate con Entra. Aquí no está construido». Después, la captura de la puerta de publicación: la etiqueta Published del agente dice «Último guardado: 19:40» y «Última publicación: 17:25». Lo guardado después no llega a los usuarios hasta que alguien publica. Esta versión de Copilot Studio no muestra una lista de versiones: no la prometas.
 
 **Érika, valor para la organización (borrador, 30–45 s):**
 

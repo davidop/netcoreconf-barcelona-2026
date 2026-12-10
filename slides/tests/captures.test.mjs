@@ -33,6 +33,9 @@ test('La comparación de Evaluate es una captura real y lo dice', () => {
   assert.match(c.alt, /v1/)
   assert.match(c.alt, /v2/)
   assert.match(c.alt, /Comparar significado/)
+  // The crop shows one case per version; the 4-of-5 total is not in the image and the alt says so.
+  assert.match(c.alt, /un mismo caso/)
+  assert.match(c.alt, /4 de 5.*no aparece en la imagen/)
 })
 
 test('Application Insights y la misión PASS son capturas reales y lo dicen', () => {
@@ -43,7 +46,10 @@ test('Application Insights y la misión PASS son capturas reales y lo dicen', ()
   assert.match(deny.alt, /DENY/)
   assert.match(deny.alt, /BLOCKED/)
   assert.match(deny.alt, /LOCAL_SYNTHETIC/)
-  assert.match(deny.alt, /ocult/)
+  assert.match(deny.alt, /INCIDENT_RETRY_LIMIT/)
+  // Cropped to the span's Custom Properties: no host rows left to hide.
+  assert.match(deny.alt, /propiedades del span merlinops\.mission\.evaluate/)
+  assert.doesNotMatch(deny.alt, /ocult/)
   assert.equal(pass.status, 'captured')
   assert.match(pass.alt, /AWAITING_HUMAN_REVIEW/)
   assert.match(pass.alt, /NOT_REQUESTED/)

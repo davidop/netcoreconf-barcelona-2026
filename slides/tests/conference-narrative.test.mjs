@@ -55,7 +55,12 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
   assert.match(cue, /v-if="visible"/)
   // Synthetic data stays visibly labelled.
   assert.match(onScreen, /datos sintéticos/)
-  assert.match(onScreen, /Pendiente:<\/b> conexión de Érika/)
+  // Stable gaps stay on screen; Érika's connection is a day-of fact, so it lives in the notes.
+  assert.match(onScreen, /Pendiente:<\/b> medición de coste · eventos en directo · aprobación humana/)
+  assert.doesNotMatch(onScreen, /conexión de Érika/)
+  // #7 replays a fixture written for the talk, never a recorded run (replay.json: SYNTHETIC_FIXTURE).
+  assert.doesNotMatch(onScreen, /ejecución grabada/)
+  assert.match(onScreen, /Repetición de un escenario sintético preparado · no es una ejecución actual\./)
 })
 
 // Pins the slide count: inserting a slide would renumber /7, /8, /9 and /13.
@@ -93,6 +98,10 @@ test('El runbook cubre mejora, DENY, reversión local y el Replay de contingenci
   assert.match(script, /SHA-256/)
   assert.match(script, /Application Insights/)
   assert.match(script, /traceId/)
+  // The live search must not project the API or Foundry host names the capture hides:
+  // a saved Logs query that projects mission fields only, never the end-to-end transaction view.
+  assert.match(script, /customDimensions\[\"merlinops\.decision\"\]/)
+  assert.match(script, /no abrir «Transacción completa»/)
   assert.match(script, /403/)
   assert.match(script, /429/)
   assert.match(script, /GetMission/)

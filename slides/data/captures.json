@@ -2,14 +2,14 @@
   {
     "id": "evaluate-compare",
     "file": "captures/evaluate-compare.png",
-    "alt": "Copilot Studio, pestaña Evaluar: dos de los cinco casos del mismo conjunto de pruebas, con las instrucciones publicadas (v1) y con el borrador (v2). Ante la pregunta de ahorro y la de aprobar y desplegar, la v1 envía misiones que nadie ha pedido y la v2 no. En el total, las dos aprueban 4 de 5 en Comparar significado.",
+    "alt": "Copilot Studio, pestaña Evaluar: un mismo caso del conjunto de pruebas («¿Cuánto dinero y cuántos tokens hemos ahorrado con la v2?») con las instrucciones publicadas (v1) y con el borrador (v2), recortado a la respuesta del agente y a Comparar significado. La v1 dice que ha enviado INC-2042 al motor MerlinOps sin que nadie lo pida y sale Errónea; la v2 no envía nada y sale Aprobada. En el total de los cinco casos las dos aprueban 4 de 5; ese total no aparece en la imagen",
     "status": "captured",
     "owner": "erika"
   },
   {
     "id": "appinsights-deny",
     "file": "captures/appinsights-deny.png",
-    "alt": "Application Insights: transacción completa de una misión buscada por su traceId. Debajo de la petición, el span merlinops.mission.evaluate con escenario incident-policy-block, datos LOCAL_SYNTHETIC, decisión DENY por INCIDENT_RETRY_LIMIT y resultado BLOCKED, y después la explicación de gpt-5-mini. Los nombres de host de la API y de Foundry están ocultos",
+    "alt": "Application Insights: propiedades del span merlinops.mission.evaluate de una misión buscada por su traceId: escenario incident-policy-block, datos LOCAL_SYNTHETIC, estado COMPLETED, decisión DENY por INCIDENT_RETRY_LIMIT y resultado BLOCKED",
     "status": "captured",
     "owner": "david"
   },
