@@ -10,7 +10,7 @@
     <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
     <PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.28.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.28.0" />
     <!-- CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): Microsoft.IdentityModel.Tokens 8.19.2 brings 10.0.2
          transitively. Pin the patched version until IdentityModel depends on it. -->
