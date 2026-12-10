@@ -1,7 +1,10 @@
 <script setup>
 // End-to-end use case: one request from Teams / Microsoft 365 Copilot to the trace.
 // The ordered list is the text alternative: steps read in flow order, arrows are decorative.
-// State follows docs/status.md (verified 2026-12-09 with David's connection); data is synthetic.
+// State follows docs/status.md: since 2026-12-10 evaluation goes over A2A (connected agent) with the
+// REST tools as fallback. The A2A call uses the connection that created it, and which identity it
+// carries is unverified until the joint test, so the slide says "token de Entra", not "of whoever asks".
+// Data is synthetic. The 503 symptom comes from the INC-2042 fixture in IncidentImprovementEngine.cs.
 </script>
 
 <template>
@@ -9,6 +12,7 @@
     <li class="uc-step">
       <h2 class="uc-head"><span aria-hidden="true">①</span> Petición</h2>
       <p class="uc-quote">«Evalúa la propuesta para INC-2042»</p>
+      <p class="uc-sub">Los pedidos fallan a ratos (503)</p>
       <p class="uc-sub">Teams · Microsoft 365 Copilot</p>
       <span class="uc-chip">INC-2042 · SINTÉTICO</span>
       <span class="uc-arrow" aria-hidden="true"><span>pide</span></span>
@@ -16,8 +20,8 @@
     <li class="uc-step">
       <h2 class="uc-head"><span aria-hidden="true">②</span> Entrada</h2>
       <div class="uc-node"><span class="uc-tile"><ProductIcon name="microsoft-copilot-studio" :size="22" /></span><span><b>Microsoft Copilot Studio</b><small>agente publicado</small></span></div>
-      <div class="uc-node"><span class="uc-tile"><ProductIcon name="microsoft-entra-id" :size="22" /></span><span><b>Microsoft Entra ID</b><small>token de quien pide</small></span></div>
-      <p class="uc-sub">conector REST</p>
+      <div class="uc-node"><span class="uc-tile"><ProductIcon name="microsoft-entra-id" :size="22" /></span><span><b>Microsoft Entra ID</b><small>token de Entra</small></span></div>
+      <p class="uc-sub">agente conectado · REST de respaldo</p>
       <span class="uc-arrow" aria-hidden="true"><span>delega</span></span>
     </li>
     <li class="uc-step uc-step--core">

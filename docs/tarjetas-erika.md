@@ -13,10 +13,11 @@ Validar o sustituir los cinco casos tipo de #4 por ejemplos suyos ([borrador de 
 - **Quiero:** enseñar lo que ya da Copilot Studio antes de publicar una versión nueva de las instrucciones.
 - **Hago:** presento los tres actos y amplío la captura de Evaluate: la misma batería con las instrucciones publicadas y con las nuevas.
 - **Significa:** el número empata, 4 de 5; la diferencia está en los casos, y el evaluador también se diseña.
+- **Frase de bar (borrador, caso C):** «El número empataba. Lo que no empataba es que una de las dos versiones enviaba misiones sin que nadie se lo pidiera».
 
 ## Acto 1 · Menos vueltas (#12)
 
-- **Quiero:** saber si la versión nueva del workflow es mejor de verdad, no solo más corta.
+- **Quiero:** saber si la versión nueva del workflow es mejor de verdad, no solo más corta. (Borrador: «Cuando le digo a un cliente “la versión nueva es mejor”, lo primero que me pregunta es “¿mejor que qué?”. Pues vamos a comparar: misma incidencia, mismas pruebas».)
 - **Hago:** elijo «01 · Optimización supervisada» y pulso ▶ Ejecutar v1 vs v2.
 - **Significa:** cuatro llamadas en lugar de nueve en este caso de prueba, con la misma calidad. Es un PASS, y un PASS no es una aprobación.
 
