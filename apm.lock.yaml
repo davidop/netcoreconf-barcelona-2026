@@ -8,6 +8,24 @@ dependencies: []
 deployments:
 - kind: project-relative
   target: claude
+  value: .claude/agents/a11y-reviewer.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:6ea658c846a0d813a508a5d07f02fec3b0e04e38ff07db9f4e6478ac05cf6e02
+- kind: project-relative
+  target: claude
+  value: .claude/agents/claim-auditor.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:5d4c65390dae29c7a11cf75cade7e36baa8fb23bb9a9f383e96c239d2a5f9609
+- kind: project-relative
+  target: claude
   value: .claude/skills/agent-engineering
   runtime: null
   scope: project
@@ -187,6 +205,42 @@ deployments:
   active_owner: .
   content_hash: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
 - kind: project-relative
+  target: codex
+  value: .codex/agents/a11y-reviewer.toml
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:126c270586d6e59d9086f3e2f7c26c492d89e171fad935102aff86b01ef6d4c4
+- kind: project-relative
+  target: codex
+  value: .codex/agents/claim-auditor.toml
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:f79bf165395839b9d3681d17dd66f9f42908c8147c1f653a6fedc876575c91c2
+- kind: project-relative
+  target: copilot
+  value: .github/agents/a11y-reviewer.agent.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:6ea658c846a0d813a508a5d07f02fec3b0e04e38ff07db9f4e6478ac05cf6e02
+- kind: project-relative
+  target: copilot
+  value: .github/agents/claim-auditor.agent.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:5d4c65390dae29c7a11cf75cade7e36baa8fb23bb9a9f383e96c239d2a5f9609
+- kind: project-relative
   target: copilot
   value: .github/instructions/accessibility.instructions.md
   runtime: null
@@ -203,7 +257,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:9d5027b87eeb50ba591edc2f2721b78e926a88908983537da613e60623965d7d
+  content_hash: sha256:0e85e49fd1448a83e3c9384aa335d3319dd572eb18f2e792697637677247500a
 mcp_servers:
 - azure
 - copilot-studio
@@ -262,6 +316,8 @@ local_deployed_files:
 - .agents/skills/presenter-ux/SKILL.md
 - .agents/skills/status-entry
 - .agents/skills/status-entry/SKILL.md
+- .claude/agents/a11y-reviewer.md
+- .claude/agents/claim-auditor.md
 - .claude/skills/agent-engineering
 - .claude/skills/agent-engineering/SKILL.md
 - .claude/skills/deck-ready
@@ -272,6 +328,10 @@ local_deployed_files:
 - .claude/skills/presenter-ux/SKILL.md
 - .claude/skills/status-entry
 - .claude/skills/status-entry/SKILL.md
+- .codex/agents/a11y-reviewer.toml
+- .codex/agents/claim-auditor.toml
+- .github/agents/a11y-reviewer.agent.md
+- .github/agents/claim-auditor.agent.md
 - .github/instructions/accessibility.instructions.md
 - .github/instructions/project.instructions.md
 local_deployed_file_hashes:
@@ -280,10 +340,16 @@ local_deployed_file_hashes:
   .agents/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
   .agents/skills/presenter-ux/SKILL.md: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
   .agents/skills/status-entry/SKILL.md: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
+  .claude/agents/a11y-reviewer.md: sha256:6ea658c846a0d813a508a5d07f02fec3b0e04e38ff07db9f4e6478ac05cf6e02
+  .claude/agents/claim-auditor.md: sha256:5d4c65390dae29c7a11cf75cade7e36baa8fb23bb9a9f383e96c239d2a5f9609
   .claude/skills/agent-engineering/SKILL.md: sha256:26ba41016cdd20fc3ed4010a88e1e5a95a6bb8ceea54bbde4dcb729bf84af69d
   .claude/skills/deck-ready/SKILL.md: sha256:9b8e74a576b735a40f803d947ac25407a1bb59601fc356abe5380ea5b34482cb
   .claude/skills/governance-review/SKILL.md: sha256:aba73933ff0eb3012be8d555f02ac4cab792e01492529277ae0c172bf2cbdde8
   .claude/skills/presenter-ux/SKILL.md: sha256:305a44d9114e4c98a67d59cec71df7bcbb09ea2444454566cbda067b091b3825
   .claude/skills/status-entry/SKILL.md: sha256:fb8e240928aa8efc5209e7125ab8dbd782557a287908efc902c0c630f1263e1f
+  .codex/agents/a11y-reviewer.toml: sha256:126c270586d6e59d9086f3e2f7c26c492d89e171fad935102aff86b01ef6d4c4
+  .codex/agents/claim-auditor.toml: sha256:f79bf165395839b9d3681d17dd66f9f42908c8147c1f653a6fedc876575c91c2
+  .github/agents/a11y-reviewer.agent.md: sha256:6ea658c846a0d813a508a5d07f02fec3b0e04e38ff07db9f4e6478ac05cf6e02
+  .github/agents/claim-auditor.agent.md: sha256:5d4c65390dae29c7a11cf75cade7e36baa8fb23bb9a9f383e96c239d2a5f9609
   .github/instructions/accessibility.instructions.md: sha256:952d58223ccc3e42e5c24a889ed36a14c3003928686b517b1577341a7048d7b8
-  .github/instructions/project.instructions.md: sha256:9d5027b87eeb50ba591edc2f2721b78e926a88908983537da613e60623965d7d
+  .github/instructions/project.instructions.md: sha256:0e85e49fd1448a83e3c9384aa335d3319dd572eb18f2e792697637677247500a

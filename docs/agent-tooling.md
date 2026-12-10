@@ -10,6 +10,7 @@ This repository uses [APM, the Agent Package Manager](https://microsoft.github.i
 | --- | --- |
 | `.apm/instructions/*.instructions.md` | `AGENTS.md` (Copilot, Codex), `CLAUDE.md` (Claude Code, imports `AGENTS.md`), `.github/instructions/` (Copilot) |
 | `.apm/skills/<name>/SKILL.md` | `.claude/skills/` (Claude Code), `.agents/skills/` (Copilot, Codex) |
+| `.apm/agents/<name>.agent.md` | `.claude/agents/<name>.md` (Claude Code), `.github/agents/<name>.agent.md` (Copilot), `.codex/agents/<name>.toml` (Codex) |
 | `apm.yml` → `dependencies.mcp` | `.mcp.json` (Claude Code, Copilot CLI), `.codex/config.toml` (Codex) |
 
 CI job **Agent config (APM) in sync** fails if a generated file drifts from its `.apm/` source or from `apm.lock.yaml`.
@@ -28,6 +29,17 @@ apm compile          # regenerate AGENTS.md / CLAUDE.md / .github/instructions
 apm install          # redeploy skills and MCP servers, update apm.lock.yaml
 apm audit            # hidden-Unicode and drift scan
 ```
+
+## Review agents
+
+Two read-only review agents run before a merge. Each reviews the change in a fresh context and reports findings. Neither fixes anything.
+
+| Agent | Reviews | Source of truth |
+| --- | --- | --- |
+| `claim-auditor` | Real-state claims (LIVE, connected, deployed), unlabelled synthetic numbers, PASS described as approval, committed identifiers, speaker roles | `docs/status.md` and the evidence docs it links |
+| `a11y-reviewer` | Semantics, names, keyboard and focus, contrast, non-colour cues, text alternatives, live regions, reduced motion. It also drafts the PR's accessibility section | `ACCESSIBILITY.md`, `docs/accessibility-audit.md`, WCAG 2.2 AA |
+
+Both declare `tools: Read, Grep, Glob, Bash`, and their instructions limit Bash to read-only `git` and `gh` commands. Claude Code and Copilot keep that tool list. **Codex drops it:** `apm install` warns that the generated agents may inherit every MCP server of the session, including Azure and Copilot Studio. In Codex, the read-only rule exists only in the agent's instructions.
 
 ## MCP servers
 
