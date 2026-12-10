@@ -2,7 +2,7 @@
 
 The Aspire AppHost starts the MerlinOps API and the Aspire dashboard on the presenter's laptop. The API sends its own OpenTelemetry traces and metrics to the dashboard over loopback OTLP. Nothing is provisioned in Azure and nothing leaves the machine.
 
-Status: **local only, not in the talk yet.** No slide or stage slot uses it. Where it could fit is a proposal in the [runbook](demo-runbook.md#propuesta-sin-hueco-asignado-dashboard-de-aspire-en-local).
+Status: **local; scheduled in act 1, minute 19–20 (slide #12), not rehearsed yet.** After Érika runs v1 vs v2, David opens this trace for 45–60 s; the AppHost replaces terminal A. Stage steps in the [runbook](demo-runbook.md#dashboard-de-aspire-en-local-acto-1-minuto-1920).
 
 ## Run it
 
