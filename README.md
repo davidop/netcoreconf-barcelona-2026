@@ -114,6 +114,21 @@ More views (C4 context, execution modes, approval sequence, trust boundaries) ar
 
 ## Quick start
 
+### Open a ready-made dev environment
+
+The repository ships a [dev container](.devcontainer/devcontainer.json) with the same Linux toolchain as CI: .NET 10 SDK, Node.js 22 with Playwright Chromium, Python 3.12 with the pinned APM CLI, PowerShell 7, Terraform 1.10.5, Azure CLI and GitHub CLI. It behaves the same on Windows, macOS (Intel and Apple Silicon) and in the cloud, so nobody has to install six toolchains by hand.
+
+| [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/davidop/netcoreconf-barcelona-2026?quickstart=1) | [![Open in Dev Containers](https://img.shields.io/static/v1?style=for-the-badge&label=Dev%20Containers&message=Open&color=blue&logo=visualstudiocode)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/davidop/netcoreconf-barcelona-2026) |
+|---|---|
+| Runs in the cloud; nothing to install. | Needs Docker (Docker Desktop, Rancher Desktop or OrbStack) and VS Code with the Dev Containers extension. Clones into a container volume, which is faster than a Windows or macOS folder. |
+
+> [!NOTE]
+> The dev container is for development and tests. Present the talk from the rehearsed local setup in the [presenter runbook](docs/demo-runbook.md).
+>
+> It never signs in to Azure and does not mount your host credentials. For LIVE work, run `az login --tenant <your-dev-tenant> --use-device-code` inside the container.
+>
+> The API accepts browser calls only from `http://localhost:3030`. In Codespaces, open the codespace in VS Code desktop to run the live slides against the local API; the browser editor still shows the synthetic Replay. Keep forwarded ports **private**.
+
 ### Run it locally — no Azure subscription needed
 
 **Prerequisites:** .NET 10 SDK, Node.js 22+, npm. No Azure credentials, Foundry API keys or Copilot Studio tenant are required for local execution.
