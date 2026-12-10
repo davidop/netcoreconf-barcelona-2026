@@ -7,6 +7,8 @@ type Event = { sequence:number, kind:string, agent:string, message:string, gate:
 type Scenario = { id:string, name:string, status:string, events:Event[] }
 const API = 'http://localhost:5080'
 const REQUEST_TIMEOUT_MS = 8000
+/** EventSource reconnects by itself and sends Last-Event-ID; after this many drops without progress, give up. */
+const MAX_RECONNECTS = 5
 const scenarios = replay.scenarios as Scenario[]
 const selected = ref(0)
 const position = ref(0)
@@ -15,6 +17,9 @@ const connecting = ref(false)
 const provenance = ref<'REPLAY'|'SIMULATED'>('REPLAY')
 const currentEvents = ref<Event[]>(scenarios[0].events)
 const error = ref('')
+const reconnecting = ref(false)
+let reconnects = 0
+let lastSequence = 0
 let ticker:ReturnType<typeof setInterval>|undefined
 let stream:EventSource|undefined
 let request:AbortController|undefined
@@ -32,6 +37,8 @@ const visualState = computed(() => {
   return 'planning'
 })
 const localApiEnabled = computed(() => typeof location !== 'undefined' && ['localhost','127.0.0.1'].includes(location.hostname))
+const reconnectNotice = computed(() => reconnecting.value
+  ? `Reconectando con la API local… se reanuda tras el evento ${lastSequence}, sin repetir eventos.` : '')
 const resetLabel = computed(() => provenance.value === 'REPLAY' ? 'Reiniciar el replay' : 'Volver al replay sintético')
 
 function isMissionEvent(value: unknown): value is Event {
@@ -43,6 +50,7 @@ function stop() {
   if (ticker) clearInterval(ticker)
   ticker = undefined
   running.value = false
+  reconnecting.value = false
   stream?.close()
   stream = undefined
 }
@@ -94,6 +102,8 @@ async function simulateViaSse() {
     currentEvents.value = []
     position.value = 0
     provenance.value = 'SIMULATED'
+    reconnects = 0
+    lastSequence = 0
     stream = new EventSource(API+'/api/runs/'+encodeURIComponent(run.id)+'/stream')
     stream.addEventListener('mission',(evt:MessageEvent) => {
       let message: { mode?:string, missionEvent?:unknown } | null = null
@@ -102,12 +112,25 @@ async function simulateViaSse() {
         fallBackToReplay('Evento con procedencia no válida: descartado. Replay sintético restaurado.')
         return
       }
+      // After a reconnect the API resumes from Last-Event-ID; never show an event twice or out of order.
+      if(message.missionEvent.sequence <= lastSequence) return
+      lastSequence = message.missionEvent.sequence
+      reconnects = 0
+      reconnecting.value = false
       currentEvents.value = [...currentEvents.value,message.missionEvent]
       position.value = currentEvents.value.length
     })
-    stream.addEventListener('complete',()=>{stream?.close();stream=undefined})
+    stream.addEventListener('complete',()=>{reconnecting.value=false;stream?.close();stream=undefined})
     stream.onerror = () => {
       const received = currentEvents.value.length
+      // CONNECTING: the browser is already retrying with Last-Event-ID. CLOSED: fatal (404, wrong type).
+      // With no event yet there is nothing to resume, so fall back at once, as on stage before.
+      if(received > 0 && stream?.readyState === EventSource.CONNECTING && reconnects < MAX_RECONNECTS) {
+        reconnects++
+        reconnecting.value = true
+        return
+      }
+      reconnecting.value = false
       stream?.close();stream=undefined
       if(received === 0) fallBackToReplay('El stream SIMULATED no ha enviado eventos. Replay sintético restaurado.')
       else error.value = `Stream SIMULATED cortado tras ${received} eventos. ↺ vuelve al replay sintético.`
@@ -174,7 +197,9 @@ onBeforeUnmount(() => { stop(); request?.abort() })
       </div>
     </div>
     <footer class="mission-footer">
+      <span class="nc-sr-only" role="status">{{ reconnectNotice }}</span>
       <span v-if="error" role="alert" class="mission-error" :title="error">{{error}}</span>
+      <span v-else-if="reconnecting" class="mission-reconnecting" aria-hidden="true">RECONECTANDO · TRAS EL EVENTO {{ lastSequence }}</span>
       <span v-else>{{last?.kind ?? 'READY'}}</span>
       <span class="mission-truth">DATOS FICTICIOS · SIN CAMBIOS AZURE · LIVE DESHABILITADO</span>
     </footer>
@@ -197,6 +222,7 @@ onBeforeUnmount(() => { stop(); request?.abort() })
 .telemetry{padding:10px 15px;min-height:0;display:flex;flex-direction:column}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric-row>div{background:#2a1e74;border:1px solid #5a4ab0;padding:6px 8px;border-radius:8px}.metric-row small{display:block;color:#92b4c9;font-size:9px}.metric-row strong{font-size:15px;color:#b0f3ed}.metric-row strong.denied{color:#ff8e98}.track{height:5px;margin:8px 0;border-radius:10px;background:#3a2c88;overflow:hidden}.track span{display:block;background:#71decf;height:100%;transition:width .2s}
 .timeline{flex:1;overflow:auto;min-height:0;scrollbar-color:#497fa4 transparent;border-radius:4px}.event-row{display:flex;gap:9px;align-items:start;border-bottom:1px solid #3b2f80;padding:5px 0;font-size:11px}.sequence{color:#68bce7;font-weight:700;font-family:monospace}.event-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.event-row b{color:#e2f2ff}.event-row p{margin:1px 0;color:#b7cce1;font-size:10px}.gate{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;color:#d6dce5;background:#304a6c}.gate.pass{background:#13493f;color:#7cebcf}.gate.deny{background:#5e2534;color:#ffb1bb}.gate.pending{background:#675424;color:#ffe4a8}.empty{color:#8fa8c9;margin:35px 0;text-align:center}
 .mission-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1e1460;border-top:1px solid #5a46b0;padding:9px 14px;font-size:9px;letter-spacing:.04em;color:#afcce1}.mission-truth{flex:none}
+.mission-reconnecting{flex:1;min-width:0;color:#ffe0ab;font-weight:700}
 .mission-error{flex:1;min-width:0;color:#ffb4c1;font-size:10px;font-weight:700;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Fit the 3D mascot, label and Guardian chips inside the shorter template body. */
 .agent-focus :deep(.merlin){height:192px}

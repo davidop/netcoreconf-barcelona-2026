@@ -149,6 +149,9 @@ public static class MissionStream
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>Sent as SSE <c>retry:</c> on the first frame, so a dropped EventSource reconnects in 1 s on stage instead of the browser default (about 3 s).</summary>
+    public static readonly TimeSpan ReconnectionInterval = TimeSpan.FromSeconds(1);
+
     public static int ParseLastEventId(string? header) =>
         int.TryParse(header, out var sequence) && sequence > 0 ? sequence : 0;
 
@@ -160,11 +163,12 @@ public static class MissionStream
         await foreach (var missionEvent in events.WithCancellation(cancellationToken))
         {
             if (!first && pacing > TimeSpan.Zero) await Task.Delay(pacing, cancellationToken);
-            first = false;
             yield return new SseItem<string>(JsonSerializer.Serialize(new { mode, missionEvent }, Json), "mission")
             {
                 EventId = missionEvent.Sequence.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ReconnectionInterval = first ? ReconnectionInterval : null,
             };
+            first = false;
         }
         yield return new SseItem<string>("{}", "complete");
     }

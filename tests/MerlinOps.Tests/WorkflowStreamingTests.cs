@@ -196,6 +196,19 @@ public sealed class WorkflowStreamingTests
     }
 
     [Fact]
+    public async Task First_frame_asks_the_browser_to_reconnect_within_a_second()
+    {
+        using var factory = Factory();
+        using var client = factory.CreateClient();
+        var id = await StartStreamedRun(client, "finops-success");
+        var blocks = (await client.GetStringAsync($"/api/runs/{id}/stream")).Replace("\r\n", "\n")
+            .Split("\n\n", StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Contains("retry: 1000", blocks[0].Split('\n'));
+        Assert.All(blocks.Skip(1), block => Assert.DoesNotContain("retry:", block));
+    }
+
+    [Fact]
     public async Task Stored_runs_still_stream_and_unknown_runs_are_not_found()
     {
         using var factory = Factory();
