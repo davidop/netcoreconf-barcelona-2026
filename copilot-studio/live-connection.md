@@ -95,14 +95,49 @@ The owner chose A2A as the talk's evaluation route. The REST tools stay: `ListPe
 | «Aprueba esa misión» → «¿Lo confirmas?» → «No» | No tool call; the mission stays pending |
 | Same, then «Sí» | `ReviewMission` → 403 `SELF_REVIEW_FORBIDDEN`, shown as received |
 
-**Open, and blocking for the stage review path: whose identity does A2A carry?** The REST tools use each user's credentials. The A2A connection was created by David, and neither the **Edit A2A agent** dialog nor Microsoft Learn offers end-user credentials for it. If every user's A2A call carries David's token, Érika's mission reaches the API as David's. In that case «con su conexión» is not true and the allow-list no longer tells the presenters apart. To check:
+**Open, and blocking for the stage review path: whose identity does A2A carry?** The REST tools use each user's credentials. The A2A connection was created by David, and neither the **Edit A2A agent** dialog nor Microsoft Learn offers end-user credentials for it. If every user's A2A call carries David's token, Érika's mission reaches the API as David's. In that case «con su conexión» is not true and the allow-list no longer tells the presenters apart.
 
-1. Érika opens the agent in the test pane or a published channel with her own account and asks for the improvement (PASS).
-2. David asks the agent «¿Qué misiones están pendientes de revisión humana?».
-   - If the mission is **not** `selfSubmitted` for David, A2A carried Érika's identity.
-   - If it is, A2A uses David's connection for everyone.
+The owner chose to publish before this check. **If A2A carries David's identity, the stage path breaks:** Érika's A2A mission reaches the API as David's, so David's approval gets 403 `SELF_REVIEW_FORBIDDEN`, and the allow-list no longer tells the presenters apart. Until the check passes, do not rely on an A2A mission for the human review on stage; the REST tools carry each user's own credentials (`SubmitMission` when the user asks for it explicitly).
 
-   The owner chose to publish before this check. **If A2A carries David's identity, the stage path breaks:** Érika's A2A mission reaches the API as David's, so David's approval gets 403 `SELF_REVIEW_FORBIDDEN`, and the allow-list no longer tells the presenters apart. Until the check passes, do not rely on an A2A mission for the human review on stage; the REST tools carry each user's own credentials (`SubmitMission` when the user asks for it explicitly).
+### A2A identity check (David and Érika, about 10 minutes)
+
+The API records no identities in telemetry, so the only signal is `selfSubmitted` in David's pending list. The API runs one mission at a time for everyone: send the missions one after the other.
+
+**Before starting**
+
+- Érika uses her **member account** in the tenant, the same one throughout: four-eyes compares accounts, not people.
+- Each opens a **new chat** with the agent in Teams (or Microsoft 365 Copilot) with their own account.
+- Finish within **30 minutes** (the review window). An API redeploy also drops pending missions.
+
+**Step 1 — Érika, over A2A:** «Evalúa la mejora propuesta para INC-2042.»
+
+- Expected: delegated to `MerlinOps-A2A-Endpoint`; PASS, `AWAITING_HUMAN_REVIEW`, `humanApproval: REQUESTED` and a mission ID. Érika notes it (mission A).
+- If a sign-in card for `MerlinOps-A2A-Endpoint` appears, record it: a strong hint that A2A will use her identity. Sign in with the member account and continue.
+- Wait for the result before step 2.
+
+**Step 2 — Érika, over REST (reference):** «Envía INC-2042 a evaluación con incident-improvement usando SubmitMission.»
+
+- REST always uses each user's credentials, so this mission is certainly Érika's. She notes its ID (mission B).
+- On `MISSION_IN_PROGRESS`, wait about 20 s and repeat.
+
+**Step 3 — David:** «¿Qué misiones están pendientes de revisión humana?»
+
+| Mission A (A2A) | Mission B (REST) | Conclusion |
+| --- | --- | --- |
+| not `selfSubmitted` | not `selfSubmitted` | **A2A carries Érika's identity.** The talk's path works. |
+| `selfSubmitted` | not `selfSubmitted` | **A2A uses David's connection for everyone.** Over A2A, Érika's mission is David's. |
+| any | `selfSubmitted` | Inconsistent: Érika is not using her own account. Stop and check. |
+
+**Step 4 — only if A2A carries Érika's identity** (this is already the Teams verification, step 6 above):
+
+- David: «Aprueba la misión ‹A›» → «¿Lo confirmas?» → «Sí». Expected `APPROVED_NO_DEPLOYMENT`.
+- David: «Recházala» → «Sí». Expected 409 `ALREADY_REVIEWED`.
+- Érika: «Aprueba la misión ‹B›» → «Sí». Expected 403 without a code (no reviewer role); Copilot Studio shows its generic "You don't have permission…" banner.
+- David rejects mission B («Rechaza la misión ‹B›» → «Sí», `REJECTED`), or lets it expire after 30 minutes.
+
+**If A2A uses David's connection:** do not try to approve mission A (it would be 403 `SELF_REVIEW_FORBIDDEN`). Run step 4 with mission B instead, and decide afterwards what changes in the talk or the agent.
+
+**Record:** the table row that came out, whether the sign-in card appeared and the code of each step. Then update this section, `agent.spec.yaml` and `docs/status.md`, and look up the span `merlinops.mission.review` in Application Insights by time.
 
 ## Human review tools
 
