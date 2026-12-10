@@ -121,7 +121,7 @@ layout: default
   <li class="loop-act"><span>Acto 3 <span class="loop-act-title">Vuelta a terreno seguro</span></span>Volver atrás</li>
 </ol>
 
-<div class="loop-captures">
+<div class="loop-captures loop-captures--wide">
   <div><b>Evaluar en Copilot Studio</b><CaptureFrame id="evaluate-compare" /></div>
   <div><b>Medir en Application Insights</b><CaptureFrame id="appinsights-deny" /></div>
 </div>
@@ -204,13 +204,16 @@ layout: default
 
 # Vuelta al ciclo
 
-<div class="loop-captures">
-  <div><b>PASS no es aprobación</b><CaptureFrame id="mission-pass-review" /></div>
-  <div><b>La puerta real: publicar</b><CaptureFrame id="publish-history" /></div>
+<div class="pass-focus">
+  <div class="pass-main"><b>PASS no es aprobación</b><CaptureFrame id="mission-pass-review" /></div>
+  <div class="loop-captures">
+    <div><b>La puerta real: publicar</b><CaptureFrame id="publish-history" /></div>
+    <div class="pass-notes">
+      <p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.</p>
+      <p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
+    </div>
+  </div>
 </div>
-
-<p class="approval-note">En vuestra empresa: aprobación en Teams o Power Automate con Entra. Aquí no está construido.</p>
-<p class="footnote"><b>Hoy, en el caso sintético:</b> 9 → 4 llamadas locales · 4/4 Guardianes · tokens y coste de Foundry N/D.</p>
 
 <SpeakerCue erika="pregunta quién aprueba" david="dice qué comprobaría un aprobador" />
 

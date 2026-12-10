@@ -27,7 +27,10 @@ const ready = computed(() => capture.value?.status === 'captured' && !failed.val
 
 <style scoped>
 .capture-frame { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
-.capture-frame img { max-width: 100%; max-height: 13rem; object-fit: contain; border: 1px solid currentColor; border-radius: .4rem; }
+/* align-self keeps the border on the image itself: a flex child stretched to the
+   column width letterboxed the capture inside an empty bordered band.
+   --capture-max-h lets a slide give its captures more room for projection. */
+.capture-frame img { align-self: flex-start; width: auto; max-width: 100%; max-height: var(--capture-max-h, 13rem); object-fit: contain; border: 1px solid currentColor; border-radius: .4rem; }
 .capture-frame figcaption { font-size: .7rem; opacity: .85; }
 .capture-frame--pending { border: 2px dashed currentColor; border-radius: .4rem; padding: .6rem; font-size: .75rem; }
 .capture-frame--pending strong { letter-spacing: .05em; }

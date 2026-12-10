@@ -177,7 +177,7 @@ watch(readOnly, mirror => { if (mirror) request?.abort() })
     <div v-else class="intro">
       <strong>¿Puede MerlinOps mejorar su propia forma de resolver incidencias?</strong>
       <p>Misma incidencia, mismas pruebas. v1 repite diagnósticos; v2 reutiliza las evidencias con una versión predefinida del workflow. Quien propone la mejora no la aprueba.</p>
-      <div class="baseline">v1 · 9 herramientas <span aria-hidden="true">→</span><span class="nc-sr-only">frente a</span> v2 · 4 herramientas</div>
+      <div class="baseline">v1 · 9 llamadas <span aria-hidden="true">→</span><span class="nc-sr-only">frente a</span> v2 · 4 llamadas</div>
       <p class="hint">{{localhost ? 'Ejecuta el workflow local .NET + MAF para obtener evidencias.' : 'Vista pública de respaldo: la ejecución requiere Slidev y API locales.'}}</p>
     </div>
     <p v-if="error" role="alert" class="error">{{error}} Puedes reintentarlo o usar el Replay sintético de Mission Control.</p>

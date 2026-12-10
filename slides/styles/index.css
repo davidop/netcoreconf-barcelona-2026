@@ -122,6 +122,16 @@
 .loop-captures{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:.6rem}
 .loop-captures>div{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
 .approval-note{margin-top:1rem;font-weight:700;color:var(--nc-warm)}
+/* Captures are low-resolution screenshots: give the text-heavy one more width so it
+   reads on a projector. #6: Evaluate wider than the narrow App Insights table. */
+.loop-captures--wide{grid-template-columns:1.6fr 1fr;--capture-max-h:16.5rem}
+.loop-captures--wide + .slide-caption{margin-top:.3rem}
+/* #11: the PASS answer gets a full row; the publish gate and the notes share the next. */
+.pass-focus{display:flex;flex-direction:column;gap:.7rem;margin-top:.4rem}
+.pass-main{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem;--capture-max-h:15rem}
+.pass-focus .loop-captures{margin-top:0;align-items:start}
+.pass-notes p{margin:0 0 .8rem}
+.pass-notes .approval-note{margin-top:1.6rem}
 
 /* Appendix tables (scenarios, "why"): glass card, row headers, outcomes by text + symbol + colour. */
 .nc-table-wrap{margin-top:1.6rem}
