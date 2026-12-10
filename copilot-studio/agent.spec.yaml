@@ -17,6 +17,16 @@ spec:
   integration:
     preferred: "A2A_AUTHENTICATED_AND_VALIDATED"
     fallback: "REST_OAUTH2_VALIDATED"
+    talkRoute: "A2A for evaluation (owner decision 2026-12-10); REST tools for human review and as fallback"
+    a2a:
+      status: "DRAFT_TEST_PANE_VERIFIED_NOT_PUBLISHED"
+      connectedAgent: "MerlinOps-A2A-Endpoint"
+      authentication: "OAuth 2.0 Manual; connection created by David"
+      identityCheck: "PENDING: whether each user's A2A call carries their own token or David's (see live-connection.md#evaluation-over-a2a-2026-12-10)"
+      instructionRules:
+        - "Delegate every evaluation of INC-2042 to MerlinOps-A2A-Endpoint with exactly one scenario identifier"
+        - "Use SubmitMission and GetMission only when the user asks for them, or to read a mission A2A left running"
+        - "Show mission ID, decision, reason, outcome and human approval as received"
     openapiSpec: "../contracts/copilot-delegation.openapi.yaml"
     endpoint: "NOT_CONFIGURED"
     principal: "NOT_CONFIGURED"

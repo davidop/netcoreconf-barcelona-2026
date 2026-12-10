@@ -144,6 +144,11 @@ public sealed class CopilotA2ATests
         Assert.Contains("LOCAL + SYNTHETIC", text);
         Assert.Equal("COMPLETED", message.GetProperty("metadata").GetProperty("merlinops.status").GetString());
         Assert.False(message.GetProperty("metadata").GetProperty("merlinops.cloudWritesEnabled").GetBoolean());
+
+        // The talk reads the traceId aloud to find the mission in Application Insights later.
+        var traceId = System.Text.RegularExpressions.Regex.Match(text, @"traceId ([0-9a-f]{32})\b");
+        Assert.True(traceId.Success, text);
+        Assert.Equal(traceId.Groups[1].Value, message.GetProperty("metadata").GetProperty("merlinops.traceId").GetString());
     }
 
     [Fact]

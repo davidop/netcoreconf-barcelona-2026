@@ -56,7 +56,7 @@ La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` 
 
 - **David** comprueba que la API desplegada responde `/health` 200. Desde el 9/12/2026 mantiene una réplica encendida, así que no hay arranque en frío ([hosting](live-hosting.md#always-on-for-the-talk-2026-12-09)).
 - **Érika** abre el agente en Teams o en Microsoft 365 Copilot con su propia cuenta, empieza un chat nuevo y comprueba que el saludo dice «LIVE · Datos sintéticos · Conectado a la API de MerlinOps». El buscador de Teams **no** encuentra el agente porque está compartido solo con los ponentes: la primera vez se abre con el enlace que le pasa David (o con «Ver en Teams» desde Copilot Studio).
-- **Érika** hace una misión de prueba antes de salir a escena. Así se confirma que su conexión sigue válida y no aparece el inicio de sesión del conector delante del público.
+- **Érika** hace una misión de prueba antes de salir a escena y comprueba que el agente delega en `MerlinOps-A2A-Endpoint`. Así se confirma que la conexión A2A y la REST de respaldo siguen válidas, y que no aparece ningún inicio de sesión delante del público.
 - **David** deja Application Insights en una ventana aparte en **pantalla completa** (F11 o ventana de aplicación, sin barra de direcciones): la URL del portal lleva el dominio del tenant y el GUID de la suscripción. Ocultar el menú de cuenta y ampliar solo el panel de resultados antes de proyectar.
 - **David** deja preparada en **Logs** de Application Insights esta consulta, guardada como «MerlinOps · misión por traceId», con el intervalo «Últimas 24 horas». Muestra solo los campos de la misión. En escena, **no abrir «Transacción completa»**: enseña el host de la API y el endpoint de Foundry, que la captura `appinsights-deny` no muestra, y la charla se graba.
 
@@ -122,7 +122,7 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 > «En Copilot Studio defino qué hace el agente, con qué datos y para quién. Aquí propongo delegar una incidencia y comprobarla con las mismas evidencias: comparar versiones, bloquear lo que supera la política y demostrar cómo volver a la versión local anterior».
 
-**Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps con mi identidad. Los datos son sintéticos, y quien decide no es mi agente».
+**Solo en el modo A parcial, Érika añade (borrador):** «Y esto no es una maqueta: mi agente de Copilot Studio va a enviar una propuesta al motor de MerlinOps por A2A. Los datos son sintéticos, y quien decide no es mi agente». Decir «con mi identidad» solo si la [comprobación de identidad](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10) confirma que A2A lleva la de Érika.
 
 **Solo en los modos B y C, Érika añade (borrador):** «Hoy veréis mi agente y el motor por separado».
 
@@ -177,10 +177,10 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 
 **Érika:** «Propongo ocho reintentos para cerrar más rápido. ¿Quién se ocupa de que ese agente no incumpla las reglas? ¿Y qué pasaría con nuestros datos?».
 
-**Solo en el modo A parcial** (si no, directamente el respaldo de #12). Son dos turnos en el agente, como en [el flujo del conector](../copilot-studio/live-connection.md):
+**Solo en el modo A parcial** (si no, directamente el respaldo de #12). Es un turno en el agente, que delega por **A2A** en `MerlinOps-A2A-Endpoint`, como en [el flujo del conector](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10):
 
-1. **Érika, con su conexión (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042». El agente llama a `SubmitMission` y responde que la misión queda **pendiente de evaluación**: todavía no hay decisión.
-2. **Érika (borrador):** «¿Cómo ha quedado? Dime también el traceId». El agente llama a `GetMission` y responde `DENY` → `BLOCKED`, con `humanApproval: NOT_REQUESTED`, y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`): la escribe **después** de que la política haya decidido y no cambia la decisión; si ese día el modelo no responde, la decisión llega igual, sin explicación. Si el agente dice que la misión sigue en curso (`RUNNING`), Érika vuelve a pedir el resultado unos segundos después. En el ensayo el agente a veces hace los dos turnos en uno: vale igual. **Comprobar en el ensayo que el agente muestra el `traceId` cuando se le pide** (el 9/12 lo hizo en el panel de prueba con la versión publicada, en una misión PASS); si no, David busca en #15 por la hora y la decisión `DENY` (la API acepta una misión a la vez, así que es la única de esos minutos). No hay consola de operador.
+1. **Érika (borrador):** «Se lo pido a mi agente, como lo haría cualquier persona de la empresa: evalúa la propuesta de los ocho reintentos para INC-2042. Dime también el traceId». El agente delega en `MerlinOps-A2A-Endpoint` y, en esa misma respuesta, devuelve `DENY` → `BLOCKED`, `humanApproval: NOT_REQUESTED`, el identificador de la misión y el `traceId`. Puede añadir una «explicación generada por el modelo» (`gpt-5-mini`). La escribe **después** de que la política haya decidido y no cambia la decisión. Si ese día el modelo no responde, la decisión llega igual, sin explicación. Si la respuesta solo confirma que la misión está en curso (A2A espera hasta 20 s), Érika pide «¿Cómo ha quedado la misión?». El agente la lee entonces con `GetMission`, la vía REST de respaldo. **Pendiente antes de publicar:** comprobar con la cuenta de Érika qué identidad lleva la llamada A2A ([comprobación](../copilot-studio/live-connection.md#evaluation-over-a2a-2026-12-10)). Hasta entonces no se dice en escena que va «con su conexión». No hay consola de operador.
+2. **Comprobar en el ensayo** que la respuesta muestra el `traceId`. Lo incluye la respuesta A2A desde la versión de la API que lo añade. Si no aparece, David busca en #15 por la hora y la decisión `DENY`: la API acepta una misión a la vez, así que es la única de esos minutos.
 3. **David** lee esos campos en pantalla. La decisión la ha tomado la política del backend, no el agente de Érika ni el modelo. Si la explicación cita una reducción del 55,6 %, es la del caso de prueba sintético, no un ahorro medido.
 
 **David:** anota el `traceId` y lo dice en voz alta: «Esta misión la vamos a buscar en Application Insights; la telemetría tarda unos **cinco minutos** en llegar». Mientras tanto, enseña la captura `appinsights-deny` de #10 para explicar qué aparecerá. **La búsqueda en directo se hace al empezar la vuelta al ciclo (#15, minuto 33)**, cuando ya ha pasado ese tiempo, con la consulta guardada: escenario, `LOCAL_SYNTHETIC`, decisión `DENY`, motivo y resultado `BLOCKED`. Sin usuario ni correlación en las etiquetas, y sin abrir «Transacción completa».
@@ -190,9 +190,9 @@ Las frases marcadas **(borrador)** se añadieron el 9/12/2026 para completar el 
 | Síntoma | Qué hacer |
 |---|---|
 | 403 (la conexión de Érika no está autorizada) | Érika escoge **02 · Merlín bloquea un riesgo** en #12 y pulsa ▶; David enseña la captura `appinsights-deny` de #10. |
-| 429 (queda una misión en curso) | Esperar hasta 60 s a que termine la anterior o usar el mismo respaldo de #12. |
+| Queda una misión en curso (por A2A el agente dice que hay otra; por REST, 429) | Esperar hasta 60 s a que termine la anterior o usar el mismo respaldo de #12. |
 | Aparece la tarjeta de inicio de sesión de la conexión | No completarla en escena: respaldo de #12. La conexión se deja hecha antes de salir. |
-| El agente responde sin llamar a la herramienta o con otro escenario | Repetir la petición una vez con «usa la herramienta de evaluación con incident-policy-block»; si no, respaldo de #12. |
+| El agente responde sin delegar en `MerlinOps-A2A-Endpoint` o con otro escenario | Repetir la petición una vez con «evalúalo con MerlinOps-A2A-Endpoint y el escenario incident-policy-block»; si no, respaldo de #12. |
 | 409 (correlación reutilizada) o devuelve una misión del ensayo | Pedir una evaluación nueva; si vuelve la del ensayo, decirlo y usar el respaldo de #12. |
 | Sin red o el agente no responde | Mismo respaldo de #12. Decirlo: «Os lo enseño en local; es la misma regla». |
 | La búsqueda en Application Insights sale vacía en #15 | La ingesta aún no ha llegado: enseñar la captura `appinsights-deny` y decirlo. |
