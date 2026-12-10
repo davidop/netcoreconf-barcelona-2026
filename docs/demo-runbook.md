@@ -46,6 +46,8 @@ Terminal C, desde la raíz:
 ./tools/conference-preflight.ps1 -ExerciseLocal
 ```
 
+**Proyección sin botones (con la vista de presentador).** Si se proyecta con la vista de presentador de Slidev (`/presenter/N` en el portátil y la diapositiva en el proyector, en el **mismo navegador**), los paneles de Mission Control y de la comparación v1/v2 se ven en el proyector **sin controles** y reflejan lo que se hace en la vista de presentador: replay, eventos SSE, resultado y errores. Por eso Érika pulsa ▶ en la **vista de presentador**, no en el proyector. Si se cierra la vista de presentador, en unos 3 s vuelven los controles a la proyección. **Con la pantalla duplicada** (sin vista de presentador) no cambia nada: los controles siguen en la diapositiva. La sincronización es local (`BroadcastChannel`, mismo origen); si las dos ventanas están en navegadores distintos no se sincronizan y la proyección conserva sus controles. No es un control de acceso: quien decide sigue siendo la API.
+
 La primera modalidad del script solo comprueba assets locales. `-ExerciseLocal` hace peticiones únicamente a `localhost:5080` y ejercita tres **casos sintéticos**. **No consulta Azure**, no valida despliegues Foundry ni prueba que Copilot Studio esté conectado.
 
 **Solo para el modo A parcial (acto 2 en el agente):**

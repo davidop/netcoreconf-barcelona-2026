@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useStageSync } from '../composables/useStageSync'
 
 type Version = {
   version: string
@@ -93,6 +94,28 @@ async function execute() {
   }
 }
 onBeforeUnmount(() => request?.abort())
+
+const scenarioNames: Record<string, string> = {
+  'incident-improvement': '01 · Optimización supervisada',
+  'incident-policy-block': '02 · Merlín bloquea un riesgo',
+  'incident-regression': '03 · Regresión y rollback local',
+  'incident-missing-evidence': '04 · Evidencia ausente',
+}
+// With Slidev's presenter view open, the projected panel mirrors the presenter's panel and shows no controls.
+type StageState = { scenario: string, comparison: Report | null, processing: boolean, error: string }
+const { readOnly } = useStageSync<StageState>('incident-improvement',
+  () => ({ scenario: scenario.value, comparison: comparison.value, processing: processing.value, error: error.value }),
+  state => {
+    // The mirror applies the same checks as a direct call: an unexpected payload shows nothing.
+    const valid = state.comparison === null || (isReport(state.comparison)
+      && state.comparison.mode === 'SIMULATED' && state.comparison.foundry.status === 'NOT_CONNECTED')
+    scenario.value = state.scenario in scenarioNames ? state.scenario : 'incident-improvement'
+    comparison.value = valid ? state.comparison : null
+    processing.value = state.processing
+    error.value = valid ? state.error : 'Estado recibido de la vista de presentador con formato inesperado; no se muestra nada.'
+  })
+// A mirror never runs anything of its own.
+watch(readOnly, mirror => { if (mirror) request?.abort() })
 </script>
 
 <template>
@@ -106,7 +129,11 @@ onBeforeUnmount(() => request?.abort())
       <li>MAF <b>REAL · LOCAL</b></li>
       <li>Foundry <b>CONECTADO · FUERA DE ESTE PANEL</b></li>
     </ul>
-    <div class="controls">
+    <div v-if="readOnly" class="controls controls--projection">
+      <span>MISIÓN</span><strong>{{ scenarioNames[scenario] }}</strong>
+      <span v-if="processing" class="running">Ejecutando MAF…</span>
+    </div>
+    <div v-else class="controls">
       <label for="incident-scenario">MISIÓN</label>
       <select id="incident-scenario" v-model="scenario" @change="clear">
         <option value="incident-improvement">01 · Optimización supervisada</option>
@@ -162,7 +189,7 @@ onBeforeUnmount(() => request?.abort())
 .incident{height:410px;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:18px;background:linear-gradient(130deg,#140a48,#22186e);border:1px solid #7a62d6;color:#e6f4ff;font-size:12px;box-shadow:0 15px 40px #0b04286e;overflow:hidden}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.heading strong{display:block;color:#8be7ed;font-size:14px;letter-spacing:.04em}.heading small{display:block;color:#b3cee3}.provenance{font-size:10px;font-weight:700;border:1px solid #8a6d44;color:#ffe0b3;border-radius:18px;padding:5px 10px;white-space:nowrap}
 .pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0;padding:0;list-style:none}.pipeline li{margin:0;border-radius:7px;background:#2a1e74;padding:7px;text-align:center;font-size:11px}.pipeline b{display:block;font-size:9px;margin-top:2px;color:#ffd69b}.pipeline li:nth-child(2) b{color:#91f4d2}
-.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.controls label{font-size:10px;color:#a9c1d9}.controls select,.controls button{font:inherit;background:#2c2080;border:1px solid #6a58c0;color:#fff;border-radius:7px;padding:7px 9px}.controls select{max-width:240px}.controls button{font-weight:700;cursor:pointer}.controls button:disabled{opacity:.5;cursor:not-allowed}.controls button:focus-visible,.controls select:focus-visible,.decision:focus-visible,.audit:focus-visible{outline:2px solid white;outline-offset:2px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.controls--projection{min-height:33px}.controls--projection span{font-size:10px;color:#a9c1d9}.controls--projection strong{color:#fff;font-weight:600}.controls--projection .running{color:#ffe0ab;font-weight:700}.controls label{font-size:10px;color:#a9c1d9}.controls select,.controls button{font:inherit;background:#2c2080;border:1px solid #6a58c0;color:#fff;border-radius:7px;padding:7px 9px}.controls select{max-width:240px}.controls button{font-weight:700;cursor:pointer}.controls button:disabled{opacity:.5;cursor:not-allowed}.controls button:focus-visible,.controls select:focus-visible,.decision:focus-visible,.audit:focus-visible{outline:2px solid white;outline-offset:2px}
 .results{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}.stats{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px}.stats>div{background:#2a1e74;border:1px solid #5a4ab0;border-radius:9px;text-align:center;padding:7px}.stats small{display:block;font-size:10px;line-height:1.2;color:#b7d0df}.stats strong{display:block;font-size:30px;line-height:1.05}.stats .highlight{background:#104c4e;border-color:#37918a}.stats .highlight strong{color:#9af4d5}.smallstats{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#bde3f3}.decision{background:#134a44;border-left:3px solid #42bda5;padding:8px;max-height:105px;overflow:auto;overflow-wrap:anywhere}.decision.blocked{background:#542636;border-color:#f67f89}.decision strong{font-size:13px}.decision p{font-size:10px;margin:4px 0}.audit{display:flex;gap:5px;overflow:auto;white-space:nowrap;margin:0;padding:0 0 2px;list-style:none}.audit li{margin:0;flex:none;padding:5px 7px;border:1px solid #5a4ab0;border-radius:6px;background:#2a1e74;font-size:10px}.footnote{font-size:9px;color:#bdcfe2}
 .intro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;padding:14px;background:#241a6c;border-radius:12px}.intro strong{font-size:20px}.intro p{max-width:560px;margin:0 auto;font-size:12px}.baseline{font-size:17px;font-weight:700;color:#a1f4df}.baseline span[aria-hidden]{padding:0 12px;color:#fff}.intro .hint{font-size:10px;color:#f5d4a7}
 .error{color:#ffb8bd;margin:0}.incident footer{border-top:1px solid #5a46b0;padding-top:5px;text-align:center;color:#b7d4e2;font-size:10px}
