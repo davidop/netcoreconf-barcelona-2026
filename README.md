@@ -85,7 +85,12 @@ The primary incident workflow now runs **real local MAF orchestration** with fou
 
 ## 🧱 Architecture at a glance
 
-![Current public Replay, local .NET MAF, and disabled future LIVE integration boundaries](assets/diagrams/architecture-overview.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/merlinops-stack-dark.png">
+  <img src="assets/diagrams/merlinops-stack.png" alt="MerlinOps stack on 2026-12-09: Slidev and the API run locally; the shared .NET 10 decision core turns DENY into BLOCKED and PASS into AWAITING_HUMAN_REVIEW; Azure Container Apps hosts the API behind Microsoft Entra ID, with telemetry in Application Insights; the published Copilot Studio agent calls the API through the custom connector from Teams and Microsoft 365 Copilot; a Foundry model explains each decision but does not make it; human approval is not implemented">
+</picture>
+
+State on 2026-12-09: solid lines work today; the dotted line is NO IMPLEMENTADO. Labels are in Spanish; the [HTML version](assets/diagrams/merlinops-stack.html) carries a full text description. Where the diagram and [docs/status.md](docs/status.md) disagree, `status.md` wins.
 
 **Current working slice:** local .NET 10 API → MAF workflow graph → four deterministic Guardians → fail-closed YAML policy → SQLite snapshot → SSE/Replay in Slidev.
 
