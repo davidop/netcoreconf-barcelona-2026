@@ -344,18 +344,76 @@ Apuntad el resultado en la PR o en el issue de preparación ([#24](https://githu
 
 ## Del ensayo a la versión final
 
-**Acta de cada ensayo** (dos ensayos completos de 45 minutos, con los cambios de pantalla reales):
+**Acta de cada ensayo** (dos ensayos completos de 45 minutos, con los cambios de pantalla reales). La página del ensayo (privada; David la comparte) cronometra los bloques y genera esta misma acta. Si no se usa, se copia la plantilla y se pega rellena como comentario en el issue #24. **Sin IDs de tenant, correos, `traceId` ni capturas con datos de cuenta.**
 
-| Bloque | Previsto | Real | Transición y su tiempo | Dónde nos repetimos o cuesta seguir |
-|---|---|---|---|---|
-| Apertura y problema (#1–#5) | 8 min | | | |
-| Solución (#6–#9) | 5 min | | | |
-| El ciclo (#10) | 2 min | | | |
-| Acto 1 (#12, Aspire) | 7 min | | Slidev → Aspire → Slidev | |
-| Acto 2 (agente o #12, #13) | 6 min | | Slidev → Teams → Slidev | |
-| Acto 3 (#12, #14) | 5 min | | | |
-| Vuelta al ciclo (#15) | 5 min | | Slidev → Application Insights → Slidev | |
-| Cada caso y cierre (#16–#19) | 7 min | | | |
+```markdown
+### Ensayo 1 · AAAA-MM-DD HH:MM
+
+- Commit de main: `xxxxxxx` · Revisión de la API: `--000001x`
+- Modo: A parcial / B / C / D · por qué: …
+- Equipo y proyector: …
+- Prueba conjunta: Sí / No / Pendiente · «con mi identidad»: Confirmado / No / Sin comprobar · aprobación con dos cuentas: Verificada / No / Sin comprobar
+
+**Antes de empezar** (OK / Con problemas / No se hizo · nota)
+
+- Preflight -ExerciseLocal: los tres casos:
+- Agente: saludo LIVE y conexión de Érika sin tarjeta de inicio de sesión:
+- Vista de presentador y proyector sincronizados:
+- Aspire y la consulta guardada de Application Insights abiertos:
+- Red de la sala o datos del móvil:
+
+**Demos**
+
+- Acto 1 · ▶ en #12 y 9 → 4 en pantalla:
+- Acto 1 · traza en Aspire:
+- Acto 2 · agente con DENY y traceId (o respaldo en #12):
+- Acto 3 · 73 % y huellas legibles en proyección:
+- #15 · misión del acto 2 en Application Insights:
+
+**Pase de Replay, con la API parada**
+
+- #12 avisa y remite al Replay:
+- Acto 1 termina en PENDING:
+- Acto 2 termina en DENY:
+- Acto 3 termina en PASS con las huellas:
+
+**Legibilidad en proyección**
+
+- Capturas ampliadas de #10 y #15:
+- Panel de #12:
+- Textos de #8 y #16:
+- QR de #18 y #19:
+
+**Tiempos**
+
+| Bloque | Previsto | Real | Diferencia | Transiciones | Notas |
+|---|---|---|---|---|---|
+| Apertura y problema (#1–#5) | 8:00 | | | | |
+| La solución (#6–#9) | 5:00 | | | | |
+| El ciclo (#10) | 2:00 | | | | |
+| Acto 1 · Menos vueltas (#12, Aspire) | 7:00 | | | Slidev → Aspire → Slidev | |
+| Acto 2 · Hasta aquí (agente o #12, #13) | 6:00 | | | Slidev → Teams → Slidev | |
+| Acto 3 · Vuelta a terreno seguro (#12, #14) | 5:00 | | | | |
+| Vuelta al ciclo (#15) | 5:00 | | | Slidev → Application Insights → Slidev | |
+| Cada caso y cierre (#16–#19) | 7:00 | | | | |
+| **Total** | 45:00 | | | | |
+
+**Tarjetas de Érika**
+
+- Marcadas y frases a reescribir (o el Markdown de la página de tarjetas):
+
+**Incidencias** (una por línea: dónde · qué pasó · ¿afecta a la charla? · qué hacemos)
+
+-
+
+**Recortes decididos:** ninguno / Aspire del acto 1 · detalle de #7 · #8 solo ② y ③ · #9 en treinta segundos · #16 solo «Resultado»
+
+**Antes del segundo ensayo** (qué se corrige, quién y en qué PR)
+
+-
+```
+
+Una incidencia que afecta a la charla se corrige en su propia PR antes del segundo ensayo. Lo demás se anota y espera.
 
 **Si sobra contenido, recortar en este orden:**
 
