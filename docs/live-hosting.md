@@ -22,7 +22,7 @@ MerlinOps__CopilotDelegation__Audience=<api-app-client-id>
 MerlinOps__CopilotDelegation__AllowedUsers__0=<presenter-object-id>
 MerlinOps__PublicSurface=DelegationOnly
 AllowedHosts=<container-app-fqdn>          # never "*"
-# A2A adapter, not set on the hosted app yet (docs/copilot-studio-compatibility.md):
+# A2A adapter (docs/copilot-studio-compatibility.md), set by the deploy script with -EnableA2A; not on the hosted app yet:
 # MerlinOps__CopilotDelegation__A2AEnabled=true
 # MerlinOps__CopilotDelegation__A2APublicBaseUrl=https://<container-app-fqdn>
 ```
@@ -145,7 +145,20 @@ What this does **not** prove: model cost (`costUsd` is always null), quality eva
   -ResourceGroup <rg> -ContainerApp <app> -Registry <acr> -FoundryAccount <account> -AppInsights <appi>
 # After the owner confirms: build, assign identity, wire Foundry and telemetry, smoke test
 ./tools/deploy-merlinops-api.ps1 ... -Apply
+# Same, plus the A2A adapter (card + JSON-RPC under /api/integrations/copilot/a2a)
+./tools/deploy-merlinops-api.ps1 ... -EnableA2A -Apply
 ```
+
+With `-EnableA2A` the script also sets `A2AEnabled=true` and `A2APublicBaseUrl=https://<app-fqdn>`, and the smoke test checks that the card answers 200 with this app's URL and that an anonymous A2A call gets 401. Leaving the switch off on a later run does not turn A2A off; set `MerlinOps__CopilotDelegation__A2AEnabled=false` for that.
+
+### A2A client secret
+
+The A2A wizard's OAuth 2.0 **Manual** mode needs a client secret; the REST connector does not, because it uses a managed identity. Each step below needs the owner's confirmation:
+
+- **Where:** a secret on the existing connector client app, or on a separate client app used only for A2A, so that it can be deleted without touching the REST connector. The separate app is preferred.
+- **Lifetime:** the shortest Entra allows that covers the talk (days, not the default months). Record its expiry date, never its value.
+- **Custody:** the secret is pasted once into the Copilot Studio wizard, which stores it with the connector. It is not written to disk, this repository, a chat or a shell history, and it is not kept elsewhere. Key Vault adds nothing here because no code of ours reads it.
+- **Rotation and removal:** to rotate, add a new secret, update the A2A agent's connection, then delete the old one. After the talk, delete the secret (or the whole A2A client app) and remove its redirect URI.
 
 With `-Apply` the script:
 
