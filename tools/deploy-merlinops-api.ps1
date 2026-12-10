@@ -21,6 +21,9 @@ param(
     [int]$MissionTimeoutSeconds = 90,
     # Deploy the new image with Foundry disabled, e.g. while the identity has no data-plane role yet.
     [switch]$SkipFoundry,
+    # Turn on the A2A adapter (CopilotA2A.cs) and advertise this app's FQDN in its card. Leaving the switch off
+    # does not turn A2A off on an app where it is already on: set MerlinOps__CopilotDelegation__A2AEnabled=false for that.
+    [switch]$EnableA2A,
     [switch]$Apply
 )
 
@@ -89,7 +92,8 @@ if (-not $SkipFoundry) {
     }
 } else { Write-Host '3. Foundry stays disabled (-SkipFoundry).' }
 Write-Host "4. Telemetry: $(if ($connectionString) { 'APPLICATIONINSIGHTS_CONNECTION_STRING as a Container App secret' } else { 'not configured' })."
-Write-Host "5. Smoke test: /health 200 and /api/config 404 on the public surface."
+Write-Host "5. A2A adapter: $(if ($EnableA2A) { "on, card advertises https://<app-fqdn>/api/integrations/copilot/a2a" } else { 'unchanged' })."
+Write-Host "6. Smoke test: /health 200 and /api/config 404 on the public surface$(if ($EnableA2A) { '; A2A card 200 and anonymous A2A call 401' })."
 
 if (-not $Apply) {
     Write-Host "`nREAD-ONLY: nothing was changed. Re-run with -Apply after the owner confirms this deployment." -ForegroundColor Green
@@ -120,6 +124,11 @@ if (-not $SkipFoundry) {
         "MerlinOps__Foundry__PrimaryDeployment=$PrimaryDeployment",
         "MerlinOps__Foundry__FallbackDeployment=$FallbackDeployment")
 }
+if ($EnableA2A) {
+    $envVars += @(
+        'MerlinOps__CopilotDelegation__A2AEnabled=true',
+        "MerlinOps__CopilotDelegation__A2APublicBaseUrl=https://$fqdn")
+}
 if ($connectionString) {
     Write-Step 'Apply: telemetry secret'
     Invoke-Az containerapp secret set -g $ResourceGroup -n $ContainerApp --secrets "appinsights-conn=$connectionString" | Out-Null
@@ -139,4 +148,13 @@ $config = Invoke-WebRequest -Uri "https://$fqdn/api/config" -SkipHttpErrorCheck 
 Write-Host "/health:     $($health.StatusCode) (expected 200)"
 Write-Host "/api/config: $($config.StatusCode) (expected 404: delegation-only surface)"
 if ($health.StatusCode -ne 200 -or $config.StatusCode -ne 404) { throw 'Smoke test failed: check the revision logs before the talk.' }
+if ($EnableA2A) {
+    $a2a = "https://$fqdn/api/integrations/copilot/a2a"
+    $card = Invoke-WebRequest -Uri "$a2a/.well-known/agent-card.json" -SkipHttpErrorCheck -TimeoutSec 15
+    $anonymous = Invoke-WebRequest -Uri $a2a -Method Post -ContentType 'application/json' -Body '{}' -SkipHttpErrorCheck -TimeoutSec 15
+    $cardUrl = if ($card.StatusCode -eq 200) { ($card.Content | ConvertFrom-Json).url } else { $null }
+    Write-Host "A2A card:           $($card.StatusCode) (expected 200), advertises this app: $($cardUrl -eq $a2a)"
+    Write-Host "A2A anonymous call: $($anonymous.StatusCode) (expected 401)"
+    if ($card.StatusCode -ne 200 -or $cardUrl -ne $a2a -or $anonymous.StatusCode -ne 401) { throw 'A2A smoke test failed: check the revision logs.' }
+}
 Write-Host "`nDeployed $newImage. Next: a mission with a real token (docs/live-hosting.md)." -ForegroundColor Green

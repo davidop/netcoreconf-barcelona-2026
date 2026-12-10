@@ -13,8 +13,8 @@ namespace MerlinOps.Api;
 /// It speaks A2A 0.3 (<c>message/send</c>, the method Learn shows Copilot Studio sending) and A2A 1.0 (<c>SendMessage</c>),
 /// because Learn does not say which version the Microsoft Copilot harness client uses.
 /// Copilot Studio sends the full chat history in the message metadata. The adapter reads the text parts only to find
-/// "INC-2042" and an allow-listed scenario identifier; the message, its parts and its metadata are never logged, stored
-/// or echoed. The mission itself is the same LOCAL + SYNTHETIC command as the REST fallback, behind the same policy.
+/// "INC-2042" and exactly one allow-listed scenario identifier; there is no default scenario, so a paraphrase can never
+/// turn into a silent PASS. The message, its parts and its metadata are never logged, stored or echoed. The mission itself is the same LOCAL + SYNTHETIC command as the REST fallback, behind the same policy.
 /// Disabled unless <see cref="CopilotDelegationOptions.A2AEnabled"/> is set; no packages beyond ASP.NET Core.
 /// </summary>
 public static partial class CopilotA2A
@@ -55,8 +55,8 @@ public static partial class CopilotA2A
             ["name"] = "MerlinOps",
             ["description"] =
                 "Evalúa el incidente sintético INC-2042 con el flujo local de Microsoft Agent Framework de MerlinOps y devuelve " +
-                "la decisión técnica (PASS o DENY) con su evidencia. Datos LOCAL + SYNTHETIC. No aprueba cambios, no publica " +
-                "y no escribe en la nube: un PASS técnico no es una aprobación.",
+                "la decisión técnica (PASS o DENY) con su evidencia. El mensaje debe nombrar INC-2042 y un identificador de escenario. " +
+                "Datos LOCAL + SYNTHETIC. No aprueba cambios, no publica y no escribe en la nube: un PASS técnico no es una aprobación.",
             ["url"] = url,
             ["preferredTransport"] = "JSONRPC",
             ["supportedInterfaces"] = new JsonArray(
@@ -72,10 +72,12 @@ public static partial class CopilotA2A
                 ["name"] = "Evaluar INC-2042",
                 ["description"] =
                     "Ejecuta la evaluación de gobernanza de INC-2042 y responde con la decisión técnica, el motivo, " +
-                    "las llamadas a herramientas v1 → v2 y el estado de la aprobación humana. Escenarios: " +
-                    string.Join(", ", IncidentImprovementEngine.Cases) + ".",
+                    "las llamadas a herramientas v1 → v2 y el estado de la aprobación humana. El mensaje debe incluir " +
+                    "exactamente uno de estos identificadores de escenario: " + ScenarioGuide + ".",
                 ["tags"] = new JsonArray("incident", "governance", "synthetic"),
-                ["examples"] = new JsonArray("Evalúa INC-2042", "Evalúa INC-2042 con el escenario incident-regression"),
+                ["examples"] = new JsonArray(
+                    "Evalúa INC-2042 con el escenario incident-improvement",
+                    "Evalúa INC-2042 con el escenario incident-policy-block"),
             }),
         };
     }
@@ -120,16 +122,17 @@ public static partial class CopilotA2A
 
             if (text.IndexOf(DelegationContract.IncidentId, StringComparison.OrdinalIgnoreCase) < 0)
                 return Reply(id, protocol, contextId,
-                    "MerlinOps solo evalúa el incidente sintético INC-2042; pide, por ejemplo, «Evalúa INC-2042». No se ha iniciado ninguna misión.", null);
+                    "MerlinOps solo evalúa el incidente sintético INC-2042; pide, por ejemplo, «Evalúa INC-2042 con el escenario incident-improvement». No se ha iniciado ninguna misión.", null);
 
+            // Exactly one identifier, never a default: a paraphrase must not become a silent PASS on stage.
             var named = IncidentImprovementEngine.Cases.Where(c => NamesScenario(text, c)).ToArray();
-            if (named.Length > 1)
+            if (named.Length != 1)
                 return Reply(id, protocol, contextId,
-                    "Indica un solo escenario (" + string.Join(", ", IncidentImprovementEngine.Cases) + "). No se ha iniciado ninguna misión.", null);
+                    (named.Length == 0 ? "Indica el escenario con su identificador: " : "Indica un solo escenario: ")
+                    + ScenarioGuide + ". No se ha iniciado ninguna misión.", null);
 
             // The A2A messageId is the idempotency key: a client retry of the same message joins the same mission.
-            var request = new DelegationRequest(DelegationContract.IncidentId, "a2a:" + messageId,
-                named.Length == 1 ? named[0] : DelegationContract.DefaultScenario);
+            var request = new DelegationRequest(DelegationContract.IncidentId, "a2a:" + messageId, named[0]);
             var actor = DelegationClaims.Actor(context.User)!;
             var result = service.Submit(actor, request);
             if (result.Kind == DelegationResultKind.Conflict) return Error(id, -32602, "messageId reused with a different request");
@@ -164,7 +167,7 @@ public static partial class CopilotA2A
                 text.Append(" Aprobación humana: ").Append(view.HumanApproval).Append('.');
                 // Only a verified review through the review route records APPROVED; chat text never approves.
                 if (view.TechnicalDecision == "PASS")
-                    text.Append(" Un PASS técnico no es una aprobación: la evidencia la revisa David (Merlín) con su identidad verificada.");
+                    text.Append(" Un PASS técnico no es una aprobación: solo cuenta la revisión verificada de una persona con el rol de operador.");
                 break;
             case "PENDING_EVALUATION" or "RUNNING":
                 text.Append(" Aceptada y en evaluación. Esto es un acuse, no un resultado ni una aprobación.");
@@ -210,13 +213,21 @@ public static partial class CopilotA2A
 
     private static bool NamesScenario(string text, string scenario)
     {
-        for (var at = text.IndexOf(scenario, StringComparison.Ordinal); at >= 0; at = text.IndexOf(scenario, at + 1, StringComparison.Ordinal))
+        for (var at = text.IndexOf(scenario, StringComparison.OrdinalIgnoreCase); at >= 0;
+             at = text.IndexOf(scenario, at + 1, StringComparison.OrdinalIgnoreCase))
         {
             var end = at + scenario.Length;
             if ((at == 0 || !IsTokenChar(text[at - 1])) && (end == text.Length || !IsTokenChar(text[end]))) return true;
         }
         return false;
     }
+
+    /// <summary>Scenario IDs with what each one means, so the orchestrator can map a request to an identifier.</summary>
+    private const string ScenarioGuide =
+        "incident-improvement (la mejora propuesta: menos llamadas de diagnóstico duplicadas), " +
+        "incident-policy-block (la propuesta de ocho reintentos, que la política bloquea), " +
+        "incident-regression (la mejora con regresión de calidad y rollback local) o " +
+        "incident-missing-evidence (la evaluación sin traza de evidencia)";
 
     private static bool IsTokenChar(char c) => char.IsAsciiLetterOrDigit(c) || c == '-';
 

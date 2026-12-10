@@ -23,6 +23,7 @@ public sealed class CopilotA2ATests
     private const string Erika = "11111111-aaaa-4aaa-8aaa-000000000001";
     private const string Stranger = "33333333-cccc-4ccc-8ccc-000000000003";
     private const string Canary = "CANARY-chat-history-7f3a";
+    private const string Improve = "Evalúa INC-2042 con el escenario incident-improvement";
 
     [Fact]
     public async Task Routes_are_not_mapped_unless_a2a_is_enabled()
@@ -30,7 +31,7 @@ public sealed class CopilotA2ATests
         using var factory = new A2AFactory(a2aEnabled: false);
         using var client = factory.CreateClient().As(Erika);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(Endpoint + "/.well-known/agent-card.json")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync(Endpoint, Rpc(Send03("msg-0001", "Evalúa INC-2042")))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync(Endpoint, Rpc(Send03("msg-0001", Improve)))).StatusCode);
     }
 
     [Fact]
@@ -93,6 +94,11 @@ public sealed class CopilotA2ATests
         var description = card.GetProperty("description").GetString()!;
         Assert.InRange(description.Length, 30, 1000); // the Copilot Studio wizard's limits
         Assert.Contains("LOCAL + SYNTHETIC", description);
+        Assert.Contains("identificador de escenario", description);
+        var skill = card.GetProperty("skills")[0];
+        Assert.All(IncidentImprovementEngine.Cases, c => Assert.Contains(c, skill.GetProperty("description").GetString()));
+        Assert.All(skill.GetProperty("examples").EnumerateArray(), e =>
+            Assert.Contains(IncidentImprovementEngine.Cases, c => e.GetString()!.Contains(c)));
         // Nothing tenant-specific: no authority, tenant or audience.
         Assert.DoesNotContain("login.microsoftonline.com", raw);
         Assert.DoesNotContain("api://", raw);
@@ -103,7 +109,7 @@ public sealed class CopilotA2ATests
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient();
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync(Endpoint, Rpc(Send03("msg-0001", "Evalúa INC-2042")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync(Endpoint, Rpc(Send03("msg-0001", Improve)))).StatusCode);
     }
 
     [Theory]
@@ -113,7 +119,7 @@ public sealed class CopilotA2ATests
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient().As(oid, scopes);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync(Endpoint, Rpc(Send03("msg-0001", "Evalúa INC-2042")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync(Endpoint, Rpc(Send03("msg-0001", Improve)))).StatusCode);
     }
 
     [Fact]
@@ -121,7 +127,7 @@ public sealed class CopilotA2ATests
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient().As(Erika);
-        var reply = await Post(client, Send03("msg-0001", "Evalúa INC-2042", id: 7, contextId: "ctx-123"));
+        var reply = await Post(client, Send03("msg-0001", Improve, id: 7, contextId: "ctx-123"));
 
         Assert.Equal(7, reply.GetProperty("id").GetInt32());
         var message = reply.GetProperty("result");
@@ -145,7 +151,7 @@ public sealed class CopilotA2ATests
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient().As(Erika);
-        var reply = await Post(client, Send10("msg-0001", "Evalúa INC-2042", id: "req-1"));
+        var reply = await Post(client, Send10("msg-0001", Improve, id: "req-1"));
 
         Assert.Equal("req-1", reply.GetProperty("id").GetString());
         var message = reply.GetProperty("result").GetProperty("message");
@@ -156,20 +162,26 @@ public sealed class CopilotA2ATests
 
     [Theory]
     [InlineData("incident-policy-block", "Aprobación humana: NOT_REQUESTED")]
+    [InlineData("INCIDENT-POLICY-BLOCK", "Decisión técnica: DENY")]
+    [InlineData("Incident-Regression", "Estado: ROLLED_BACK_LOCAL")]
     [InlineData("incident-regression", "Estado: ROLLED_BACK_LOCAL")]
     public async Task An_allow_listed_scenario_identifier_selects_the_case(string scenario, string expected)
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient().As(Erika);
         var text = TextOf(await Post(client, Send03("msg-0001", $"Evalúa INC-2042 con el escenario {scenario}.")));
-        Assert.Contains("escenario " + scenario, text);
+        Assert.Contains("escenario " + scenario.ToLowerInvariant(), text);
         Assert.Contains(expected, text);
     }
 
     [Theory]
     [InlineData("¿Qué tiempo hace hoy?")]
     [InlineData("Evalúa INC-2042 con incident-regression e incident-policy-block")]
-    public async Task No_mission_starts_without_the_incident_or_with_two_scenarios(string ask)
+    [InlineData("Evalúa INC-2042")]
+    [InlineData("Evalúa INC-2042 con el escenario que bloquea la política")]
+    [InlineData("Ahora evalúa la propuesta de los ocho reintentos de INC-2042")]
+    [InlineData("Evalúa INC-2042 con el escenario incident-policy-blocked")]
+    public async Task No_mission_starts_without_the_incident_or_without_exactly_one_scenario(string ask)
     {
         var evaluator = new CountingEvaluator();
         using var factory = new A2AFactory(evaluator);
@@ -177,6 +189,9 @@ public sealed class CopilotA2ATests
         var text = TextOf(await Post(client, Send03("msg-0001", ask)));
         Assert.Contains("No se ha iniciado ninguna misión", text);
         Assert.Equal(0, evaluator.Calls);
+        // With the incident named, the refusal lists every identifier and what it means, never a default.
+        if (ask.Contains("INC-2042"))
+            Assert.Contains("incident-policy-block (la propuesta de ocho reintentos", text);
     }
 
     [Fact]
@@ -184,7 +199,7 @@ public sealed class CopilotA2ATests
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient().As(Erika);
-        var request = Send03("msg-0001", $"Evalúa INC-2042 {Canary}", contextId: "ctx-123");
+        var request = Send03("msg-0001", $"Evalúa INC-2042 con el escenario incident-improvement {Canary}", contextId: "ctx-123");
         request["params"]!["message"]!["metadata"] = JsonSerializer.SerializeToNode(new Dictionary<string, object>
         {
             ["copilotstudio.microsoft.com/a2a/chathistory"] = new[]
@@ -208,8 +223,8 @@ public sealed class CopilotA2ATests
         var evaluator = new CountingEvaluator();
         using var factory = new A2AFactory(evaluator);
         using var client = factory.CreateClient().As(Erika);
-        var first = MissionOf(await Post(client, Send03("msg-0001", "Evalúa INC-2042")));
-        var retry = MissionOf(await Post(client, Send03("msg-0001", "Evalúa INC-2042")));
+        var first = MissionOf(await Post(client, Send03("msg-0001", Improve)));
+        var retry = MissionOf(await Post(client, Send03("msg-0001", Improve)));
         Assert.Equal(first, retry);
         Assert.Equal(1, evaluator.Calls);
 
@@ -224,18 +239,18 @@ public sealed class CopilotA2ATests
         using var factory = new A2AFactory(gate, waitSeconds: 1);
         using var client = factory.CreateClient().As(Erika);
 
-        var first = await Post(client, Send03("msg-0001", "Evalúa INC-2042"));
+        var first = await Post(client, Send03("msg-0001", Improve));
         Assert.Contains("Esto es un acuse, no un resultado ni una aprobación", TextOf(first));
         Assert.Contains(first.GetProperty("result").GetProperty("metadata").GetProperty("merlinops.status").GetString(),
             new[] { "PENDING_EVALUATION", "RUNNING" });
 
-        var second = await Post(client, Send03("msg-0002", "Evalúa INC-2042"));
+        var second = await Post(client, Send03("msg-0002", Improve));
         Assert.Contains("Hay otra misión de MerlinOps en curso", TextOf(second));
         Assert.False(second.GetProperty("result").GetProperty("metadata").TryGetProperty("merlinops.missionId", out _));
 
         gate.Release();
         await factory.Services.GetRequiredService<CopilotDelegationService>().WhenCompleted(MissionOf(first));
-        Assert.Contains("Decisión técnica: PASS", TextOf(await Post(client, Send03("msg-0001", "Evalúa INC-2042"))));
+        Assert.Contains("Decisión técnica: PASS", TextOf(await Post(client, Send03("msg-0001", Improve))));
     }
 
     [Theory]
@@ -273,7 +288,7 @@ public sealed class CopilotA2ATests
     {
         using var factory = new A2AFactory();
         using var client = factory.CreateClient().As(Erika);
-        var reply = await Post(client, Send03("msg-0001", "Evalúa INC-2042", contextId: "<script>x</script>"));
+        var reply = await Post(client, Send03("msg-0001", Improve, contextId: "<script>x</script>"));
         Assert.False(reply.GetProperty("result").TryGetProperty("contextId", out _));
     }
 
