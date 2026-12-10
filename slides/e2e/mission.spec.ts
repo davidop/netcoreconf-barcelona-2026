@@ -159,7 +159,7 @@ test('El ciclo y la vuelta al ciclo se leen y etiquetan las capturas', async ({ 
   const captureLabel = /CAPTURA PENDIENTE|Captura real · entorno de desarrollo · datos sintéticos/
   await page.goto('/6')
   await expect(page.getByRole('heading', { name: 'El ciclo' })).toBeVisible()
-  for (const title of ['Acto 1 · Menos vueltas', 'Acto 2 · Hasta aquí', 'Acto 3 · Vuelta a terreno seguro']) {
+  for (const title of ['Acto 1 Menos vueltas', 'Acto 2 Hasta aquí', 'Acto 3 Vuelta a terreno seguro']) {
     await expect(page.locator('.loop .loop-act').getByText(title)).toBeVisible()
   }
   await expect(page.getByText(captureLabel).first()).toBeVisible()

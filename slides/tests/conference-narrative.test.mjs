@@ -56,9 +56,9 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
   // Synthetic data stays visibly labelled.
   assert.match(onScreen, /datos sintéticos/)
   // Érika's three act titles label the act steps of the cycle on #6.
-  assert.match(onScreen, /<span>Acto 1 · Menos vueltas<\/span>Evaluar/)
-  assert.match(onScreen, /<span>Acto 2 · Hasta aquí<\/span>Reglas/)
-  assert.match(onScreen, /<span>Acto 3 · Vuelta a terreno seguro<\/span>Volver atrás/)
+  assert.match(onScreen, /<span>Acto 1 <span class="loop-act-title">Menos vueltas<\/span><\/span>Evaluar/)
+  assert.match(onScreen, /<span>Acto 2 <span class="loop-act-title">Hasta aquí<\/span><\/span>Reglas/)
+  assert.match(onScreen, /<span>Acto 3 <span class="loop-act-title">Vuelta a terreno seguro<\/span><\/span>Volver atrás/)
   assert.match(onScreen, /Pendiente:<\/b> conexión de Érika/)
 })
 

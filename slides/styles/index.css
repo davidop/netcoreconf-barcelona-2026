@@ -123,6 +123,8 @@
 /* Steps sit at the bottom so act cells can carry Érika's act title above the step. */
 .loop li{display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem;border:1px solid var(--nc-muted);border-radius:10px;padding:.45rem .3rem .5rem;text-align:center;font-size:.78rem;font-weight:700}
 .loop li span{font-size:.62rem;line-height:1.2;color:var(--nc-pink);letter-spacing:.04em}
+/* Act number on one line, Érika's act title on the next. */
+.loop li .loop-act-title{display:block}
 .loop li.loop-act{border-color:var(--nc-warm)}
 .loop-captures{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:.6rem}
 .loop-captures>div{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
