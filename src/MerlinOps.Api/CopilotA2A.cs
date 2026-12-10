@@ -161,8 +161,10 @@ public static partial class CopilotA2A
                 if (view.V1ToolCalls is { } v1 && view.V2ToolCalls is { } v2)
                     text.Append(" Llamadas a herramientas v1 → v2: ").Append(v1).Append(" → ").Append(v2).Append('.');
                 if (view.ModelStatus is { } model) text.Append(" Modelo: ").Append(model).Append('.');
-                text.Append(" Aprobación humana: ").Append(view.HumanApproval)
-                    .Append(". Un PASS técnico no es una aprobación: la evidencia la revisa David (Merlín).");
+                text.Append(" Aprobación humana: ").Append(view.HumanApproval).Append('.');
+                // Only a verified review through the review route records APPROVED; chat text never approves.
+                if (view.TechnicalDecision == "PASS")
+                    text.Append(" Un PASS técnico no es una aprobación: la evidencia la revisa David (Merlín) con su identidad verificada.");
                 break;
             case "PENDING_EVALUATION" or "RUNNING":
                 text.Append(" Aceptada y en evaluación. Esto es un acuse, no un resultado ni una aprobación.");

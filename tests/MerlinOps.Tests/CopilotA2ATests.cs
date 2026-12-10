@@ -133,7 +133,7 @@ public sealed class CopilotA2ATests
         var text = part.GetProperty("text").GetString()!;
         Assert.Contains("escenario incident-improvement", text);
         Assert.Contains("Decisión técnica: PASS", text);
-        Assert.Contains("Aprobación humana: NOT_REQUESTED", text);
+        Assert.Contains("Aprobación humana: REQUESTED", text);
         Assert.Contains("Un PASS técnico no es una aprobación", text);
         Assert.Contains("LOCAL + SYNTHETIC", text);
         Assert.Equal("COMPLETED", message.GetProperty("metadata").GetProperty("merlinops.status").GetString());
@@ -155,7 +155,7 @@ public sealed class CopilotA2ATests
     }
 
     [Theory]
-    [InlineData("incident-policy-block", "Decisión técnica: DENY")]
+    [InlineData("incident-policy-block", "Aprobación humana: NOT_REQUESTED")]
     [InlineData("incident-regression", "Estado: ROLLED_BACK_LOCAL")]
     public async Task An_allow_listed_scenario_identifier_selects_the_case(string scenario, string expected)
     {

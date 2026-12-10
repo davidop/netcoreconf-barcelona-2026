@@ -13,7 +13,7 @@ Read with [status.md](status.md) (what is real today) and [decisions.md](decisio
 1. **Instrument the MAF workflow and the explainer agent with OpenTelemetry** (`WithOpenTelemetry()` on the Guardian workflows, agent-level `UseOpenTelemetry()` on `MerlinExplainer`). Local code, size S; the hosted missions then show per-executor spans and could populate the Application Insights *Agents (Preview)* view.
 2. **Stream workflow events in real time**: `RunStreamingAsync` + `TypedResults.ServerSentEvents` with `SseItem<T>.EventId`. Closes the documented "post-run playback, not real-time" gap and gives reconnect/resume a standard basis.
 3. **Run Copilot Studio agent evaluation** (test sets, compare runs, CSV export). It is already pending in `status.md`; it turns Merlín's "show me the evidence" into a pass rate per agent version.
-4. **Real human-in-the-loop pause in the workflow** (`RequestPort` / `RequestInfoEvent`) **with checkpoints**, where a response counts only after a server-side Entra/RBAC check. It is the first concrete step towards the approval that `status.md` says is not built.
+4. **Real human-in-the-loop pause in the workflow** (`RequestPort` / `RequestInfoEvent`) **with checkpoints**, where a response counts only after a server-side Entra/RBAC check. It is the first concrete step towards the approval that `status.md` says is not built. **Implemented locally on 2026-12-10** (RequestPort pause and resume proven by the MAF adapter smoke; API routes behind scope and role; not deployed, see [status](status.md)).
 5. **Telemetry redaction processor + SBOM in CI**: a `BaseProcessor<Activity>` deny-list before `UseAzureMonitor`, and an SPDX SBOM step. Both are offline, size S, and close two "wanted, not built" security items.
 
 ## 2. Findings
