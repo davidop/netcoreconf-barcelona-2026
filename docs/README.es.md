@@ -35,6 +35,9 @@ MerlinOps coordina cuatro Guardianes (Telemetría, FinOps, Calidad y Gobernanza)
 > [!IMPORTANT]
 > **Ejemplo de la comunidad, no es un repositorio oficial de Microsoft.** Tal cual, este proyecto **no** despliega en Azure, no llama a modelos de Foundry ni se conecta a Copilot Studio; la configuración LIVE parcial del propietario en un tenant de desarrollo se describe más abajo y en [docs/status.md](status.md). Nunca autoriza aprobaciones reales en Teams ni ejecuta reversiones reales. Los datos públicos de la demo están marcados explícitamente como **SIMULATED** o **REPLAY**. Crear o modificar recursos de Azure sigue prohibido sin una autorización explícita aparte.
 
+> [!NOTE]
+> **IA responsable:** si construyes sobre este ejemplo, eres responsable de evaluar sus riesgos para tu caso y de cumplir las leyes y normas que te apliquen. Lee la [FAQ de transparencia](transparency-faq.md) (en inglés) y la documentación de transparencia de Microsoft sobre [Azure OpenAI en Foundry Models](https://learn.microsoft.com/es-es/azure/foundry/responsible-ai/openai/transparency-note), [Copilot Studio](https://learn.microsoft.com/es-es/microsoft-copilot-studio/responsible-ai-overview) y [Agent Framework](https://github.com/microsoft/agent-framework/blob/main/TRANSPARENCY_FAQ.md).
+
 <br/>
 
 ## Resumen de la solución
@@ -181,6 +184,8 @@ La ruta LIVE parcial solo se ejecuta en el tenant de desarrollo del propietario 
 
 Ejecutarlo en local no cuesta nada. Una configuración LIVE necesita una suscripción de Azure y un entorno de Copilot Studio donde puedas crear recursos. Los precios varían según la región y el uso, así que este repositorio **no** estima costes y **no** mide el coste del modelo; usa la [calculadora de precios de Azure](https://azure.microsoft.com/es-es/pricing/calculator/) para tu propia configuración.
 
+Antes de una configuración LIVE, comprueba que `gpt-5-mini` y `gpt-5-nano` están [disponibles en tu región](https://learn.microsoft.com/es-es/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability) y que tu suscripción tiene [cuota](https://learn.microsoft.com/es-es/azure/foundry/openai/quotas-limits) para ellos: en el nivel de cuota más bajo, `gpt-5-mini` Global Standard no tiene ninguna.
+
 | Producto | Descripción | Coste |
 |---|---|---|
 | [Microsoft Copilot Studio](https://learn.microsoft.com/es-es/microsoft-copilot-studio/) | Agente publicado en Teams y Microsoft 365 Copilot; llama a la API mediante un conector personalizado | [Precios](https://www.microsoft.com/microsoft-copilot/microsoft-copilot-studio#Pricing) |
@@ -224,7 +229,14 @@ Los equipos que dejan que los agentes cambien sus propios workflows se encuentra
 
 ![Tres tarjetas de escenario: optimización, bloqueo por política y reversión](../assets/scenarios/three-scenarios.svg)
 
-**Capturas auténticas:** descarga los artefactos de prueba del [workflow Slidev Browser E2E](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml) cuando pasa. Las ilustraciones nunca se presentan como capturas reales.
+**Capturas reales (9/12/2026, datos sintéticos):**
+
+| El agente de Copilot Studio lee una misión | Application Insights muestra un DENY |
+|---|---|
+| <img src="../slides/public/captures/mission-pass-review.png" alt="Panel de prueba de Copilot Studio: el agente de MerlinOps lee una misión de la incidencia INC-2042 con datos sintéticos. Decisión técnica PASS, motivo POLICY_PASSED_APPROVAL_REQUIRED, resultado AWAITING_HUMAN_REVIEW, aprobación humana NOT_REQUESTED y el traceId; añade que un PASS no es una aprobación y después la explicación generada por gpt-5-mini" width="420" /> | <img src="../slides/public/captures/appinsights-deny.png" alt="Application Insights: propiedades del span merlinops.mission.evaluate de una misión: escenario incident-policy-block, procedencia de los datos LOCAL_SYNTHETIC, estado COMPLETED, decisión DENY, motivo INCIDENT_RETRY_LIMIT y resultado BLOCKED" width="280" /> |
+| El agente transmite la decisión de la API y la explicación de Foundry. Capturada antes del 10/12/2026; desde entonces un PASS devuelve `humanApproval: REQUESTED` y espera una revisión humana. | La misma decisión, encontrada en la telemetría por su `traceId`. El span no lleva usuarios, prompts ni texto del modelo. |
+
+**Capturas auténticas de las diapositivas:** descarga los artefactos de prueba del [workflow Slidev Browser E2E](https://github.com/davidop/netcoreconf-barcelona-2026/actions/workflows/e2e.yml) cuando pasa. Las ilustraciones nunca se presentan como capturas reales.
 
 ### Conference Mode: Érika propone y ejecuta, David (Merlín) comprueba
 
@@ -304,7 +316,7 @@ La documentación enlazada está en inglés, salvo el runbook del ponente y Conf
 > [!CAUTION]
 > Una aprobación ficticia nunca autoriza un despliegue. GitHub Actions **no** ejecuta Terraform apply.
 
-Si construyes sobre este ejemplo, activa el [análisis de secretos de GitHub](https://docs.github.com/es/code-security/secret-scanning/about-secret-scanning) y valora [Microsoft Defender for Cloud](https://learn.microsoft.com/es-es/azure/defender-for-cloud/). Lee las [fronteras de seguridad](security.md), el [modelo de amenazas](threat-model.md) y cómo [notificar una vulnerabilidad](../SECURITY.md).
+Si construyes sobre este ejemplo, activa el [análisis de secretos de GitHub](https://docs.github.com/es/code-security/secret-scanning/about-secret-scanning) y valora [Microsoft Defender for Cloud](https://learn.microsoft.com/es-es/azure/defender-for-cloud/). La API alojada es accesible desde internet y está protegida por Entra ID; para algo más que una demo, limita también su entrada con [restricciones de IP](https://learn.microsoft.com/es-es/azure/container-apps/ip-restrictions) o con una [red virtual y un endpoint privado](https://learn.microsoft.com/es-es/azure/container-apps/secure-deployment#network-security). Lee las [fronteras de seguridad](security.md), el [modelo de amenazas](threat-model.md) y cómo [notificar una vulnerabilidad](../SECURITY.md).
 
 ### Documentación y navegación
 
@@ -317,6 +329,7 @@ Si construyes sobre este ejemplo, activa el [análisis de secretos de GitHub](ht
 | [Primer tramo de Érika](erika-first-slice.md) y [orquestación en Slidev](live-orchestration.md) | Código y tests detrás de las tres misiones |
 | [Seguridad](security.md) | Fronteras de amenazas, carencias conocidas y gobernanza |
 | [Estado de la implementación](status.md) | Funcionalidades verificadas, simuladas, en andamiaje y sin verificar |
+| [FAQ de transparencia](transparency-faq.md) | Dónde se usa IA, usos previstos, evaluación y limitaciones |
 | [Diez decisiones finales](ten-decisions-implementation.md) y [registro de decisiones de diseño](decisions.md) | Línea base del alcance y las **78 decisiones aprobadas** |
 | [Asistentes de código (APM)](agent-tooling.md) | Instrucciones, skills y servidores MCP compartidos para Copilot, Claude Code y Codex |
 | [Runbook del ponente](demo-runbook.md) | Frases de Érika, acciones de David y ensayo escénico de 45 minutos |
@@ -370,6 +383,8 @@ La procedencia es una funcionalidad, no una nota al pie. Cada resultado de la de
 | **LIVE (parcial)** | Agente de Copilot Studio → API alojada detrás de Entra → decisión determinista sobre datos sintéticos, explicada por un modelo de Foundry | ⚠️ Solo en el tenant de desarrollo del propietario (9/12/2026) | Identidad, delegación y explicación del modelo reales; **sin** flujo de eventos en vivo, métricas de coste ni aprobación humana |
 
 La web pública en GitHub Pages sirve Slidev estático y fixtures sintéticos de Replay; **no** accede a ninguna API privilegiada. Los datos sintéticos siempre están etiquetados, y ningún ahorro, token, latencia o coste se presenta como real salvo que esté verificado.
+
+Dónde usa IA MerlinOps, cómo se ha evaluado y para qué no debe usarse: [FAQ de transparencia de IA responsable](transparency-faq.md) (en inglés).
 
 <br/>
 
