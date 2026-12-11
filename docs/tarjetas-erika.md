@@ -75,6 +75,7 @@ Una regla para todas: puede cambiar cualquier frase siempre que no afirme nada q
 - **Ojo:**
   - **Plan B sin explicarlo en escena:** si sale la tarjeta de inicio de sesión, si da un error de permisos o si el agente no responde, vuelvo a Slidev, elijo «02 · Merlín bloquea un riesgo» en #12 y pulso ▶. «Os lo enseño en local; es la misma regla».
   - **Identidad:** no decir «con mi identidad» ni «con mi conexión» hasta que la prueba conjunta lo confirme.
+  - **Para #15:** cuando el DENY ya ha respondido, pido en mi Teams «Evalúa la mejora propuesta para INC-2042» (con «con SubmitMission» si la prueba conjunta mostró que A2A lleva la identidad de David). Es la misión que David aprueba en #15. Solo si el acto 2 se hizo en el agente; si falla, no reintento.
 
 ## 9 · Acto 3 · Vuelta a terreno seguro · #12 y #14 · min 28–33
 
@@ -87,10 +88,10 @@ Una regla para todas: puede cambiar cualquier frase siempre que no afirme nada q
 ## 10 · ¿Quién lo aprueba? · #15 · min 33–38
 
 - **Quiero:** que quede claro quién aprueba lo que yo propongo.
-- **Hago:** pregunto «Y si la propuesta sí cumple las reglas, ¿quién la aprueba? Porque yo no puedo aprobar la mía». Cuando David acaba, digo lo que gana la organización: «Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás».
+- **Hago:** pregunto «Y si la propuesta sí cumple las reglas, ¿quién la aprueba?». Después, en mi Teams: «Mi propuesta ha pasado las reglas, pero yo no puedo aprobar la mía. Vamos a comprobarlo: aprueba mi misión». Recibo un 403. Cuando David acaba, digo lo que gana la organización: «Poder decir que sí a un agente con pruebas en la mano: qué mejoró, qué se bloqueó y cómo se vuelve atrás».
 - **Significa:** un PASS deja la misión esperando a una persona, y la API impide que quien propone se apruebe a sí misma.
-- **Paso:** David busca en Application Insights la misión del acto 2 y explica qué comprobaría un aprobador.
-- **Ojo:** la aprobación en Teams está construida, pero no se ha probado con nuestras dos cuentas. Si la prueba conjunta no la confirma, no la escenificamos ni la simulamos.
+- **Paso:** David busca en Application Insights la misión del acto 2, explica qué comprobaría un aprobador y aprueba mi misión en su Teams: «¿Lo confirmas?» → «Sí» → `APPROVED_NO_DEPLOYMENT`.
+- **Ojo:** la misión PASS la creo yo al terminar el acto 2 (tarjeta 8). Si falla algo o vamos tarde, no reintentamos: David dice la frase de la pantalla y seguimos.
 
 ## 11 · Cada caso, su respuesta · #16 · min 38–40
 

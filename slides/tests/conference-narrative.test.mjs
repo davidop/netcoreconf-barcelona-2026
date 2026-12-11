@@ -56,7 +56,9 @@ test('Las aclaraciones internas van en las notas, no en pantalla', () => {
   // Synthetic data stays visibly labelled.
   assert.match(onScreen, /datos sintéticos/)
   // Stable gaps stay on screen; Érika's connection is a day-of fact, so it lives in the notes.
-  assert.match(onScreen, /Pendiente:<\/b> medición de coste · eventos en directo · probar la aprobación con dos cuentas/)
+  assert.match(onScreen, /Pendiente:<\/b> medición de coste · eventos en directo\./)
+  // Merged only after the joint test passed with both accounts: the two-account approval is no longer pending.
+  assert.doesNotMatch(onScreen, /probar la aprobación con dos cuentas/)
   assert.doesNotMatch(onScreen, /conexión de Érika/)
   // #11 replays a fixture written for the talk, never a recorded run (replay.json: SYNTHETIC_FIXTURE).
   assert.doesNotMatch(onScreen, /ejecución grabada/)
@@ -214,7 +216,7 @@ test('Las slides siguen el ciclo de gobernanza de la sinopsis', () => {
   assert.match(slides, /<CaptureFrame id="appinsights-deny"/)
   assert.match(slides, /<CaptureFrame id="mission-pass-review"/)
   assert.match(slides, /<CaptureFrame id="publish-history"/)
-  assert.match(slides, /Aprobación en Teams con Entra: construida; la API impide aprobar lo propio\. Falta probarla con dos cuentas\./)
+  assert.match(slides, /Quien propone no aprueba: Érika recibe un 403\. David sí puede aprobar, y aprobar no despliega nada\./)
   assert.match(slides, /# Qué hacer el lunes/)
   assert.doesNotMatch(slides, /GitHub Policy-as-Code/)
   assert.doesNotMatch(slides, /REST protegido \(PENDIENTE\)/)
@@ -278,7 +280,7 @@ test('Seguimiento de la revisión final: textos coherentes con lo verificado', (
   assert.doesNotMatch(script, /no muestra una lista de versiones/)
   assert.match(slides, /No hemos encontrado una lista de versiones publicadas/)
   // Approval wording follows the spec and David's spoken line.
-  assert.match(onScreen, /Aprobación en Teams con Entra: construida; la API impide aprobar lo propio\. Falta probarla con dos cuentas\./)
+  assert.match(onScreen, /Quien propone no aprueba: Érika recibe un 403\. David sí puede aprobar, y aprobar no despliega nada\./)
   assert.doesNotMatch(onScreen, /No incluida en esta demo/)
   // The approval is built and published (2026-12-10): never claim it is missing again.
   assert.doesNotMatch(onScreen, /Aquí no está construido/)
